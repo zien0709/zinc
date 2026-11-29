@@ -26,6 +26,12 @@ WF = yaml.safe_load(TEXT)
 JOBS: dict[str, dict] = WF["jobs"]
 TRIGGERS = WF.get("on", WF.get(True))                      # YAML 1.1 reads a bare `on` as the boolean True
 
+PAGES_PATH = ROOT / ".github" / "workflows" / "pages.yml"
+PAGES_TEXT = PAGES_PATH.read_text(encoding="utf-8")
+PAGES = yaml.safe_load(PAGES_TEXT)
+PAGES_JOBS: dict[str, dict] = PAGES["jobs"]
+PAGES_TRIGGERS = PAGES.get("on", PAGES.get(True))
+
 
 def every_step():
     for name, job in JOBS.items():
@@ -48,8 +54,8 @@ def logical_lines(script: str) -> list[str]:
 
 
 # ------------------------------------------------------------------ structure
-def test_the_old_split_workflows_are_gone_and_this_is_the_only_one():
-    assert sorted(p.name for p in WF_PATH.parent.iterdir()) == ["ci.yml"]
+def test_the_workflows_are_exactly_ci_and_pages():
+    assert sorted(p.name for p in WF_PATH.parent.iterdir()) == ["ci.yml", "pages.yml"]
 
 
 def test_every_needs_names_a_real_job_and_there_is_no_cycle():
@@ -125,6 +131,33 @@ def test_permissions_are_read_only_except_where_a_job_truly_needs_more():
         for st in job["steps"]:
             if st.get("uses", "").startswith("actions/checkout"):
                 assert st["with"]["persist-credentials"] is False, name
+
+
+def test_the_pages_workflow_is_pinned_least_privilege_and_cannot_hang():
+    uses = [(i, l) for i, l in enumerate(PAGES_TEXT.splitlines(), 1) if re.search(r"^\s*-?\s*uses:", l)]
+    assert uses
+    for i, line in uses:
+        assert re.search(r"uses:\s+[\w.-]+/[\w./-]+@[0-9a-f]{40}\s+#\s+\S+", line), f"line {i}: {line.strip()}"
+    assert PAGES["permissions"] == {"contents": "read", "pages": "write", "id-token": "write"}
+    assert set(PAGES_JOBS) == {"deploy"}
+    for name, job in PAGES_JOBS.items():
+        assert isinstance(job.get("timeout-minutes"), int), name
+        assert "permissions" not in job, f"{name} should inherit the top-level permissions"
+    for name, job in PAGES_JOBS.items():
+        for st in job["steps"]:
+            if st.get("uses", "").startswith("actions/checkout"):
+                assert st["with"]["persist-credentials"] is False, name
+    assert PAGES_TRIGGERS["push"]["branches"] == ["main"]
+    assert PAGES_TRIGGERS["push"]["paths"] == ["docs/**"]
+    assert PAGES["concurrency"] == {"group": "pages", "cancel-in-progress": False}
+    deploy = PAGES_JOBS["deploy"]
+    assert deploy["environment"]["name"] == "github-pages"
+    assert any("actions/deploy-pages@" in st.get("uses", "") for st in deploy["steps"])
+    assert "secrets." not in PAGES_TEXT
+    for name, job in PAGES_JOBS.items():
+        for st in job["steps"]:
+            if "run" in st:
+                assert "${{" not in st["run"], name
 
 
 def test_the_default_shell_is_bash_so_windows_runs_the_same_scripts():
