@@ -4,7 +4,6 @@ import stat
 import sys
 from pathlib import Path
 
-import pytest
 from PIL import Image
 
 from tests.test_qr import decode, render
@@ -110,7 +109,6 @@ def test_form_validation_keeps_dialog_open(tmp_path):
     drive(t, tmp_path)
 
 
-@pytest.mark.skipif(os.name == "nt", reason="TUI modal interaction is flaky on Windows CI; covered by the callback logic and Linux/macOS runs")
 def test_blocked_target_asks_then_creates_only_when_confirmed(tmp_path):
     async def t(app, pilot, store, *_):
         await pilot.press("n")
@@ -119,14 +117,17 @@ def test_blocked_target_asks_then_creates_only_when_confirmed(tmp_path):
         await pilot.click("#ok")
         assert await until(lambda: isinstance(app.screen, Confirm), pilot)
         assert "bad thing" in app.screen.query_one("#confirm-text").render().plain
-        await pilot.click("#no")  # original; works on Linux/macOS, test skipped on Windows
-        await pilot.pause(0.5)
+        await pilot.pause(0.3)                 # let the modal finish layout before clicking its button
+        await pilot.click("#no")
+        assert await until(lambda: not isinstance(app.screen, Confirm), pilot)
+        await pilot.pause(0.2)
         assert store.list_links() == []                      # declined: nothing exists
         await pilot.press("n")
         await pilot.pause()
         app.screen.query_one("#targets").value = "https://example.com"
         await pilot.click("#ok")
         assert await until(lambda: isinstance(app.screen, Confirm), pilot)
+        await pilot.pause(0.3)                 # let the modal finish layout before clicking its button
         await pilot.click("#yes")
         assert await until(lambda: any(l.status == "live" for l in store.list_links()), pilot)
     drive(t, tmp_path, level="block")
