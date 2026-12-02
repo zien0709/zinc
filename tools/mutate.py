@@ -152,6 +152,8 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ("O3", "zinc/options.py", "if not math.isfinite(num):", "if False:", "NaN/inf pass every range check", FAST),
     ("O4", "zinc/options.py", '            if isinstance(raw, bool):\n                raise ValueError(f"「{name}」要是數字', '            if False:\n                raise ValueError(f"「{name}」要是數字', "true/false accepted as 1/0", FAST),
     ("O5", "zinc/options.py", "                bad = [i for i in out if i not in self.choices]", "                bad = []", "unknown list items accepted", FAST),
+    ("O6", "zinc/options.py", "except (TypeError, ValueError, OverflowError):", "except (TypeError, ValueError):",
+     "typing inf (or 1e999) into a whole-number setting crashes with OverflowError instead of explaining", FAST),
     ("V3", "zinc/view.py", "            if tail.isdigit():", "            if True:", "a url containing * crashes the form", FAST + ADMIN),
     ("V4", "zinc/view.py", 'name = chr(ord("A") + i) if i < 26 else f"V{i}"', 'name = chr(ord("A") + i) if i <= 26 else f"V{i}"', "the 27th target is named '['", FAST + ADMIN),
     ("V6", "zinc/view.py", 'f"*{v.weight}" if v.weight > 1 else ""', 'f"*{v.weight}" if v.weight >= 1 else ""', "weight 1 is written out as *1", FAST + ADMIN),

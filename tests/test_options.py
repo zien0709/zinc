@@ -64,6 +64,8 @@ def test_coerce_accepts(key, raw, want):
 
 @pytest.mark.parametrize("key,raw,needle", [
     ("show_preview", "maybe", "開 或 關"), ("type_speed_ms", "abc", "整數"), ("type_speed_ms", "3.5", "整數"),
+    ("type_speed_ms", "inf", "整數"), ("type_speed_ms", "-inf", "整數"), ("type_speed_ms", "1e999", "整數"),      # int(float("inf")) is an OverflowError, not a ValueError
+    ("type_speed_ms", float("inf"), "整數"), ("type_speed_ms", "nan", "整數"),
     ("type_speed_ms", 5, "10 到 500"), ("type_speed_ms", 501, "10 到 500"), ("type_speed_ms", True, "數字"),
     ("scan_timeout_s", "nan", "有限"), ("scan_timeout_s", "inf", "有限"), ("scan_timeout_s", 0.5, "1"),
     ("theme", "pink", "auto、light、dark"), ("accent", "red", "顏色碼"), ("accent", "#12345", "顏色碼"),

@@ -68,7 +68,7 @@ class Opt:
                     if num != int(num):
                         raise ValueError
                     num = int(num)
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):                     # int(float('inf')) is an OverflowError
                 raise ValueError(f"「{name}」要是{'整數' if k == 'int' else '數字'}（收到 {raw!r}）") from None
             if not math.isfinite(num):
                 raise ValueError(f"「{name}」要是有限的數字（收到 {raw!r}）")
