@@ -1,0 +1,6 @@
+# Line endings: text files are stored with LF in the repository; each checkout converts them for its own platform.
+* text=auto
+# Never touched, never diffed as text.
+*.woff2 binary
+*.png binary
+*.ico binary
