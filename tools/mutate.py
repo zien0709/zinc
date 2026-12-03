@@ -7,10 +7,13 @@
 
 A mutant that SURVIVES (all tests still pass) means a behaviour nobody is checking. Each run happens in a
 throw-away copy of the project, so the real files are never touched.
+A mutant whose tests need a real browser or node reports SKIPPED where there is none (nothing could be checked: it counts
+as neither caught nor missed).
 """
 from __future__ import annotations
 
 import concurrent.futures as cf
+import re
 import shutil
 import subprocess
 import sys
@@ -255,6 +258,13 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
      ["tests/test_tui.py", "-k", "enter_in_a_field"]),
     ("TU2", "zinc/tui.py", '        e.stop()\n        self._submit()', "        e.stop()", "Enter in a field of the new-link form does nothing",
      ["tests/test_tui.py", "-k", "enter_in_a_field"]),
+    # ---- the mutation runner itself ----
+    ("MU1", "tools/mutate.py", "stderr\n        if r.returncode in (0, 5) and not", "stderr\n        if r.returncode == 0 and not", "a test module that collects nothing counts as a catch",
+     ["tests/test_tools.py", "-k", "mutant_is_killed or skipped_some_mutants"]),
+    ("MU2", "tools/mutate.py", 'if re.search(r"\\b\\d+ skipped\\b", out):', "if False:", "a mutant whose tests were skipped (no browser) is reported as broken, not skipped",
+     ["tests/test_tools.py", "-k", "mutant_is_killed or skipped_some_mutants"]),
+    ("MU3", "tools/mutate.py", "    ran = len(items) - skipped\n", "    ran = len(items)\n", "skipped mutants are counted as caught",
+     ["tests/test_tools.py", "-k", "mutant_is_killed or skipped_some_mutants"]),
 ]
 
 
@@ -267,7 +277,7 @@ def run_one(item) -> tuple[str, str, str]:
         work = Path(tmp)
         shutil.copytree(ROOT / "zinc", work / "zinc", ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(ROOT / "tests", work / "tests", ignore=shutil.ignore_patterns("__pycache__"))
-        for extra in ("tools", "packaging", ".github"):
+        for extra in ("tools", "packaging", ".github", "docs"):
             if (ROOT / extra).exists():
                 shutil.copytree(ROOT / extra, work / extra, ignore=shutil.ignore_patterns("__pycache__"))
         for extra in ("pyproject.toml", "README.md", "README.zh-Hant.md", "LICENSE"):
@@ -280,6 +290,10 @@ def run_one(item) -> tuple[str, str, str]:
         except subprocess.TimeoutExpired:
             return mid, "killed", "timeout (a hang counts as caught)"
         out = r.stdout + r.stderr
+        if r.returncode in (0, 5) and not re.search(r"\b\d+ passed\b", out):       # 5 = pytest collected nothing: a module that skips itself
+            if re.search(r"\b\d+ skipped\b", out):                                   # (no browser, no node): nothing was checked
+                return mid, "SKIPPED", "its tests need a browser or node, which are not here"
+            return mid, "BROKEN", "no test ran: the test list matches nothing"
         if r.returncode == 0:
             return mid, "SURVIVED", what
         first = next((ln for ln in out.splitlines() if ln.startswith("FAILED") or ln.startswith("ERROR")), "failed")
@@ -328,10 +342,13 @@ def main(argv: list[str]) -> int:
             print(f"{mid:4} {status:9} {info}", flush=True)
             results.append({"id": mid, "status": status, "info": info, "file": meta[mid][0], "bug": meta[mid][1]})
             bad += status in ("SURVIVED", "BROKEN")
-    print(f"\n{len(items) - bad}/{len(items)} mutants caught" + ("" if not bad else f"  ·  {bad} need attention"))
+    skipped = sum(r["status"] == "SKIPPED" for r in results)
+    ran = len(items) - skipped
+    print(f"\n{ran - bad}/{ran} mutants caught" + ("" if not bad else f"  ·  {bad} need attention")
+          + ("" if not skipped else f"  ·  {skipped} not run (they need a browser or node)"))
     if report:
         report.parent.mkdir(parents=True, exist_ok=True)
-        report.write_text(json.dumps({"total": len(items), "caught": len(items) - bad, "needs_attention": bad,
+        report.write_text(json.dumps({"total": ran, "caught": ran - bad, "needs_attention": bad, "skipped": skipped,
                                       "results": results}, indent=1, ensure_ascii=False), encoding="utf-8")
     return 1 if bad else 0
 

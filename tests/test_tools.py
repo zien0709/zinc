@@ -520,3 +520,36 @@ def test_the_mutation_runner_refuses_nonsense_instead_of_reporting_a_green_zero(
     out = capsys.readouterr().out
     assert "--report FILE" in out and "--list" in out and "MUTATE_JOBS" in out
     assert mutate.main(["--list"]) == 0 and "J1 " in capsys.readouterr().out
+
+
+def mini_project(tmp_path):
+    """A project of one module and three tests, small enough to mutate in a second: X = 1 and what each test makes of it."""
+    (tmp_path / "zinc").mkdir()
+    (tmp_path / "zinc" / "a.py").write_text("X = 1\n", encoding="utf-8")
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "test_checks.py").write_text("from zinc.a import X\n\n\ndef test_x():\n    assert X == 1\n", encoding="utf-8")
+    (tmp_path / "tests" / "test_shrugs.py").write_text("def test_nothing():\n    assert True\n", encoding="utf-8")
+    (tmp_path / "tests" / "test_empty.py").write_text("# no tests in here\n", encoding="utf-8")
+    (tmp_path / "tests" / "test_browser.py").write_text("import pytest\npytest.skip('no browser here', allow_module_level=True)\n", encoding="utf-8")
+    return tmp_path
+
+
+@pytest.mark.parametrize("tests, verdict", [("tests/test_checks.py", "killed"), ("tests/test_shrugs.py", "SURVIVED"), ("tests/test_browser.py", "SKIPPED"),
+                                           ("tests/test_empty.py", "BROKEN")])
+def test_a_mutant_is_killed_survives_is_skipped_or_has_no_tests_and_skipped_is_never_a_survivor(tmp_path, monkeypatch, tests, verdict):
+    monkeypatch.setattr(mutate, "ROOT", mini_project(tmp_path))
+    assert mutate.run_one(("T1", "zinc/a.py", "X = 1", "X = 2", "x is wrong", [tests]))[1] == verdict
+
+
+def test_a_run_that_skipped_some_mutants_says_how_many_and_does_not_count_them_as_caught(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(mutate, "ROOT", mini_project(tmp_path))
+    monkeypatch.setattr(mutate, "M", [("T1", "zinc/a.py", "X = 1", "X = 2", "x is wrong", ["tests/test_checks.py"]),
+                                     ("T2", "zinc/a.py", "X = 1", "X = 3", "x is wrong again", ["tests/test_browser.py"])])
+    out_file = tmp_path / "out" / "mutation.json"
+    assert mutate.main(["--report", str(out_file)]) == 0                 # a skip is not a failure ...
+    data = json.loads(out_file.read_text(encoding="utf-8"))
+    assert (data["total"], data["caught"], data["skipped"], data["needs_attention"]) == (1, 1, 1, 0)   # ... and not a catch either
+    assert "1/1 mutants caught" in capsys.readouterr().out
+    assert {r["id"]: r["status"] for r in data["results"]} == {"T1": "killed", "T2": "SKIPPED"}
+
+
