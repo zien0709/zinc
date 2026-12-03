@@ -28,6 +28,7 @@ ADMIN = ["tests/test_admin_features.py"]
 TUI = ["tests/test_tui.py", "tests/test_tui_settings.py"]
 GAPS = ["tests/test_gaps.py"]
 CRAWL = ["tests/test_crawlers.py"]
+SIM = ["tests/test_sim_parity.py"]                                          # the pretend terminal against the real rules (needs node)
 TOOLS = ["tests/test_tools.py"]
 WFT = ["tests/test_workflows.py"]
 
@@ -277,6 +278,10 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
      ["tests/test_referrer_browser.py"]),
     ("RF2", "zinc/server.py", 'resp.headers["Referrer-Policy"] = referrer', 'resp.headers["Referrer-Policy"] = "origin"', "the Referrer-Policy header ignores the setting and always leaks the origin",
      ["tests/test_referrer_browser.py"]),
+    # ---- the website's pretend terminal (docs/sim.js) against the real rules; these need node (reported SKIPPED where there is none) ----
+    ("SM1", "docs/sim.js", 'if (n === null || !isFinite(n)) throw new Error(unreadable);', 'if (n === null) throw new Error(unreadable);', "the pretend screen accepts +inf as an opening time", SIM),
+    ("SM2", "docs/sim.js", 'when - nowSec > MAX_START_DAYS * 86400', 'when - nowSec >= MAX_START_DAYS * 86400', "the pretend screen refuses the farthest opening time the real one accepts", SIM),
+    ("SM3", "docs/sim.js", '(isNaN(num) || !isFinite(num) || num !== Math.floor(num))', '(isNaN(num) || num !== Math.floor(num))', "the pretend screen takes inf for a whole-number setting", SIM),
 ]
 
 

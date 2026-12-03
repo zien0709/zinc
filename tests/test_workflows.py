@@ -265,7 +265,8 @@ def test_every_tool_in_the_tools_folder_is_used_by_the_workflow():
     used = {t for _, t, _, _ in tool_calls()}
     by_hand_or_elsewhere = {"mutate_helpers",
                             "make_screens",    # run by hand when the terminal interface changes
-                            "subset_font"}     # run by hand when the site's Chinese text changes: rebuilds docs/fonts/iansui-zh.woff2 (tests/test_subset_font.py)
+                            "subset_font",     # run by hand when the site's Chinese text changes: rebuilds docs/fonts/iansui-zh.woff2 (tests/test_subset_font.py)
+                            "tui_data"}        # a library for the website's pretend terminal (it reads the real screen's keys and settings into docs/data/tui.json), not a step of its own
     assert {p.stem for p in TOOLS.glob("*.py")} <= used | by_hand_or_elsewhere
 
 
