@@ -59,6 +59,17 @@ def test_the_oldest_dependencies_are_tested_only_on_full_runs_and_have_their_own
     assert sum(j["floor"] for j in manual) == 1
 
 
+def test_the_pythons_named_in_ci_plan_are_the_ones_the_matrix_really_uses():
+    """The docs quote these names (CHEAP_PYTHONS, FLOOR_PYTHON, OS_PYTHON), so each must be what the plan does, not a second opinion."""
+    cheap = plan(event="push", ref="refs/heads/main")["test_matrix"]
+    assert sorted(j["python"] for j in cheap if j["os"] == "ubuntu-latest") == sorted(ci_plan.CHEAP_PYTHONS)
+    full = plan(event="push", ref="refs/tags/v1.0.0")["test_matrix"]
+    assert sorted(j["python"] for j in full if j["os"] == "ubuntu-latest" and not j["floor"]) == sorted(ci_plan.TEST_PYTHONS)
+    assert [j["python"] for j in full if j["floor"]] == [ci_plan.FLOOR_PYTHON]
+    assert {j["os"]: j["python"] for j in full if j["os"] != "ubuntu-latest"} == {"windows-latest": ci_plan.OS_PYTHON,
+                                                                                    "macos-latest": ci_plan.OS_PYTHON}
+
+
 def test_the_plan_can_also_be_written_as_json_for_the_final_report(tmp_path, monkeypatch):
     for k in ("PLAN_JSON", "GITHUB_OUTPUT"):
         monkeypatch.delenv(k, raising=False)

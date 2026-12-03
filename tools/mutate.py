@@ -282,6 +282,13 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ("SM1", "docs/sim.js", 'if (n === null || !isFinite(n)) throw new Error(unreadable);', 'if (n === null) throw new Error(unreadable);', "the pretend screen accepts +inf as an opening time", SIM),
     ("SM2", "docs/sim.js", 'when - nowSec > MAX_START_DAYS * 86400', 'when - nowSec >= MAX_START_DAYS * 86400', "the pretend screen refuses the farthest opening time the real one accepts", SIM),
     ("SM3", "docs/sim.js", '(isNaN(num) || !isFinite(num) || num !== Math.floor(num))', '(isNaN(num) || num !== Math.floor(num))', "the pretend screen takes inf for a whole-number setting", SIM),
+    # ---- the Pythons the docs quote ----
+    ("CP1", "tools/ci_plan.py", "else CHEAP_PYTHONS", "else TEST_PYTHONS", "a push or pull request tests every Python, not just the oldest and the newest",
+     ["tests/test_tools.py", "-k", "pythons_named_in_ci_plan"]),
+    ("CP2", "tools/ci_plan.py", '_job("windows-latest", OS_PYTHON)', '_job("windows-latest", "3.11")', "the Windows job runs a different Python from the one named",
+     ["tests/test_tools.py", "-k", "pythons_named_in_ci_plan"]),
+    ("CP3", "tools/ci_plan.py", '_job("ubuntu-latest", FLOOR_PYTHON, floor=True)', '_job("ubuntu-latest", "3.10", floor=True)', "the oldest-dependencies job runs a different Python from the one named",
+     ["tests/test_tools.py", "-k", "pythons_named_in_ci_plan"]),
 ]
 
 

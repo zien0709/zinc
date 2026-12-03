@@ -27,6 +27,9 @@ PLATFORM_OS = {            # platform id -> (runner label, asset suffix, exe ext
 }
 PLATFORM_SETS = {"linux": ["linux"], "linux+windows": ["linux", "windows"], "all": ["linux", "windows", "macos"]}
 TEST_PYTHONS = ["3.10", "3.11", "3.12", "3.13"]
+CHEAP_PYTHONS = [TEST_PYTHONS[0], TEST_PYTHONS[-1]]       # push / pull request: the oldest and the newest only
+FLOOR_PYTHON = TEST_PYTHONS[-1]                            # the job that installs the oldest dependency versions runs on the newest Python
+OS_PYTHON = "3.12"                                         # the Windows and macOS test jobs (one Python each: they are slow and expensive)
 SKIPPABLE = ("mutation", "live", "nuitka", "pyinstaller", "security", "floor", "windows", "macos")
 
 
@@ -79,14 +82,14 @@ def plan(env: dict[str, str]) -> dict[str, object]:
     chosen = [p for p in PLATFORM_SETS[platforms] if p not in skip]
 
     # ---- test matrix --------------------------------------------------------------------------------
-    pythons = TEST_PYTHONS if tests == "full" else ["3.10", "3.13"]
+    pythons = TEST_PYTHONS if tests == "full" else CHEAP_PYTHONS
     test_matrix = [_job("ubuntu-latest", p, cov=p == "3.13") for p in pythons]
     if "windows" in chosen:
-        test_matrix.append(_job("windows-latest", "3.12"))
+        test_matrix.append(_job("windows-latest", OS_PYTHON))
     if "macos" in chosen:
-        test_matrix.append(_job("macos-latest", "3.12"))
+        test_matrix.append(_job("macos-latest", OS_PYTHON))
     if tests == "full" and "floor" not in skip:                       # the oldest dependency versions we still claim to support, audited too
-        test_matrix.append(_job("ubuntu-latest", "3.13", floor=True))
+        test_matrix.append(_job("ubuntu-latest", FLOOR_PYTHON, floor=True))
 
     # ---- build matrix: one job per (platform, tool, mode) ------------------------------------------------
     build = []
