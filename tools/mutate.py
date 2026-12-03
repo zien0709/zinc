@@ -31,6 +31,13 @@ CRAWL = ["tests/test_crawlers.py"]
 SIM = ["tests/test_sim_parity.py"]                                          # the pretend terminal against the real rules (needs node)
 TOOLS = ["tests/test_tools.py"]
 WFT = ["tests/test_workflows.py"]
+SITE = "tests/test_site_browser.py"          # these need Playwright + Chromium; where there is none they skip, and the mutant is reported SKIPPED
+ARROWS = [SITE, "-k", "pen_arrow or arrows or arrow_points or even_when_nothing"]                  # the pen arrows on the first screen
+DEMO = [SITE, "-k", "demo or changes_by_itself or each_cycle or pause_holds or holds_still or reduced_motion or another_one or burn or never_shows or old_secret or written_out or highlighter or never_breaks"]
+INK = [SITE, "-k", "written_by_adding or prefix_of_the_whole or ink_is_only or written_out"]               # the handwritten notes are inked letter by letter
+I18N = ["tests/test_i18n.py"]                                           # the tool's half, and the node half of the page's keys
+I18N_PAGE = ["tests/test_i18n.py", "tests/test_i18n_browser.py"]        # the page laying a language over itself (the browser tests are SKIPPED where there is no Chromium)
+PURE = ["tests/test_site.py::test_the_pure_helpers_in_script_js_behave"]     # the typewriter and the word list, under node
 
 # (id, file, old, new, what a good test suite would say, test files)
 M: list[tuple[str, str, str, str, str, list[str]]] = [
@@ -220,6 +227,34 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ('WF16', '.github/workflows/ci.yml', 'fromJSON(needs.plan.outputs.build_matrix)', 'fromJSON(needs.plan.outputs.test_matrix)', 'executables are built from the test matrix', WFT),
     ('WF17', '.github/workflows/ci.yml', '          LABEL: ${{ matrix.label }}\n', '          LABEL: ${{ matrix.os }}\n', "the oldest-dependency report gets the normal job's file name", WFT),
     ('WF18', '.github/workflows/ci.yml', '          persist-credentials: false\n      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7\n        with:\n          python-version: "3.12"\n      - name: Decide what to run', '          persist-credentials: true\n      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7\n        with:\n          python-version: "3.12"\n      - name: Decide what to run', 'the checkout leaves a write token in the workspace', WFT),
+    # ---- website: the pen arrows, the typewriter, the demo link (need a browser, or node; reported SKIPPED where there is none) ----
+    ('AR1', 'docs/script.js', 'if (last && Math.abs(last.top - r.top) < 2) {', 'if (false) {', 'a half-typed name (three pieces on one line) is measured as its first piece, so the arrow points at one letter', ARROWS),
+    ('AR2', 'docs/script.js', 'var first = h[0], last = k[k.length - 1];', 'var first = h[h.length - 1], last = k[0];', 'a wrapped link has its arrows aimed at the wrong lines (and across the text)', ARROWS),
+    ('AR3', 'docs/script.js', 'aimNote(nh, box, first.left + first.width / 2 - frame.left);', 'aimNote(nh, box, first.left - frame.left);', 'the host arrow points at the start of the host, not its middle', ARROWS),
+    ('AR4', 'docs/script.js', 'var right = x > room / 2, tip', 'var right = x < room / 2, tip', 'a note leans away from the part it names', ARROWS),
+    ('AR5', 'docs/script.js', 'Math.max(0, Math.min(room - w, right', 'Math.max(0, Math.min(room, right', 'a note on the right edge sticks out of the slip', ARROWS),
+    ('AR6', 'docs/script.js', '(x - left - tip).toFixed(1)', '(x - left).toFixed(1)', "the arrow tip is not where the arrow drawing's point is", ARROWS),
+    ('AR7', 'docs/script.js', '    box.classList.add("aimed");\n', '', 'the arrows stay hidden for ever', ARROWS),
+    ('AR8', 'docs/script.js', '    safely(watchArrows);\n', '', 'nothing aims the arrows when the page loads', ARROWS),
+    ('AR9', 'docs/script.js', '    syncLangUi();\n    aimSoon();\n', '    syncLangUi();\n', "the arrows are not aimed again when the language changes the notes' width", ARROWS),
+    ('AR10', 'docs/script.js', 'aimArrows();                                                       // the new host is laid out in full (the untyped part is only invisible), so this is where the arrow stays', '', 'a new demo host leaves the arrow where the old one was', ARROWS),
+    ('AR11', 'docs/script.js', '    window.addEventListener("resize", aimSoon);\n', '', 'a resized window leaves the arrows where they were', ARROWS),
+    ('AR12', 'docs/script.js', '    if ("ResizeObserver" in window && $("#slip-url")) new window.ResizeObserver(aimSoon).observe($("#slip-url"));\n', '', 'a box that changes size without the window changing leaves the arrows behind', ARROWS),
+    ('AR13', 'docs/script.js', '    if (document.fonts && document.fonts.ready) document.fonts.ready.then(aimSoon);\n    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", aimSoon);   // the Chinese face loads when it is first needed: the notes get a little wider or narrower then\n', '', 'late fonts move the text and the arrows stay where the fallback font put them (each of the two font hooks alone is covered by the other, so both go)', ARROWS),
+    ('AR14', 'docs/style.css', '.slip-url:not(.aimed) .arrow { visibility: hidden; }', '.slip-url:not(.aimed) .arrow { visibility: visible; }', 'before (or without) the script an arrow points at a guess', ARROWS),
+    ('AR15', 'docs/style.css', '.note-host.r .arrow, .note-key:not(.r) .arrow { transform: scaleX(-1); }', '.note-host.r .arrow, .note-key .arrow { transform: scaleX(-1); }', "the arrow's mirror image is wrong for one of the notes, so its tip is not where the script thinks", ARROWS),
+    ('AR16', 'docs/style.css', '.slip-url .note { width: min(27ch, 100%); }', '.slip-url .note { width: fit-content; max-width: 27ch; }', 'moving a note sideways re-wraps its text (and changes the height of the slip)', ARROWS),
+    ('TY1', 'docs/typer.js', 'return n >= current ? n + 1 : n;', 'return n > current ? n + 1 : n;', '"Another one" can give the one already on screen', PURE),
+    ('TY2', 'docs/typer.js', 'if (finished) return;\n        if (id !== null) timer.clear(id);', 'if (id !== null) timer.clear(id);', 'finishing a typing that is already done runs its callback twice', PURE),
+    ('TY3', 'docs/typer.js', 'prev === " " || prev === "-" || prev === "."', 'prev === " " || prev === "."', 'people no longer pause after a hyphen', PURE),
+    ('TY4', 'docs/typer.js', 'return Math.min(count - 1, Math.floor(r() * count));      // nothing shown yet: any of them', 'return 0;      // nothing shown yet: any of them', 'the first link is always the first one in the list', PURE),
+    ('WD1', 'docs/words.js', 'pool.splice(Math.max(0, Math.min(pool.length - 1, Math.floor(rng() * pool.length))), 1)[0]', 'pool[Math.max(0, Math.min(pool.length - 1, Math.floor(rng() * pool.length)))]', 'a host can repeat a word, and a stuck random source loops for ever', PURE),
+    ('DM1', 'docs/script.js', '{ rng: rand01, speed: 64, onDone: finished }', '{ rng: rand01, speed: 64 }', 'the new link never counts as finished: the page stays in typing mode', DEMO),
+    ('DM2', 'docs/script.js', 'var HOLD_MS = 5200, FLAKE_MS = 760;', 'var HOLD_MS = 1200, FLAKE_MS = 760;', 'the demo link changes too fast to read', DEMO),
+    ('DM3', 'docs/script.js', 'function holdStill() { return demo.userPaused || demo.hover || demo.focus || demo.hidden; }', 'function holdStill() { return demo.userPaused || demo.hover || demo.focus; }', 'the demo keeps changing in a background tab', DEMO),
+    # DM4 (drop the first holdStill() check in reschedule) was removed: equivalent. The same check runs again when the timer fires, so a held demo never advances either way.
+    ('DM5', 'docs/script.js', '    if (manual) countBurned();\n', '', 'pressing Another one is not counted as a burned link', DEMO),
+    ('DM6', 'docs/script.js', '    if (!animated()) return;                                         // reduced motion, or no typewriter: the page stays exactly as written', '', 'with reduced motion the page types anyway', DEMO),
     # ---- misc ----
     ("Q1", "zinc/qr.py", 'dark="#000000", light="#ffffff"', 'dark="#ffffff", light="#000000"', "QR exports are inverted (unscannable)", FAST),
     ("T1", "zinc/tunnel.py", '_NOT_TUNNEL = {"api"}', "_NOT_TUNNEL = set()", "api.trycloudflare.com is mistaken for the tunnel", FAST),
@@ -289,6 +324,72 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
      ["tests/test_tools.py", "-k", "pythons_named_in_ci_plan"]),
     ("CP3", "tools/ci_plan.py", '_job("ubuntu-latest", FLOOR_PYTHON, floor=True)', '_job("ubuntu-latest", "3.10", floor=True)', "the oldest-dependencies job runs a different Python from the one named",
      ["tests/test_tools.py", "-k", "pythons_named_in_ci_plan"]),
+    # ---- the handwritten notes: inked letter by letter, arrows with a curl ----
+    ("WR1", "docs/script.js", 'if (!ink || !rest || prefix.length !== shown.length + 1 || prefix.slice(0, shown.length) !== shown) {', 'if (true) {', "every letter redraws the whole note (the letters before it are drawn again)", INK),
+    ("WR2", "docs/script.js", '/\\s/.test(ch) ? document.createTextNode(ch) : el("span", "ink", ch)', 'el("span", "ink", ch)', "spaces are wrapped in ink too", INK),
+    ("WR3", "docs/script.js", '      if (!caret) node.insertBefore((caret = el("span", "caret")), rest);\n', '', "the pen mark never appears after the first letter (and the finish breaks)", INK),
+    ("WR4", "docs/script.js", '      if (prefix.length < full.length) rest.textContent = full.slice(prefix.length);\n', '      if (prefix.length < full.length) rest.textContent = full;\n', "the not-yet-written part is not shortened as the note is written", INK),
+    ("WR5", "docs/script.js", 'else { node.removeChild(caret); node.removeChild(rest); caret = rest = null; }', 'else { caret = rest = null; }', "a finished note keeps its pen mark and its invisible rest", INK),
+    ("WR6", "docs/script.js", 'el("span", "ink", ch)', 'el("span", "inked", ch)', "the ink class is misspelled", INK),
+    ("WR7", "docs/script.js", 'T.typeInto(writer(s, full[i], true), full[i]', 'T.typeInto(writer(s, full[i], false), full[i]', "the notes are typed, not inked", INK),
+    ("WR8", "docs/style.css", '.ink { animation: ink-in .3s cubic-bezier(.3, .6, .4, 1) both; }', '.ink { }', "letters appear without the wipe", ["tests/test_site.py", "-k", "ink_is_a_short"]),
+    ("WR9", "docs/style.css", '@media (prefers-reduced-motion: reduce) { .ink { animation: none; } }', '', "the wipe ignores reduced motion", ["tests/test_site.py", "-k", "ink_is_a_short"]),
+    ("CU1", "docs/index.html", 'C 28 17, 33 23, 38 19 C 42 15, 36 9, 30 13 C 22 19, 16 27, 10 35', 'C 28 17, 20 23, 10 35', "the pen arrow pointing down has no loop in its shaft", ["tests/test_site.py", "-k", "loop_in_its_shaft"]),
+    ("CU2", "docs/index.html", 'C 36 27, 31 21, 26 25 C 22 29, 28 35, 34 31 C 42 25, 48 17, 54 9', 'C 36 27, 42 25, 54 9', "the pen arrow pointing up has no loop in its shaft", ["tests/test_site.py", "-k", "loop_in_its_shaft"]),
+    ("CU3", "docs/index.html", 'M8 39 C 17 42, 27 40, 32 33 C 36 27, 31 21, 26 25', 'M8 39 C 17 42, 27 40, 32 33 C 36 27, 31 91, 26 95', "a shaft leaves the box its drawing sits in", ["tests/test_site.py", "-k", "inside_its_box"]),
+    ("AR17", "docs/script.js", '    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", aimSoon);', '', "the arrows are not aimed again when a font that was loaded on demand arrives (the Chinese face, on a switch of language)", ARROWS),
+
+    # ---- other languages: tools/i18n.py and the page's overlay (docs/script.js)
+    ("IN1", "tools/i18n.py", 'SYNC_OPEN = re.compile(r"\\s*(?:sync|n):', 'SYNC_OPEN = re.compile(r"\\s*(?:sync):', "a number the page text marks with <!-- n:... --> is not a placeholder, so its translation would go stale at every build", I18N),
+    ("IN2", "tools/i18n.py", 'FILLED = ("data-fact", "data-sim")', 'FILLED = ("data-fact",)', "text the script writes into data-sim elements is part of the key, which the page cannot reproduce", I18N),
+    ("IN3", "tools/i18n.py", "                self.mute += 1", "                self.mute += 0", "an element the script fills in is not emptied in the text", I18N),
+    ("IN4", "tools/i18n.py", 'self.mute -= sum(1 for entry in closed if entry.get("fill"))', "self.mute -= 0", "everything after an element the script fills in goes missing from the text", I18N),
+    ("IN5", "tools/i18n.py", "                self.mute, self.sync = 0, None", "                pass", "a marker that is never closed swallows every piece after it", I18N),
+    ("IN6", "tools/i18n.py", '"script", "style", "noscript"}', '"script", "style"}', "what is shown only without script is offered for translation, and the page can never find it", I18N),
+    ("IN7", "tools/i18n.py", "    if got != wanted:", "    if False:", "a translation may drop, add or misspell a {placeholder}", I18N),
+    ("IN8", "tools/i18n.py", "    if not TAG_RE.fullmatch(tag) or", "    if not TAG_RE.match(tag) or", "a language tag with junk after it can be started", I18N),
+    ("IN9", "tools/i18n.py", 'isinstance(tag, str) or not TAG_RE.fullmatch(tag)', 'isinstance(tag, str) or not TAG_RE.match(tag)', "the index may list a language tag with junk after it", I18N),
+    ("IN10", "tools/i18n.py", "h = (h * 0x01000193) & 0xFFFFFFFF", "h = (h * 0x01000191) & 0xFFFFFFFF", "the tool's keys are not the page's keys", I18N),
+    ("IN11", "tools/i18n.py", '.replace(">", "&gt;").replace("\u00a0", "&nbsp;")', '.replace(">", "&gt;")', "a non-breaking space is not written as the browser writes it, so its key differs", I18N),
+    ("IN12", "tools/i18n.py", 'WS = re.compile(r"[ \\t\\r\\n\\f]+")', 'WS = re.compile(r"[ \\t\\r\\n\\f\\xa0]+")', "a non-breaking space is squeezed like a space, which the page does not do", I18N),
+    ("IN13", "tools/i18n.py", "dropped = [k for k in old if k not in source]", "dropped = []", "update keeps translations of texts that are no longer on the page", I18N),
+    ("IJ1", "docs/script.js", "h = Math.imul(h, 0x01000193) >>> 0;", "h = Math.imul(h, 0x01000191) >>> 0;", "the page's keys are not the tool's keys: nothing would be translated", I18N),
+    ("IJ2", "docs/script.js", '.replace(/\\u00a0/g, "&nbsp;");', ";", "a non-breaking space is read differently from the tool: the piece is not found", I18N_PAGE),
+    ("IJ3", "docs/script.js", 'c.data.replace(/&/g, "&amp;").', "c.data.", "an ampersand is read differently from the tool", I18N_PAGE),
+    ("IJ4", "docs/script.js", 'if (!open) { out += "<!--" + c.data + "-->"; continue; }', "if (!open) { continue; }", "an ordinary comment is left out of the text, unlike in the tool", I18N_PAGE),
+    ("IJ5", "docs/script.js", '(VOID_TAGS[name] ? "" : (isFilled(c) ? "" : i18nHtml(c)) + "</" + name + ">")', '((isFilled(c) ? "" : i18nHtml(c)) + "</" + name + ">")', "<br> is read as <br></br>", I18N_PAGE),
+    ("IJ6", "docs/script.js", '(isFilled(c) ? "" : i18nHtml(c))', "i18nHtml(c)", "the value the script wrote is read as part of the wording", I18N_PAGE),
+    ("IJ7", "docs/script.js", 'out += "{" + open[1] + "}";', 'out += "";', "a number the build keeps current is dropped from the text instead of becoming {name}", I18N_PAGE),
+    ("IJ8", "docs/script.js", "    if (hasAttrs(text)) return null;\n", "", "a translation with onclick or an href is handed to the browser to parse", I18N_PAGE),
+    ("IJ9", "docs/script.js", "*(?=[\\s\\/])[\\s\\/]*", "*[\\s\\/]*", "a plain <code> is taken for a tag with an attribute", I18N),
+    ("IJ10", "docs/script.js", "    if (model.length !== got.length) return null;\n", "", "a translation with more or fewer tags than the English is used", I18N_PAGE),
+    ("IJ11", "docs/script.js", "    for (var i = 0; i < model.length; i++) if (model[i].localName !== got[i].localName) return null;\n", "", "a translation whose tags are other tags than the English is used", I18N_PAGE),
+    ("IJ12", "docs/script.js", " || entry.en !== bare) return;", ") return;", "a translation written for older English is used", I18N_PAGE),
+    ("IJ13", "docs/script.js", " || !entry.text.trim()", "", "an empty translation blanks the piece", I18N_PAGE),
+    ("IJ14", "docs/script.js", "Object.prototype.hasOwnProperty.call(values, name) ? values[name] : m", "values[name] !== undefined ? values[name] : m", "{constructor} in a translation becomes the source of a built-in function", I18N_PAGE),
+    ("IJ15", "docs/script.js", "if (isFilled(me)) m.textContent = me.textContent;", 'if (isFilled(me)) m.textContent = "";', "the number the script wrote is lost in the translated copy", I18N_PAGE),
+    ("IJ16", "docs/script.js", "    state.overlayTry++;", "", "a language file that arrives late wins over a later choice", I18N_PAGE),
+    ("IJ17", "docs/script.js", "      if (mine !== state.overlayTry) return;\n", "", "a language file that arrives late is laid over the page anyway", I18N_PAGE),
+    ("IJ18", "docs/script.js", 'return validTag(stored) ? stored : "";', 'return typeof stored === "string" ? stored : "";', "anything a visitor's browser has stored becomes a file name", I18N),
+    ("IJ19", "docs/script.js", ' && tag !== "en" && tag !== "zh-Hant"', "", "the built-in languages can be listed as extra ones", I18N),
+    ("IJ20", "docs/script.js", 'var lang = state.wantOverlay ? "en" : pickLang(', "var lang = pickLang(", "a visitor who chose another language sees their browser's language flash by while the file loads", I18N_PAGE),
+    ("IJ21", "docs/script.js", "l && validTag(l.tag) && typeof l.name", "l && typeof l.name", "the menu lists any tag the index names", I18N_PAGE),
+    ("IJ22", "docs/script.js", "          removeStore(STORAGE.lang);\n", "", "a remembered language that has gone is asked for on every visit", I18N_PAGE),
+    ("IJ23", "docs/script.js", "var back = pickLang(null, window.navigator.languages || [window.navigator.language]);", 'var back = "en";', "a visitor whose remembered language has gone is no longer given their browser's language", I18N_PAGE),
+    ("IJ24", "docs/script.js", '    $$("[data-tr]").forEach(function (n) { n.removeAttribute("data-tr"); });\n', "", "the English stays hidden after going back to it", I18N_PAGE),
+    ("IJ25", "docs/script.js", '!data || data.tag !== tag', '!data', "a file that says it is another language is used", I18N_PAGE),
+    ("IJ26", "docs/script.js", "VOID_TAGS[e.localName] || ", "", "an image is counted as a piece of text", I18N_PAGE),
+    ("IJ28", "docs/script.js", "        wrap.hidden = false;\n", "", "the menu never appears", I18N_PAGE),
+    # Not mutated, because each is equivalent today: the page's skip list names `.seg` (its buttons say lang="en-US", not "en"), `#demo-where` (it sits
+    # inside `#slip`) and `[data-type]` (the typed notes sit inside `#slip` too). They stay in the list so that markup added later is kept out as well.
+    ("IJ29", "docs/script.js", "[data-type], #slip, #slip-url,", "[data-type], #slip-url,", "the demo link, which script writes, is offered for translation", I18N_PAGE),
+    # ---- the Pages workflow (.github/workflows/pages.yml) ----
+    ("PG1", ".github/workflows/pages.yml", "\npermissions: {}\n", "\npermissions: write-all\n", "every job of the Pages workflow gets write access to everything", ["tests/test_pages_workflow.py", "tests/test_contributing.py"]),
+    ("PG2", ".github/workflows/pages.yml", "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5", "actions/deploy-pages@v5", "the deploy action is a moving tag, not a pinned commit", ["tests/test_pages_workflow.py", "tests/test_contributing.py"]),
+    ("PG3", ".github/workflows/pages.yml", "cancel-in-progress: false", "cancel-in-progress: true", "a newer run can cancel a deployment halfway", ["tests/test_pages_workflow.py", "tests/test_contributing.py"]),
+    ("PG4", ".github/workflows/pages.yml", "    if: ${{ github.event_name != 'release' }}\n", "    if: ${{ true }}\n", "a published release builds and deploys from its own tag", ["tests/test_pages_workflow.py", "tests/test_contributing.py"]),
+    ("PG5", ".github/workflows/pages.yml", "        run: python tools/sync_docs.py --check\n", "        run: 'true'\n", "the Pages build no longer checks that the copied numbers are in step", ["tests/test_pages_workflow.py", "tests/test_contributing.py"]),
+    ("PG6", ".github/workflows/pages.yml", "        if: ${{ github.event_name != 'schedule' }}\n", "", "the weekly refresh also spends minutes on the browser tests", ["tests/test_pages_workflow.py", "tests/test_contributing.py"]),
 ]
 
 

@@ -248,7 +248,7 @@ python tools/mutate.py          # 故意弄壞程式、一次一處；每個「�
 python tools/mutate.py --list
 ```
 
-`tools/mutate.py` 會在拋棄式副本裡套用 <!-- sync:mutants -->217<!-- /sync:mutants --> 個小小的刻意錯誤（差一、少跳脫、放寬 workflow 閘門…），要求測試對每一個都失敗。
+`tools/mutate.py` 會在拋棄式副本裡套用 <!-- sync:mutants -->303<!-- /sync:mutants --> 個小小的刻意錯誤（差一、少跳脫、放寬 workflow 閘門…），要求測試對每一個都失敗。
 出現 `SURVIVED` 就代表有一種行為沒人在檢查。
 
 ## 負責任的使用與檢舉
@@ -263,7 +263,7 @@ zinc 是拿來把自己的作品分享給認識的人：原型、檔案、對朋
 
 zinc 是作者和 Claude 一起做的：限制（免費、免帳號、可自架、不需要瀏覽器去相信什麼）、品味和最後決定由作者來，程式由 Claude 寫。
 
-讓這件事站得住腳的是驗收，不是誰的保證：<!-- sync:tests -->805<!-- /sync:tests --> 個測試函式，加上 `tools/mutate.py` 一次埋一個、共 <!-- sync:mutants -->217<!-- /sync:mutants --> 個故意的 bug，看測試會不會報錯。變異活下來代表測試太鬆，所以每一個都要補上更好的測試，或在程式裡註明它為什麼改了也無妨再移除。對 AI 寫的程式，這裡是更不信任，不是更信任：沒辦法實際跑過的東西，標成 `UNVERIFIED`，不假設它是對的。
+讓這件事站得住腳的是驗收，不是誰的保證：<!-- sync:tests -->805<!-- /sync:tests --> 個測試函式，加上 `tools/mutate.py` 一次埋一個、共 <!-- sync:mutants -->303<!-- /sync:mutants --> 個故意的 bug，看測試會不會報錯。變異活下來代表測試太鬆，所以每一個都要補上更好的測試，或在程式裡註明它為什麼改了也無妨再移除。對 AI 寫的程式，這裡是更不信任，不是更信任：沒辦法實際跑過的東西，標成 `UNVERIFIED`，不假設它是對的。
 
 ## 授權
 
