@@ -272,6 +272,11 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
      ["tests/test_tools.py", "-k", "summary or overall_word"]),
     ("RS3", "tools/report.py", '"overall": "blocked" if blockers else (', '"overall": "warnings" if False else (', "a blocked release is summarised as something milder",
      ["tests/test_tools.py", "-k", "summary or overall_word"]),
+    # ---- what the target sees (these need a browser: reported SKIPPED where there is none) ----
+    ("RF1", "zinc/options.py", '"redirect", "expert", "choice", "no-referrer", "Referrer 政策"', '"redirect", "expert", "choice", "origin", "Referrer 政策"', "by default the target is told which site the visitor came from",
+     ["tests/test_referrer_browser.py"]),
+    ("RF2", "zinc/server.py", 'resp.headers["Referrer-Policy"] = referrer', 'resp.headers["Referrer-Policy"] = "origin"', "the Referrer-Policy header ignores the setting and always leaks the origin",
+     ["tests/test_referrer_browser.py"]),
 ]
 
 
