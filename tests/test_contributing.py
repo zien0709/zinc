@@ -155,6 +155,11 @@ def test_the_four_mutant_verdicts_the_checklist_explains_are_the_ones_the_tool_p
         assert f"`{word}`" in md and f'"{word}"' in src
 
 
+def test_the_pages_workflow_really_runs_the_checks_the_checklist_relies_on():
+    wf = (ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
+    assert "sync_docs.py --check" in wf and "site_data.py --check" in wf
+
+
 def test_the_files_the_checklist_says_to_commit_are_the_ones_the_sync_writes():
     sync = (ROOT / "tools" / "sync_docs.py").read_text(encoding="utf-8")
     for rel in ("README.md", "README.zh-Hant.md", "index.html", "tui.json"):

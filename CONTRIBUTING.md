@@ -46,7 +46,7 @@ Put it next to the tests for the same area:
 | link checking and scanning | `tests/test_scan_locale.py`, `tests/test_reputation.py` |
 | the website (`docs/`) | `tests/test_site.py`; anything a person clicks goes in `tests/test_site_browser.py`; another language, `tests/test_i18n.py` and `tests/test_i18n_browser.py` |
 | the numbers and sentences that appear in several places | `tests/test_sync_docs.py` |
-| the workflows (`.github/workflows/`) | `tests/test_workflows.py` |
+| the workflows (`.github/workflows/`) | `tests/test_workflows.py`, `tests/test_pages_workflow.py` |
 
 Run just that file until it fails for the right reason: `pytest tests/test_options.py -q`.
 

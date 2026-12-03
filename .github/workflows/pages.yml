@@ -1,34 +1,114 @@
-name: Deploy GitHub Pages
+# The website (docs/) on GitHub Pages: https://zien0709.github.io/zinc/
+#
+# One-time setup: repository Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
+#
+# It rebuilds when
+#   * docs/, tools/site_data.py, tools/sync_docs.py, tools/i18n.py or this file change on main
+#   * a release is published (see the `relay` job for why that does not deploy by itself)
+#   * once a week, so things that appear after a release (a winget package, an apt repository) show up on their own
+#   * you press "Run workflow"
+# Each build fetches the latest release, its checksums, the PyPI version and the install-channel probes
+# (tools/site_data.py) after the site's tests pass, and only then publishes. If anything fails, the site that is live stays.
+name: pages
 
 on:
   push:
     branches: [main]
-    paths: ['docs/**']
+    paths:
+      - "docs/**"
+      - "tools/site_data.py"
+      - "tools/sync_docs.py"
+      - "tools/i18n.py"
+      - "tests/test_site*.py"
+      - "tests/test_i18n*.py"
+      - "tests/test_sync_docs.py"
+      - "tests/test_sim_parity.py"
+      - "tests/test_referrer_browser.py"
+      - "tests/sim_parity.js"
+      - "tests/site_pure.js"
+      - ".github/workflows/pages.yml"
+  release:
+    types: [published]
+  schedule:
+    - cron: "17 3 * * 1"
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
-  group: "pages"
+  group: pages
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  # A run started by a release belongs to the release's tag, and the github-pages environment only accepts deployments
+  # from the default branch. So a release run does no building: it asks for a normal run on main.
+  relay:
+    name: ask main to rebuild
+    if: ${{ github.event_name == 'release' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Start the Pages workflow on the default branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: gh workflow run pages.yml --ref "$DEFAULT_BRANCH"
+
+  build:
+    name: build the site
+    if: ${{ github.event_name != 'release' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
-      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
-          path: docs/
+          python-version: "3.13"
+      - name: Check the install channels file
+        run: python tools/site_data.py --check
+      - name: Check the copied feature list is in step
+        run: python tools/sync_docs.py --check
+      - name: Check the translations
+        run: python tools/i18n.py check
+      - name: Test the site
+        run: |
+          python -m pip install --quiet pytest pyyaml
+          python -m pytest tests/test_site.py tests/test_site_data.py tests/test_sync_docs.py tests/test_i18n.py tests/test_pages_workflow.py -q -p no:cacheprovider
+      # A real Chromium, with no graphics card: headless Chrome draws in software, exactly as it does for the author's own runs.
+      # Skipped on the weekly refresh (nothing in the site changed, so it would only spend minutes).
+      - name: Test the site in a real browser
+        if: ${{ github.event_name != 'schedule' }}
+        run: |
+          python -m pip install --quiet -e . pytest playwright
+          python -m playwright install --with-deps chromium
+          python -m pytest tests/test_site_browser.py tests/test_i18n_browser.py tests/test_sim_parity.py tests/test_referrer_browser.py -q -p no:cacheprovider
+      - name: Fetch release, checksums, PyPI version and probes
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python tools/site_data.py --out docs/data/site.json
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        with:
+          path: docs
+
+  deploy:
+    name: publish
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
