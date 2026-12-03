@@ -141,11 +141,15 @@ def form_values(spec) -> dict:
             "starts": "", "ovr": format_overrides(spec.options), "has_password": bool(spec.pw_hash)}
 
 
+MAX_START_DAYS = 3650                                           # a link that opens in more than ten years is a typo, and later code turns it into a date
+
+
 def parse_start(text: str, now: float) -> float:
     """'' -> 0 (open at once) | '+30' / '+30m' / '+2h' / '+1d' from now | 'YYYY-MM-DD HH:MM' in local time."""
     text = text.strip()
     if not text:
         return 0.0
+    unreadable = f"開放時間看不懂：{text!r}（例：+30m、+2h、+1d、2026-12-25 09:00）"
     if text.startswith("+"):
         body = text[1:].strip().lower()
         unit = body[-1] if body and body[-1] in "mhd" else "m"
@@ -153,16 +157,25 @@ def parse_start(text: str, now: float) -> float:
         try:
             n = float(num)
         except ValueError:
-            raise ValueError(f"開放時間看不懂：{text!r}（例：+30m、+2h、+1d、2026-12-25 09:00）") from None
+            raise ValueError(unreadable) from None
+        if not math.isfinite(n):                                # float() takes "inf" and "nan", which are not times
+            raise ValueError(unreadable)
         if n <= 0:
             raise ValueError("開放時間要在未來")
-        return now + n * {"m": 60, "h": 3600, "d": 86400}[unit]
-    try:
-        when = datetime.strptime(text, "%Y-%m-%d %H:%M").timestamp()
-    except ValueError:
-        raise ValueError(f"開放時間看不懂：{text!r}（例：+30m、+2h、+1d、2026-12-25 09:00）") from None
-    if when <= now:
-        raise ValueError("開放時間已經過了，請填未來的時間")
+        when = now + n * {"m": 60, "h": 3600, "d": 86400}[unit]
+    else:
+        try:
+            moment = datetime.strptime(text, "%Y-%m-%d %H:%M")
+        except ValueError:
+            raise ValueError(unreadable) from None
+        try:
+            when = moment.timestamp()
+        except (ValueError, OverflowError, OSError):            # a year the platform cannot convert at all: far past or far future
+            when = math.inf if moment.year > 2000 else -math.inf
+        if when <= now:
+            raise ValueError("開放時間已經過了，請填未來的時間")
+    if not math.isfinite(when) or when - now > MAX_START_DAYS * 86400:
+        raise ValueError(f"開放時間太遠了（最多 {MAX_START_DAYS} 天內）")
     return when
 
 

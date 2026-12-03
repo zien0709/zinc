@@ -125,6 +125,9 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ("X2", "zinc/export.py", '(row["vid"] or "")[:8]', '(row["vid"] or "")', "full visitor ids in the export", ADMIN),
     ("V1", "zinc/view.py", "    if when <= now:", "    if False:", "past start times accepted", ADMIN),
     ("V2", "zinc/view.py", "        if n <= 0:", "        if False:", "+0 start time accepted", ADMIN),
+    ("VW1", "zinc/view.py", "        if not math.isfinite(n):", "        if False:", "+inf as a start time is accepted and crashes later", ADMIN),
+    ("VW2", "zinc/view.py", " or when - now > MAX_START_DAYS * 86400", "", "a start time years in the future is accepted", ADMIN),
+    ("VW3", "zinc/view.py", "when - now > MAX_START_DAYS * 86400", "when - now >= MAX_START_DAYS * 86400", "the farthest allowed start time is refused", ADMIN),
     # ---- adaptive locale ----
     ("L1", "zinc/locale.py", "        if q > 0:\n", "        if q >= 0:\n", "q=0 ('not acceptable') languages are accepted", FAST),
     ("L2", "zinc/locale.py", "items.append((-q, i, tag))", "items.append((-q, -i, tag))", "equal-q languages come out reversed", FAST),

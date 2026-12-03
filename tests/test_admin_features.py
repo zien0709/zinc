@@ -74,6 +74,28 @@ def test_unreadable_start_times_explain_the_accepted_formats(bad):
         parse_start(bad, NOW)
 
 
+@pytest.mark.parametrize("bad", ["+inf", "+nan", "+-inf", "+INFINITY", "+infd", "+nanh"])
+def test_start_times_that_are_not_numbers_are_unreadable_not_accepted(bad):
+    """float() takes 'inf' and 'nan'; they used to be stored as the opening time and crashed the detail panel and the visitor's waiting page."""
+    with pytest.raises(ValueError, match="開放時間看不懂"):
+        parse_start(bad, NOW)
+
+
+@pytest.mark.parametrize("far", ["+99999999d", "+1e308d", "+3651d", "+87625h", "9999-12-31 23:59"])
+def test_start_times_beyond_ten_years_are_refused(far):
+    with pytest.raises(ValueError, match="太遠了"):
+        parse_start(far, NOW)
+
+
+def test_the_farthest_allowed_start_can_still_be_shown_as_a_date():
+    """The reason for the limit: every accepted opening time must survive datetime.fromtimestamp, in both the TUI and the visitor page."""
+    when = parse_start("+3650d", NOW)
+    assert when == NOW + 3650 * 86400
+    assert datetime.fromtimestamp(when).year < 9999
+    with pytest.raises(ValueError, match="太遠了"):
+        parse_start("+3650.01d", NOW)
+
+
 # ---- form validation for the other new fields --------------------------------------------------------------
 def test_password_is_hashed_in_the_spec_and_blank_keeps_the_old_hash_only_when_asked():
     spec, _, _ = build_from_form(mode="plain", targets=A, password="hunter2")
