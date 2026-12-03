@@ -146,8 +146,15 @@ def _o(key, group, level, kind, default, label, help, example="", **kw) -> Opt:
 _L0_IDS = ("https", "ip_literal", "punycode", "userinfo", "tunnel_loop", "blocklist", "shortener", "long_url",
            "scan_error", "redirects")
 _PROVIDERS = ("virustotal", "safebrowsing", "urlhaus")
+# Who counts as "not a person". The Google tokens are the fetchers Google lists on its "user-triggered fetchers" page; most of
+# them have no "bot" in their name (Google-Read-Aloud, Google-Site-Verification, FeedFetcher-Google, Chrome-Lighthouse ...), and
+# the two AI ones (Google-Agent, Google-GeminiNotebook) were only caught by the word "crawl" inside the documentation URL
+# that their User-Agent happens to end with. The AI-assistant names are the ones their makers use for "a person asked me to open
+# this" (from memory, not re-checked against each maker's page). Anything that already says bot/crawl/spider needs no token here.
 BOT_REGEX = (r"bot|crawl|spider|preview|slurp|facebookexternalhit|line-poker|whatsapp|telegram|discord|slack|"
-             r"skype|embedly|pinterest|vkshare|headless")
+             r"skype|embedly|pinterest|vkshare|headless|"
+             r"google-|googleother|googlemessages|googleimageproxy|feedfetcher|appengine|apis-google|lighthouse|"
+             r"chatgpt|perplexity|claude|mistralai|cohere|meta-external")
 
 _ALL = [
     # ---- visitor page ----------------------------------------------------------------------
@@ -220,6 +227,10 @@ _ALL = [
     _o("token_length", "ops", "advanced", "int", 12, "暗號長度", "網址後面那串隨機暗號的字元數；越長越難猜。", "20", min=6, max=40),
     _o("bot_response", "ops", "advanced", "choice", "card", "機器人看到什麼", "link 預覽爬蟲（LINE、Discord…）來訪時：card = 給通用預覽卡；404 = 假裝沒東西。",
        choices=("card", "404")),
+    _o("crawler_policy", "ops", "advanced", "choice", "deny", "對爬蟲的態度",
+       "deny = robots.txt 寫「整站不要抓」，每個回應也加上 noindex。只擋得住守規矩的搜尋引擎和 AI 爬蟲；使用者叫它來開的（例如 AI 助理）、"
+       "或不守規矩的不受約束，要真的鎖請設密碼。部分預覽爬蟲也會因此不顯示預覽卡，連結本身照常運作。off = 不表態（robots.txt 回 404）。",
+       choices=("deny", "off")),
     _o("count_bots", "ops", "advanced", "bool", True, "統計機器人", "把預覽爬蟲另外記一欄，不計入人數。"),
     _o("curl_mode", "ops", "advanced", "bool", True, "curl 彩蛋", "用 curl 或 wget 打開時回純文字，而不是動畫頁。", per_link=True),
     _o("bot_regex", "ops", "expert", "regex", BOT_REGEX, "機器人判斷規則", "User-Agent 符合這個正規表示式就當機器人。"),

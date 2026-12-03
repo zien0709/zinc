@@ -24,6 +24,7 @@ FAST = ["tests/test_core.py", "tests/test_server.py", "tests/test_scan_locale.py
 ADMIN = ["tests/test_admin_features.py"]
 TUI = ["tests/test_tui.py", "tests/test_tui_settings.py"]
 GAPS = ["tests/test_gaps.py"]
+CRAWL = ["tests/test_crawlers.py"]
 TOOLS = ["tests/test_tools.py"]
 WFT = ["tests/test_workflows.py"]
 
@@ -222,6 +223,30 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ("U1", "zinc/urlutil.py", "if k not in have]", "if True]", "utm parameters overwrite the target's own", FAST),
     ("U2", "zinc/urlutil.py", 'quote(token, safe="")', 'quote(token, safe="/")', "slashes in a suffix are not encoded", FAST),
     ("D1", "zinc/store.py", "secrets.token_urlsafe(token_length * 3 // 4 + 1)[:token_length]", "secrets.token_urlsafe(token_length * 3 // 4 + 1)[:token_length + 1]", "suffix length is off by one", FAST),
+    # ---- crawlers and AI fetchers: what zinc says to them, and who it takes for one ----
+    ("CR1", "zinc/options.py", 'r"google-|googleother|', 'r"googleother|', "Google-Agent, Google-Read-Aloud and friends are served like people", CRAWL),
+    ("CR2", "zinc/options.py", "|googleother|", "|", "GoogleOther is served like a person", CRAWL),
+    ("CR3", "zinc/options.py", "|googlemessages|", "|", "Google Messages' link fetcher is served like a person", CRAWL),
+    ("CR4", "zinc/options.py", "|googleimageproxy|", "|", "Google's image proxy is served like a person", CRAWL),
+    ("CR5", "zinc/options.py", "|feedfetcher|", "|", "Feedfetcher is served like a person", CRAWL),
+    ("CR6", "zinc/options.py", "|appengine|", "|", "App Engine fetches are served like a person", CRAWL),
+    ("CR7", "zinc/options.py", "|apis-google|", "|", "APIs-Google is served like a person", CRAWL),
+    ("CR8", "zinc/options.py", "|lighthouse|", "|", "PageSpeed Insights (Lighthouse) is served like a person", CRAWL),
+    ("CR9", "zinc/options.py", 'r"chatgpt|', 'r"', "ChatGPT's \"open this link for me\" fetcher is served like a person", CRAWL),
+    ("CR10", "zinc/options.py", "|perplexity|", "|", "Perplexity's fetcher is served like a person", CRAWL),
+    ("CR11", "zinc/options.py", "|claude|", "|", "Claude's fetcher is served like a person", CRAWL),
+    ("CR12", "zinc/options.py", "|mistralai|", "|", "Mistral's fetcher is served like a person", CRAWL),
+    ("CR13", "zinc/options.py", "|cohere|", "|", "Cohere's fetcher is served like a person", CRAWL),
+    ("CR14", "zinc/options.py", "|cohere|meta-external", "|cohere", "Meta's AI fetcher is served like a person", CRAWL),
+    ("CR15", "zinc/options.py", '"crawler_policy", "ops", "advanced", "choice", "deny"', '"crawler_policy", "ops", "advanced", "choice", "off"',
+     "robots.txt and noindex are off unless someone turns them on", CRAWL),
+    ("CR16", "zinc/server.py", 'if base.crawler_policy != "deny":\n            return decoy(base)', 'if True:\n            return decoy(base)',
+     "robots.txt is always a 404 (which crawlers read as \"crawl everything\")", CRAWL),
+    ("CR17", "zinc/server.py", 'text="User-agent: *\\nDisallow: /\\n"', 'text="User-agent: *\\nDisallow: /private\\n"', "robots.txt only forbids one folder", CRAWL),
+    ("CR18", "zinc/server.py", '    app.router.add_get("/robots.txt", robots)', "    pass", "robots.txt is taken for a wrong secret suffix (404)", CRAWL),
+    ("CR19", "zinc/server.py", 'if base.crawler_policy == "deny":\n            resp.headers["X-Robots-Tag"]', 'if False:\n            resp.headers["X-Robots-Tag"]',
+     "no response says noindex", CRAWL),
+    ("CR20", "zinc/server.py", '"noindex, nofollow, noarchive"', '"noarchive"', "the noindex header says only noarchive", CRAWL),
 ]
 
 

@@ -62,6 +62,8 @@ def make_app(store: Store, link_id: str, *, settings: Optional[Settings] = None,
         resp.headers["Referrer-Policy"] = referrer
         resp.headers["Cache-Control"] = "no-store"
         resp.headers["X-Content-Type-Options"] = "nosniff"
+        if base.crawler_policy == "deny":
+            resp.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
         return resp
 
     def html(body: str, nonce: str = "", status: int = 200, connect: bool = False, **headers) -> web.Response:
@@ -123,6 +125,12 @@ def make_app(store: Store, link_id: str, *, settings: Optional[Settings] = None,
 
     async def root(request: web.Request) -> web.Response:
         return decoy(base)
+
+    async def robots(request: web.Request) -> web.Response:
+        """Without this file the answer is a 404, and RFC 9309 reads a 404 as "everything may be crawled"."""
+        if base.crawler_policy != "deny":
+            return decoy(base)
+        return secure(web.Response(text="User-agent: *\nDisallow: /\n", content_type="text/plain"))
 
     async def entry(request: web.Request) -> web.Response:
         link, o = loaded(request)
@@ -269,6 +277,7 @@ def make_app(store: Store, link_id: str, *, settings: Optional[Settings] = None,
     app[UNLOCKED] = unlocked
     app[ATTEMPTS] = attempts                          # exposed for tests: it must never grow with refused requests
     app.router.add_get("/", root)
+    app.router.add_get("/robots.txt", robots)          # before /{token}, which would otherwise take it for a (wrong) token
     app.router.add_get("/{token}", entry)
     app.router.add_get("/{token}/go", go)
     app.router.add_post("/{token}/unlock", unlock)
