@@ -1,0 +1,538 @@
+{
+  "schema": 1,
+  "_help": "The FQA (Frequently Questioned Answers) on the website, written once here. tools/sync_docs.py copies it into docs/index.html and checks that every document it points to (see:) really has that heading, and that every quote really appears in that document. Texts are {en, zh} and may use `code`, *emphasis*, ~~strike-through~~ and the placeholders {settings} {tests} {mutants} {pbkdf2} (worked out from the code) and {stars} (filled in by the page's script).",
+  "docs": {
+    "readme-can": {
+      "en": {
+        "file": "README.md",
+        "heading": "What you can do"
+      },
+      "zh": {
+        "file": "README.zh-Hant.md",
+        "heading": "功能一覽"
+      }
+    },
+    "readme-using": {
+      "en": {
+        "file": "README.md",
+        "heading": "Using it"
+      },
+      "zh": {
+        "file": "README.zh-Hant.md",
+        "heading": "使用"
+      }
+    },
+    "readme-settings": {
+      "en": {
+        "file": "README.md",
+        "heading": "Settings"
+      },
+      "zh": {
+        "file": "README.zh-Hant.md",
+        "heading": "設定"
+      }
+    },
+    "readme-safe": {
+      "en": {
+        "file": "README.md",
+        "heading": "How it stays safe"
+      },
+      "zh": {
+        "file": "README.zh-Hant.md",
+        "heading": "安全承諾（以及不可調的底線）"
+      }
+    },
+    "readme-limits": {
+      "en": {
+        "file": "README.md",
+        "heading": "Limits you inherit from Cloudflare Quick Tunnels"
+      },
+      "zh": {
+        "file": "README.zh-Hant.md",
+        "heading": "從 Cloudflare Quick Tunnel 繼承的限制"
+      }
+    },
+    "readme-platforms": {
+      "en": {
+        "file": "README.md",
+        "heading": "Platforms and what has been verified"
+      },
+      "zh": {
+        "file": "README.zh-Hant.md",
+        "heading": "平台與驗證狀況"
+      }
+    },
+    "readme-install": {
+      "en": {
+        "file": "README.md",
+        "heading": "Install"
+      },
+      "zh": {
+        "file": "README.zh-Hant.md",
+        "heading": "安裝"
+      }
+    },
+    "readme-develop": {
+      "en": {
+        "file": "README.md",
+        "heading": "Develop"
+      },
+      "zh": {
+        "file": "README.zh-Hant.md",
+        "heading": "開發"
+      }
+    },
+    "readme-made": {
+      "en": {
+        "file": "README.md",
+        "heading": "How it was made"
+      },
+      "zh": {
+        "file": "README.zh-Hant.md",
+        "heading": "怎麼做的"
+      }
+    },
+    "readme-misuse": {
+      "en": {
+        "file": "README.md",
+        "heading": "Responsible use"
+      },
+      "zh": {
+        "file": "README.zh-Hant.md",
+        "heading": "負責任的使用與檢舉"
+      }
+    }
+  },
+  "pages": {
+    "try": {
+      "en": "Try it",
+      "zh": "試玩"
+    },
+    "name": {
+      "en": "Why \"zinc\"",
+      "zh": "為什麼叫 zinc"
+    },
+    "faq-suffix": {
+      "en": "The long random suffix",
+      "zh": "那串又長又隨機的後綴"
+    }
+  },
+  "items": [
+    {
+      "id": "long-url",
+      "q": {
+        "en": "Everyone makes short links. Why would you build a generator for long ones?",
+        "zh": "大家都在做「短網址」，你為什麼要做一個把網址變超長的「長網址產生器」？"
+      },
+      "a": {
+        "en": "Because a free `trycloudflare.com` address is long to begin with, and the random suffix that keeps people from guessing it makes it longer still. It seemed better to admit that this is a long link than to pretend it's a short one. Side effect: it cures URL-length anxiety.",
+        "zh": "因為免費的 `trycloudflare.com` 網域本來就很長，再加上夠長的隨機後綴才防得了猜測。與其假裝它是短網址，不如大方承認它就是個「長網址」，順便治好大家的網址長度焦慮。"
+      },
+      "see": [
+        "page:faq-suffix"
+      ]
+    },
+    {
+      "id": "soft-dead",
+      "q": {
+        "en": "Why does the status column say \"soft-dead\"? It sounds like a medical term.",
+        "zh": "為什麼狀態欄裡會有「軟死」這種聽起來很像醫學名詞的狀態？"
+      },
+      "a": {
+        "en": "Because answering a dead link with a cold 404 felt rude. Soft-dead (`軟死` on the screen) means the link has passed away, but a tombstone page stays up for latecomers to pay their respects, and `e` can bring it back until the tunnel closes. If you don't want a tombstone either, press capital `D` for a hard destroy: the tunnel is killed at once and visitors get Cloudflare's error page.",
+        "zh": "因為直接讓網頁回傳冷冰冰的 404 太無情了。「軟死」代表連結已經壽終正寢，但我們會留一塊「墓碑頁面」給晚到的訪客憑弔，隧道關閉之前還能按 `e` 復活。如果連墓碑都不想留，請按大寫 `D` 執行「硬銷毀」：隧道立刻被殺掉，訪客只會看到 Cloudflare 的錯誤頁。"
+      },
+      "see": [
+        {
+          "ref": "readme-using",
+          "quote": {
+            "en": "visitors see a tombstone",
+            "zh": "訪客看到墓碑"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tui",
+      "q": {
+        "en": "It's 2026. Why a terminal screen with keys like n, d and D instead of a nice web interface?",
+        "zh": "都 2026 年了，為什麼不做成漂亮的網頁介面，還要大家在終端機裡按 n、d、D 這種快捷鍵？"
+      },
+      "a": {
+        "en": "A web dashboard means a front end to write, one more port to open, and the feeling that you're using some dreary enterprise SaaS. In a terminal you decide a link's life or death with one hand, and pressing capital `D` has all the ceremony of a spy destroying documents. (You can try it right here.)",
+        "zh": "因為網頁介面要多寫前端、多開一個 port，還會讓你覺得自己在用某種無聊的企業 SaaS。在終端機裡單手決定連結的生死，敲下大寫 `D` 的那一瞬間，才有電影裡「特務銷毀機密檔案」的儀式感。（這裡就可以直接試。）"
+      },
+      "see": [
+        "page:try"
+      ]
+    },
+    {
+      "id": "settings",
+      "q": {
+        "en": "It's only a redirect tool. Why {settings} settings?",
+        "zh": "只是個轉址工具，為什麼要塞進 {settings} 個設定值？"
+      },
+      "a": {
+        "en": "Because engineers hate hard-coded values. The defaults work out of the box, or you can spend two hours at midnight adjusting all {settings} switches and enjoy the feeling of being in control.",
+        "zh": "因為工程師最討厭寫死（hard-code）的參數。你可以用預設值直接開跑，也可以在深夜花兩個小時微調這 {settings} 個開關，享受「一切盡在掌握」的感覺。"
+      },
+      "see": [
+        {
+          "ref": "readme-settings",
+          "quote": {
+            "en": "a preset to apply a bundle",
+            "zh": "套用預設組合"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gates",
+      "q": {
+        "en": "Why trap doors (`!`) and a gift `box`? I only wanted to share a link.",
+        "zh": "為什麼會需要「陷阱門（`!`）」跟「抽禮盒（`box`）」這種功能？我只是想分享一個連結而已。"
+      },
+      "a": {
+        "en": "A plain redirect is boring. Life is already full of dull meetings and forms; letting your friend open a present, or pick the wrong door and get locked out, before they arrive is what progress is for.",
+        "zh": "因為直接跳轉太無聊了。人生已經充滿無聊的會議和表單，讓點開連結的朋友在跳轉前先拆個禮物、或是選錯門被關在外面，這難道不是科技進步的意義嗎？"
+      },
+      "see": [
+        {
+          "ref": "readme-using",
+          "quote": {
+            "en": "A/B, B three times as likely",
+            "zh": "A/B，B 的機率是三倍"
+          }
+        },
+        "readme-can"
+      ]
+    },
+    {
+      "id": "name",
+      "q": {
+        "en": "Why is it called zinc? What does zinc have to do with redirects?",
+        "zh": "為什麼專案要叫 zinc（鋅）？跟轉址有什麼關係？"
+      },
+      "a": {
+        "en": "Nothing at all. It's short, easy to type, and ~~doesn't collide with other commands~~ (struck out: plenty of tools are called zinc 🤣). Zinc is also what galvanising uses to stop steel from rusting, which happens to match this project's stubborn insistence on being fool-proof and malware-proof. (Yes, we made that part up afterwards.) The real reasons: \"link\" alone is boring, the z is the author's initial, and zlink and zink were already taken. And the Chinese name, cháng liánjié, is a pun: the first word reads cháng (long) and also zhǎng (to grow), as in a link that grows out of your own machine.",
+        "zh": "完全沒關係。它又短又好打、~~在終端機裡不會跟其他指令撞名~~（劃掉，因為超多工具都叫 zinc 🤣）。而且鋅在化學上用來「鍍鋅防鏽」，剛好跟這個專案追求「防呆、防雷、防惡意網址」的硬派精神莫名契合（對，這是事後硬掰的）。真正的原因：光是 link 太無聊、z 是作者名字的 Z、zlink 和 zink 都被占了。而且「長連結」是雙關：長（ㄔㄤˊ）是很長，長（ㄓㄤˇ）是從你自己的電腦裡長出來。"
+      },
+      "see": [
+        "page:name"
+      ]
+    },
+    {
+      "id": "locale",
+      "q": {
+        "en": "Why read `hreflang` for adaptive locale instead of just changing the URL to `/zh-tw`?",
+        "zh": "為什麼「自適應語系」不直接把網址改成 `/zh-tw` 就好？還要去讀 `hreflang`？"
+      },
+      "a": {
+        "en": "Because plenty of sites write Traditional Chinese as `/zh-hant`, `/zh-TW`, `/tw` or even `?lang=cht`, and guessing only earns you 404s. We would rather write extra code to read the page's own declaration than be the clever fool who guesses.",
+        "zh": "因為很多網站會把繁體中文寫成 `/zh-hant`、`/zh-TW`、`/tw` 甚至 `?lang=cht`，隨便亂猜只會換來一堆 404。我們寧可多寫一些程式去讀頁面自己的宣告，也不想當個自作聰明的笨蛋。"
+      },
+      "see": [
+        {
+          "ref": "readme-platforms",
+          "quote": {
+            "en": "hreflang",
+            "zh": "hreflang"
+          }
+        }
+      ]
+    },
+    {
+      "id": "redirect",
+      "q": {
+        "en": "Why not just use a 301 permanent redirect? 302, 303 and 307 sound like a hassle.",
+        "zh": "為什麼不用 301 永久轉址就好？用 302 / 303 / 307 聽起來很麻煩。"
+      },
+      "a": {
+        "en": "Browsers have an excellent memory for 301s. After one, a returning visitor is sent on by the browser without ever reaching your server, so your dashboard count stays stuck. To count accurately (and let you change the destination later) every visit has to come back through zinc. That's why zinc offers 302 (the default), 303 and 307, and no 301 or 308.",
+        "zh": "因為瀏覽器對 301 的記憶力太好了！一旦用 301，訪客第二次點連結時瀏覽器會直接幫他跳轉，連你的伺服器都不會經過，儀表板的人數就會卡住不動。為了精準統計（以及方便你之後改目的地），每次造訪都得回到 zinc 報到。所以 zinc 提供 302（預設）、303、307，不提供 301 和 308。"
+      },
+      "see": [
+        {
+          "ref": "readme-safe",
+          "quote": {
+            "en": "302/303/307 only",
+            "zh": "只用 302/303/307"
+          }
+        }
+      ]
+    },
+    {
+      "id": "previews",
+      "q": {
+        "en": "I pasted a link into LINE, Slack or Discord. Why didn't the count go up, and why is the preview so plain?",
+        "zh": "我把連結貼到 LINE、Slack 或 Discord 群組，為什麼人數沒有增加？而且預覽圖長得超普通？"
+      },
+      "a": {
+        "en": "Chat apps send link-preview bots that open your link before you've lifted your finger. zinc spots them and shows them a generic card (or a 404, if you prefer), so they never see the destination, and it counts them as bots instead of inflating your visitors.",
+        "zh": "因為各大通訊軟體的連結預覽機器人，比你朋友的手速還快，你才剛按送出，它們就先點進去看過了。zinc 會認出它們，只給一張通用預覽卡（或你選擇的話，一個 404），它們看不到目的地，也只會被算成「機器人」，不會灌水你的訪客數。"
+      },
+      "see": [
+        {
+          "ref": "readme-safe",
+          "quote": {
+            "en": "generic card",
+            "zh": "通用卡片"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ip",
+      "q": {
+        "en": "You say you never store visitor IPs. How do you know who is \"unique\", and which country they're from?",
+        "zh": "你說「不記錄訪客 IP」，那你們是怎麼知道他是「不重複訪客」跟「來自哪個國家」的？"
+      },
+      "a": {
+        "en": "The country comes from a header Cloudflare attaches at its edge (`CF-IPCountry`), or from an optional offline database, so zinc sees a country, not a street address. For \"unique\" it hashes the IP and browser string together with a random salt that is different for every link, keeps the hash and forgets the IP. That stops casual snooping and stops anyone from matching visitors across links. It is not magic, though: the salt lives in the same database, and there are only about four billion IPv4 addresses, so someone who gets hold of your database *and* wants to can simply try them all. Keep that database private. (And since Cloudflare carries the traffic, Cloudflare itself can see your visitors' IPs. That's how a tunnel works.)",
+        "zh": "國家是 Cloudflare 邊緣節點順手貼在標頭裡的（`CF-IPCountry`），或是用選用的離線資料庫查，所以 zinc 只看得到國家，看不到門牌號碼。「不重複」則是把 IP 和瀏覽器字串，加上每條連結各自的隨機鹽值做雜湊，只存雜湊、忘掉 IP。這能擋住隨手偷看，也讓人無法跨連結對上同一個訪客。但它不是魔法：鹽值就存在同一個資料庫裡，而 IPv4 只有大約 43 億種，所以拿到你資料庫、又真的想還原的人，可以一個一個試。請把那個資料庫當成私人檔案。（另外，流量是 Cloudflare 在傳的，所以 Cloudflare 本身看得到訪客的 IP，隧道本來就是這樣運作的。）"
+      },
+      "see": [
+        {
+          "ref": "readme-safe",
+          "quote": {
+            "en": "per-link salted hash",
+            "zh": "每條連結各自加鹽"
+          }
+        }
+      ]
+    },
+    {
+      "id": "password",
+      "q": {
+        "en": "I only wanted to send a link to a friend. Isn't PBKDF2 with {pbkdf2} rounds for the password gate overkill?",
+        "zh": "我只是想傳個網址給朋友，為什麼密碼門要用 PBKDF2-SHA256 迭代 {pbkdf2} 次？會不會太小題大作？"
+      },
+      "a": {
+        "en": "It's the engineering aesthetic of using a sledgehammer on a nut. What you're protecting may be a meme or a group-order form, but we still guard it like a bank vault: PBKDF2-SHA256 with {pbkdf2} rounds, a random salt per password, wrong guesses limited per visitor and per link, and the password never appears in a URL.",
+        "zh": "這叫「用牛刀殺雞的工程美學」。你要保護的可能只是一張迷因圖或團購單，但我們還是用防銀行金庫的標準來防：PBKDF2-SHA256 迭代 {pbkdf2} 次、每個密碼各自的隨機鹽值、每個訪客和每條連結的猜錯次數都有上限，而且密碼絕對不會出現在網址裡。"
+      },
+      "see": [
+        {
+          "ref": "readme-safe",
+          "quote": {
+            "en": "PBKDF2-SHA256",
+            "zh": "PBKDF2-SHA256"
+          }
+        }
+      ]
+    },
+    {
+      "id": "clone",
+      "q": {
+        "en": "Why is there a clone (`y`)? How is that different from a new link (`n`)?",
+        "zh": "為什麼每個連結都有「分身（`y`）」功能？跟直接「新增（`n`）」有什麼不一樣？"
+      },
+      "a": {
+        "en": "Once you've set up \"Taiwan sees page A, iOS sees page B, and everyone opens a gift first\", you don't want to type it all again. `y` copies every rule into a parallel-universe twin with a brand-new random URL, so you can post one in each group and see where people came from.",
+        "zh": "當你辛辛苦苦設好「台灣人看 A 網頁、iOS 用戶看 B 網頁、還要先拆禮盒才能進去」的規則後，絕對不想再打一遍。按一下 `y`，就會把所有規則複製成一個擁有全新隨機網址的平行宇宙分身，方便你發到不同群組比較追蹤。"
+      },
+      "see": [
+        {
+          "ref": "readme-using",
+          "quote": {
+            "en": "clones the link with a new URL",
+            "zh": "分身（新網址）"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quick",
+      "q": {
+        "en": "Cloudflare says Quick Tunnels are for testing and development only, with no uptime guarantee. Is that OK for this?",
+        "zh": "Cloudflare 官方說 Quick Tunnel「僅供測試與開發，不保證可用時間」，拿來做這個沒問題嗎？"
+      },
+      "a": {
+        "en": "That's a feature, not a bug. It fits the project's guerrilla spirit: no account, no money, disposable at any time. If you need 99.999% uptime, please walk over to a paid service. Thank you. Cloudflare's own list: no uptime guarantee, 200 requests in flight at once, no Server-Sent Events.",
+        "zh": "這不是 Bug，是 Feature。它完美符合本專案「免帳號、免花錢、隨時可拋棄」的游擊隊精神。如果你需要 99.999% SLA 的企業級穩定度，請左轉去買付費服務，謝謝。Cloudflare 自己列的限制：不保證可用時間、同時最多 200 個進行中的請求、不支援 Server-Sent Events。"
+      },
+      "see": [
+        {
+          "ref": "readme-limits",
+          "quote": {
+            "en": "no uptime guarantee",
+            "zh": "不保證可用時間"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fixed-domain",
+      "q": {
+        "en": "Why no custom domain or fixed address? A new URL every restart is a nuisance.",
+        "zh": "為什麼沒有「自訂網域」或「固定網址」的功能？每次重開網址都會變很麻煩耶！"
+      },
+      "a": {
+        "en": "Because the moment you have a fixed address you start wanting to run it for the long term: buy a domain, rent a VPS, back up a database. That defeats zinc's \"use it and throw it away\". It's a disposable umbrella from the convenience store: when the rain stops, destroy it with style. (A fixed name does exist, a *named* tunnel, but it needs a Cloudflare account and a domain of your own, and zinc doesn't do that.)",
+        "zh": "因為一旦有了固定網址，你就會開始想長期經營：想買網域、想租 VPS、想做資料庫備份，這就違背了 zinc「用完即丟」的初衷。它就像便利商店的拋棄式雨傘，雨停了就該帥氣地把它銷毀。（固定名稱是有的，叫「具名隧道」，但需要 Cloudflare 帳號加上你自己的網域，zinc 不做這件事。）"
+      },
+      "see": [
+        {
+          "ref": "readme-limits",
+          "quote": {
+            "en": "changes every time",
+            "zh": "每次都不同"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hundreds",
+      "q": {
+        "en": "Each link needs its own cloudflared process. What happens if I open hundreds at once?",
+        "zh": "每個連結都要開一個獨立的 cloudflared 行程，那我一次開幾百個連結會發生什麼事？"
+      },
+      "a": {
+        "en": "Honestly, we don't know. The README says so plainly: a few dozen links is fine, hundreds is untested. If you really open 500 random long links at once, your fans may take off; do report your CPU temperature in an issue.",
+        "zh": "老實說，我們也不知道，因為 README 裡誠實寫了「幾十條沒問題，上百條未測過」。如果你真的閒到一次開 500 個隨機長網址，你的風扇可能會起飛，歡迎測完回來開 Issue 回報你的 CPU 溫度。"
+      },
+      "see": [
+        {
+          "ref": "readme-limits",
+          "quote": {
+            "en": "hundreds is untested",
+            "zh": "上百條未測過"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vanish",
+      "q": {
+        "en": "My network drops, the laptop sleeps, or I close the terminal by accident. What happens to my link?",
+        "zh": "如果我電腦突然斷網、蓋上筆電休眠，或是不小心把終端機視窗關掉了，我的長網址會怎樣？"
+      },
+      "a": {
+        "en": "It evaporates, too fast even for a tombstone. The whole server runs on your own computer, so when it stops the world can no longer reach it: the most physical, most thorough destroy there is. When you start zinc again, last time's links are marked dead.",
+        "zh": "它會瞬間人間蒸發，快到連墓碑都來不及立。整個伺服器就跑在你自己的電腦上，一停下來，全世界就再也連不到它了，這也是最物理、最徹底的一種銷毀。下次再開 zinc，上次的連結會被標成已死亡。"
+      },
+      "see": [
+        "readme-limits"
+      ]
+    },
+    {
+      "id": "phishing",
+      "q": {
+        "en": "Can I use this for phishing?",
+        "zh": "這個工具可以用來做釣魚網站嗎？"
+      },
+      "a": {
+        "en": "It is not what it is for, and it is built to work against it, but nothing stops a determined person. Every target is checked before a link is made, and one flagged as malicious is refused (you can override that, but then it's on you). By default the `note` and `count` pages also show the visitor the target's title and the check result. The honest limits: the checks only know what is already known to be bad, `plain` goes straight through, the code is MIT so anyone can fork it and take the checks out, and a bad actor gets nothing from zinc that `cloudflared` alone does not already give them. If you see a zinc link used for abuse, the author runs no servers and cannot take a tunnel down, but Cloudflare can: the README says where to report it.",
+        "zh": "不是為這個設計的，設計上還在對抗它，但沒有任何東西擋得住鐵了心的人。每個目標在建立連結前都會被檢查，被標為惡意的會被拒絕（你可以強制放行，但那就是你自己的責任）。預設情況下，`note` 和 `count` 玩法頁也會讓訪客看到目標網站的標題和檢查結果。誠實的限制：檢查只認得已知的壞東西，`plain` 玩法是直接轉址，程式碼是 MIT 授權，任何人都能 fork 後拿掉檢查，而且壞人從 zinc 得到的，單用 `cloudflared` 就已經拿得到。如果你看到有人用 zinc 的連結做壞事，作者沒有營運任何伺服器，關不掉別人的隧道，但 Cloudflare 可以：README 寫了去哪裡檢舉。"
+      },
+      "see": [
+        {
+          "ref": "readme-safe",
+          "quote": {
+            "en": "not a way to hide a phishing page",
+            "zh": "不是用來藏釣魚頁"
+          }
+        },
+        {
+          "ref": "readme-misuse",
+          "quote": {
+            "en": "cannot take a tunnel down",
+            "zh": "關不掉別人的隧道"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unsigned",
+      "q": {
+        "en": "I downloaded a standalone executable and Windows warns me / macOS says it's damaged. Is there a trojan in it?",
+        "zh": "我下載了獨立執行檔，結果 Windows 跳出警告、macOS 說檔案已損毀不讓我開，你們是不是在裡面偷塞木馬？"
+      },
+      "a": {
+        "en": "No. The certificates that make those warnings go away cost money (Apple's is a yearly fee), and this is a free open-source toy whose author didn't want to buy one to share a small tool. If it worries you, every release lists SHA-256 checksums to compare against, or you can `pip install zinc-link` and run it yourself, which is the most reassuring way.",
+        "zh": "沒有。要讓那些警告消失的簽章憑證都要花錢（蘋果的還是年費），而這是一個免費開源的小玩具，作者不想為了發個小工具去買憑證。怕的話，每個版本都附了 SHA-256 雜湊讓你比對，或是直接 `pip install zinc-link` 自己跑，這樣最安心。"
+      },
+      "see": [
+        {
+          "ref": "readme-install",
+          "quote": {
+            "en": "The executables are unsigned",
+            "zh": "執行檔沒有簽章"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tests",
+      "q": {
+        "en": "You have {tests} test functions and {mutants} deliberate breakages, yet some things are marked UNVERIFIED. Why?",
+        "zh": "你們有 {tests} 個測試函式和 {mutants} 個故意弄壞程式的變異測試，但有些規則卻標註 `UNVERIFIED`，為什麼？"
+      },
+      "a": {
+        "en": "Because tests can only check what we can run. VirusTotal, Safe Browsing and URLhaus need real API keys, so they are tested against fakes, and a few details (URLhaus's field names, for one) are written from memory and flagged `UNVERIFIED` in the code. Also, writing a test framework is more fun than filling in forms for API keys. If you have a key and a spare minute, a real-world test and a pull request would be very welcome.",
+        "zh": "因為測試只能檢查我們跑得起來的東西。VirusTotal、Safe Browsing 和 URLhaus 都需要真的 API 金鑰，所以只對著假的伺服器測過；少數細節（例如 URLhaus 的欄位名稱）是憑記憶寫的，在程式碼裡標了 `UNVERIFIED`。而且寫測試框架本來就比去申請 API 金鑰好玩。如果你有金鑰又剛好有空，幫忙實測並發個 PR，我們會非常感激。"
+      },
+      "see": [
+        {
+          "ref": "readme-platforms",
+          "quote": {
+            "en": "UNVERIFIED",
+            "zh": "UNVERIFIED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "q": {
+        "en": "Was this written by AI? Doesn't that make it cheap?",
+        "zh": "這是 AI 寫的嗎？會不會很廉價？"
+      },
+      "a": {
+        "en": "Yes, with Claude, and we would rather say so than make you guess. The author sets the constraints, the taste and the final say; Claude writes the code. What keeps it from being cheap is the checking: {tests} test functions plus {mutants} deliberate bugs that a test has to notice. AI-written code gets less trust here, not more. Who typed it matters less than what it was held to.",
+        "zh": "是，和 Claude 一起做的，與其讓你猜，不如直接說。限制、品味和最後決定由作者來，程式由 Claude 寫。讓它不廉價的是驗收：{tests} 個測試函式，加上 {mutants} 個故意埋的 bug，每一個都得被測試抓到。這裡對 AI 寫的程式是更不信任，不是更信任。誰在敲鍵盤沒那麼重要，重要的是它被要求達到什麼標準。"
+      },
+      "see": [
+        {
+          "ref": "readme-made",
+          "quote": {
+            "en": "A mutant that survives means a weak test",
+            "zh": "變異活下來代表測試太鬆"
+          }
+        }
+      ]
+    },
+    {
+      "id": "stars",
+      "q": {
+        "en": "With all those tests and automated builds, why so few stars?",
+        "zh": "既然都寫了這麼多測試與自動化打包，為什麼現在才只有幾顆 Star？"
+      },
+      "a": {
+        "en": "Because the author spent the time writing {mutants} bugs on purpose (`tools/mutate.py`) and hasn't got round to marketing yet. Since you've read this far, how about a star at the top right?{stars}",
+        "zh": "因為作者把時間都拿去寫那 {mutants} 個「故意把程式碼改壞」的變異測試（`tools/mutate.py`），還沒空去社群媒體上做行銷。既然你都看到這行字了，不順手按個右上角的 ⭐ 嗎？{stars}"
+      },
+      "see": [
+        {
+          "ref": "readme-develop",
+          "quote": {
+            "en": "tools/mutate.py",
+            "zh": "tools/mutate.py"
+          }
+        }
+      ]
+    },
+    {
+      "id": "phone",
+      "q": {
+        "en": "Can I watch the dashboard on my phone?",
+        "zh": "可以用手機看儀表板嗎？"
+      },
+      "a": {
+        "en": "Not yet. The dashboard is a terminal screen on the computer where zinc runs. A phone view is on the list, with no date.",
+        "zh": "還不行。儀表板是跑 zinc 的那台電腦上的終端機畫面。手機版在規劃清單上，還沒有日期。"
+      },
+      "see": []
+    }
+  ]
+}

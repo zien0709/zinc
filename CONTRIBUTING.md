@@ -1,0 +1,217 @@
+# Contributing to zinc
+
+Thanks for looking. zinc is small enough that one person can hold all of it in their head, and the aim is to keep it that way:
+every behaviour has a test that fails if the behaviour breaks.
+
+## Set up
+
+```
+git clone https://github.com/zien0709/zinc
+cd zinc
+pip install -e ".[dev]"
+pytest -q                          # everything (a few minutes: it drives a real terminal and browser)
+```
+
+Python <!-- sync:python-floor -->3.10<!-- /sync:python-floor --> or newer. You do not need cloudflared to run the tests: they use a fake one (`tests/fake_cloudflared.py`).
+
+## What a good change looks like
+
+1. **A test that fails without your change.** For a bug, write the test first and watch it fail.
+2. **Mutation check.** `python tools/mutate.py` breaks the code on purpose, one small change at a time, and every one of those
+   bugs must be caught by a test. If you add behaviour, add a mutant for it in `tools/mutate.py` (a one-line entry: file, the text
+   to replace, what to replace it with, what bug that represents, which tests should catch it). A mutant that survives means a
+   behaviour nobody is checking. `python tools/mutate.py S4 K1` runs only those; `MUTATE_JOBS=4` runs four at once.
+3. **Plain words in the UI.** Every setting has a one-line explanation a non-programmer can follow. If you add a setting, add the
+   line (see `zinc/options.py`) and it appears in the settings screen automatically.
+4. **Say what you did not verify.** Be honest in the pull request about what was only reasoned about, not run.
+
+Pull requests: one change each, a short description of the problem, and the test output. Bug reports: what you ran, what you
+expected, what happened, and your OS and Python version.
+
+## Adding a feature, step by step
+
+Every step ends with a command that tells you it is done. `tests/test_contributing.py` checks that every file, command, flag and
+mutant id named in this section exists, so the list cannot quietly go out of date.
+
+### 1. Write the test first, and watch it fail
+
+Put it next to the tests for the same area:
+
+| What you are changing | Where its test goes |
+|---|---|
+| a setting (`zinc/options.py`) | `tests/test_options.py`; a setting that changes behaviour also gets a case in `tests/test_settings_wiring.py` |
+| what the terminal screen does (`zinc/tui.py`) | `tests/test_tui.py` or `tests/test_tui_settings.py`; they press real keys in a fake terminal |
+| what a visitor sees, who gets in (`zinc/server.py`, `zinc/pages.py`) | `tests/test_server.py` |
+| how the new-link form reads what you typed (`zinc/view.py`) | `tests/test_admin_features.py` |
+| link checking and scanning | `tests/test_scan_locale.py`, `tests/test_reputation.py` |
+| the website (`docs/`) | `tests/test_site.py`; anything a person clicks goes in `tests/test_site_browser.py`; another language, `tests/test_i18n.py` and `tests/test_i18n_browser.py` |
+| the numbers and sentences that appear in several places | `tests/test_sync_docs.py` |
+| the workflows (`.github/workflows/`) | `tests/test_workflows.py` |
+
+Run just that file until it fails for the right reason: `pytest tests/test_options.py -q`.
+
+### 2. Change the code
+
+Keep the change small enough that you can say in one sentence what it does. If you add a setting, write its label and one-line
+help in `zinc/options.py` (a setting without help fails `tests/test_options.py`).
+
+### 3. Update the single source of truth
+
+Numbers and sentences that appear in the README, the website and the CI are written once and copied by `tools/sync_docs.py`.
+Edit the source, never a copy:
+
+| You changed | Edit | If you forget |
+|---|---|---|
+| a setting | nothing: the count and the list come from `zinc/options.py` | the next step rewrites them |
+| a key of the terminal screen | add or change its entry under `tui_help` in `docs/data/project.json` | the sync fails: "zinc/tui.py has the key for ... but tui_help ... does not explain it" |
+| a dependency in `pyproject.toml` | add it under `stack` in `docs/data/project.json` | the sync fails: "pyproject.toml needs ... but project.json does not list it" |
+| what zinc can do, the highlights | `docs/data/project.json` | README and site disagree; `--check` fails |
+| an answer in the FAQ or the "Frequently Questioned Answers" | `docs/data/faq.json` | headings and quotes are checked against the real README text |
+| the number of tests, mutants, hashing rounds, or the oldest Python | nothing by hand | run the sync below: they are counted from the code |
+| an install channel (apt, winget, Homebrew, ...) | `docs/data/channels.json`, then `python tools/site_data.py --check` | the site shows the wrong steps |
+| how the terminal looks | `python tools/make_screens.py`, commit the new SVGs | the screenshots show an old screen |
+| a rule that the "Try it" screen copies (`zinc/options.py`, `zinc/models.py`, `zinc/view.py`) | the same rule in `docs/sim.js` | `tests/test_sim_parity.py` fails and prints the input that came out differently |
+
+Then rewrite the copies and prove nothing is stale:
+
+```
+python tools/sync_docs.py            # rewrites the README, docs/index.html and docs/data/tui.json
+python tools/sync_docs.py --check    # exits 1 and names the file if anything is still out of date
+```
+
+Adding a test or a mutant changes a counted number, so run the first command again after step 5 as well. The Pages workflow runs
+`--check`, so a forgotten sync fails the build instead of reaching visitors.
+
+### 4. Run the tests, from small to large
+
+```
+pytest tests/test_options.py -q      # your own file first
+pytest -q                            # everything; real terminal and browser sessions run here, so allow a few minutes
+python tools/site_data.py --check    # only if you touched docs/data/channels.json
+```
+
+Browser tests need `pip install playwright` and `playwright install chromium`, and the parity tests need `node`; without them
+those tests are skipped, not failed. Say in the pull request if you could not run them.
+
+### 5. Does it need a new mutant?
+
+`tools/mutate.py` plants one bug at a time and every planted bug must make a test fail. Add a mutant when your change adds
+something a wrong-but-plausible edit could break while all the tests still pass:
+
+| Your change adds | Plant this |
+|---|---|
+| a check or limit (a guard, a permission, a validation) | replace the condition with `False`, or delete the guard |
+| a number (a default, a boundary) | move it by one: `>=` to `>`, `12` to `13` |
+| a sentence the user reads | change one word; if nothing fails, the sentence is not pinned by any test |
+| a branch only some inputs reach | swap the two bodies |
+| a rule copied into `docs/sim.js` | break the copy; the parity test must fail |
+
+An entry is one line: an id, the file, the exact text to replace, the replacement, the bug it stands for, and the test files that
+should catch it. Copy a neighbour in `tools/mutate.py`. Then:
+
+```
+python tools/mutate.py --list        # every id; pick a free one with the same letter as the area
+python tools/mutate.py S4 K1         # run only these (put your own id here)
+```
+
+Set `MUTATE_JOBS=4` to run four at a time.
+
+`killed` means a test noticed. `SURVIVED` means a behaviour nobody checks: strengthen the test, not the mutant. `BROKEN` means the
+text to replace no longer matches the code. `SKIPPED` means its tests need a browser or node and there is none here: nothing was
+checked, so install them (below) and run it again. Run `python tools/sync_docs.py` afterwards: the mutant count on the site is counted
+from this file.
+
+### 6. Commit
+
+* Commit the generated files together with the change that caused them: `docs/data/tui.json`, the regions between
+  `<!-- sync:... -->` markers in the README files and `docs/index.html`. A reviewer then sees the source and its copies move together.
+* One change per commit, a first line that says what the change does ("Let Enter submit the new-link form"), and a body that
+  says why, and what you did not verify.
+* Before pushing: `python tools/sync_docs.py --check` and `pytest -q` both succeed.
+
+## Security
+
+zinc scans where links point and refuses flagged targets, never stores visitor IPs, and sends the visitor page with a strict
+Content-Security-Policy. Changes near that (the server, the scanner, the webhook payloads) get extra scrutiny. If you find a
+vulnerability, please open a private security advisory on GitHub instead of a public issue.
+
+## The website (`docs/`)
+
+The site is plain HTML, CSS and JavaScript with no build step and nothing loaded from other servers. Open `docs/index.html` in a
+browser, or serve it: `python -m http.server -d docs`.
+
+* **Both languages live in the same page.** Every English element is followed by its Traditional Chinese twin
+  (`<span lang="en">` then `<span lang="zh-Hant">`). `tests/test_site.py` fails if one is missing.
+* **Install channels** (apt, winget, .deb, Homebrew, ...) are not in the HTML. They come from `docs/data/channels.json`:
+
+  ```json
+  {"id": "winget", "status": "available", "os": ["windows"],
+   "title": {"en": "winget", "zh": "winget"},
+   "steps": [{"cmd": "winget install Zien.zinc"}],
+   "note": {"en": "...", "zh": "..."}}
+  ```
+
+  `status` is `available` (shows the steps) or `soon` (shows `soon_note` only). Add a `probe` and a `soon` channel switches to
+  `available` by itself once the thing exists: `{"type": "winget", "id": "Zien.zinc"}` looks in microsoft/winget-pkgs,
+  `{"type": "url", "url": "https://.../Release"}` waits for an apt repository to answer, and
+  `{"type": "release-asset", "pattern": "*.deb"}` waits for a release to carry a `.deb` (use `{file}` in a command to insert its
+  name). Check an edit with `python tools/site_data.py --check`; it lists every problem in plain words.
+* **Numbers and sentences that appear in more than one place** (what zinc can do, the tech stack, how many settings, tests and
+  mutants there are, the FAQ) live in `docs/data/project.json` and `docs/data/faq.json`. `python tools/sync_docs.py` copies them
+  into the README files and the page, and `--check` fails if a copy is stale. Do not edit between `<!-- sync:... -->` markers by
+  hand. The steps are in "Adding a feature" above.
+* **The "Try it" screen** is a working copy of the terminal screen written in `docs/sim.js`, fed by the generated
+  `docs/data/tui.json` (the real keys, settings and limits). It repeats the real program's rules, so
+  `tests/test_sim_parity.py` sends the same inputs through `zinc/options.py`, `zinc/models.py` and `zinc/view.py` and through
+  `docs/sim.js` and fails if a single answer or error message differs. It needs `node`.
+* **Release data** (version, files, SHA-256, PyPI version, star count) is fetched when the site is deployed by
+  `tools/site_data.py`. Do not edit `docs/data/site.json` by hand: the committed copy is the "no release yet" placeholder
+  (`python tools/site_data.py --offline`, then set `generated` to `null`).
+* **Terminal screenshots** are rendered from the real program with demo data: `python tools/make_screens.py`. Run it again
+  when the interface changes and commit the new SVGs.
+* **Deployment** is `.github/workflows/pages.yml`. In the repository settings, set Pages to *Build and deployment, Source:
+  GitHub Actions*. It rebuilds on changes to `docs/`, when a release is published, weekly, and on demand.
+* **Chinese text and the handwriting font.** The font holds only the characters the page uses. When you write a Chinese character that is not in it,
+  `tests/test_site.py` fails and names the missing ones; `python tools/subset_font.py --from <folder>` rebuilds the font (the tool's
+  docstring says where to get the slices).
+* Tests: `pytest tests/test_site.py tests/test_site_data.py tests/test_i18n.py`. With Playwright installed (`pip install playwright`,
+  `playwright install chromium`) `tests/test_site_browser.py` and `tests/test_i18n_browser.py` also drive a real browser, and so does the Pages
+  workflow before anything is published.
+
+## Adding a language to the website
+
+The page has English and Traditional Chinese built in. Any other language is one JSON file in `docs/i18n/`; no HTML is edited and no
+code changes. Visitors pick it from the language menu, which appears as soon as `docs/i18n/index.json` lists a language.
+
+1. **Start the file:** `python tools/i18n.py new ja "日本語"`. The tag is a language tag such as `ja`, `ko` or `pt-BR` (`en` and `zh-Hant`
+   are built in); the name is what the language is called in itself. It writes `docs/i18n/<tag>.json`, with every English text of the page and
+   an empty `"text"` to fill in, and lists the language in `docs/i18n/index.json`.
+2. **Translate.** An entry looks like `"1a2b3c4d": {"en": "...", "text": ""}`. Write the translation in `"text"` and leave `"en"` alone: it is how the
+   page knows the English has not changed since you translated it. Translate as much as you like. Whatever is left empty stays English.
+3. **Follow three rules** (`python tools/i18n.py check` enforces them, and the page ignores any entry that breaks them):
+   * Keep the same tags in the same order as the English (`<code>`, `<b>`, `<a>`, `<br>`), written **without attributes**: no `href`, no `class`, no
+     `onclick`. Links and everything else come from the English page, so a translation cannot change where a link goes.
+   * A number the build works out is written `{tests}`, `{mutants}`, `{settings}` and so on, exactly as in the English: keep it and the page puts
+     the current number there, so the translation does not go out of date when a count changes. A tag the script fills in (a version, a star
+     count) is written empty: `<b></b>`.
+   * Text is text. No comments, no scripts; `&lt;` shows a `<`.
+4. **See where things land:** `python tools/i18n.py pseudo --out docs/i18n/qps-ploc.json` writes a made-up language that wraps every
+   translatable piece in `⟦ ⟧`. List it in `index.json` to look at the page with it, then take both out again before you commit.
+5. **Check:** `python tools/i18n.py check` says what is wrong and how much is translated. After the English changes,
+   `python tools/i18n.py update ja` adds the new texts and drops the ones that are gone. A text whose English changed falls back to English until
+   you translate it again.
+6. **Open a pull request** with `docs/i18n/<tag>.json` and `docs/i18n/index.json`. The Pages workflow runs the check and the tests before anything is
+   published: `pytest tests/test_i18n.py tests/test_i18n_browser.py`.
+
+Not translated yet: the page title, image descriptions, the "Try it" screen and the typed demo. Right-to-left languages are not supported. A
+language other than Traditional Chinese is shown in the visitor's own system fonts.
+
+## Releases
+
+Pushing a tag `vX.Y.Z` runs the release workflow: tests on every Python and system, security scans, wheels, single-file programs,
+and a report. Everything is attached to a **draft** release; publishing it by hand is what makes it public and refreshes the
+website.
+
+## Licence
+
+By contributing you agree your work is released under the MIT licence (see `LICENSE`).

@@ -16,25 +16,29 @@ gets a plain 404, exactly as if nothing lived there.
 │ 1  quiet-fox-lake-dew            promo    count  12   ● 運作   23:41             │
 │ 2  mild-owl-tree-sky             note     note   3    ◐ 軟死   00:09             │
 └──────────────────────────────────────────────────────────────────────────────────┘
- n 新增  d 軟銷毀  D 硬銷毀  e +10分  p 暫停  c 複製  q QR  y 分身  t 改目標  x 匯出  k 設定
+ n 新增  d 銷毀  D 硬銷毀  e +10分  p 暫停  c 複製  q QR  y 分身  t 改目標  x 匯出  k 設定
 ```
 
 ## What you can do
+
+<!-- sync:capabilities -->
 
 | | |
 |---|---|
 | **Gates** (what a visitor sees before being redirected) | `plain` (straight through), `note` (a typed message first), `count` ("you are visitor #N"), `box` (a gift to open), `door` (pick a door; add `!` trap doors) |
 | **Routing** (stackable) | A/B splits with weights (sticky per visitor), by country or continent, by browser language, by device (iOS / Android / mobile / desktop). The order the rules are tried in is a setting. |
-| **Adaptive locale** | Optionally send a visitor to the target's *own* localized page (via the page's declared `hreflang`, then a small rule table) — never a guessed `/zh-tw`. |
+| **Adaptive locale** | Optionally send a visitor to the target's *own* localized page (via the page's declared `hreflang`, then a small rule table). Never a guessed `/zh-tw`. |
 | **Limits** | Lifetime, max visitors, max passes (one-time links), a start time ("opens tomorrow 09:00"), a password. |
 | **Dashboard** | Opens / unique / passes / bots, a sparkline, per-country and per-continent counts, A/B results. Export to CSV + JSON. QR code in the terminal, or saved as PNG/SVG. |
 | **Safety checks** | Built-in local checks always run. Optionally add your own free API keys: VirusTotal, Google Safe Browsing, abuse.ch URLhaus. A flagged target is refused unless you override. |
 | **Webhooks** | Discord, Slack or generic JSON (HMAC-signed) when someone opens, passes, or a link dies. No IPs, no tokens, no target URLs are ever sent. |
-| **Settings** | ~70 settings in three levels (Basic / Advanced / Expert), each with a one-line plain-language explanation, presets, per-link overrides, environment variables. Nothing hard-coded that should not be. |
+| **Settings** | 69 settings in three levels (Basic / Advanced / Expert), each with a one-line plain-language explanation, presets, per-link overrides, environment variables. Nothing hard-coded that should not be. |
+
+<!-- /sync:capabilities -->
 
 ## Install
 
-You need **Python 3.10 or newer** and **cloudflared**.
+You need **Python <!-- sync:python-floor -->3.10<!-- /sync:python-floor --> or newer** and **cloudflared**.
 
 ### Option 1: pip (PyPI)
 
@@ -122,6 +126,47 @@ for a single link in the form's Advanced section (`name=value; name=value`).
 API keys (VirusTotal, Safe Browsing, URLhaus, webhook secret) are stored only in that file or your environment, are
 masked on screen and are scrubbed from every error message.
 
+#### Where to change a setting
+
+| Where | How | Reaches |
+|---|---|---|
+| Settings screen | press `k`, edit, press Save | everything, and it is written to the config file |
+| Config file | edit the JSON file that `zinc --config-path` prints | everything, read at startup |
+| Environment | `ZINC_THEME=dark zinc` | this run only; beats the file |
+| One link | New link form, *Advanced*, the overrides box: `theme=dark; language=en` | that link only; beats everything above |
+
+The settings screen opens at *Simple*. Pick *Expert* in the drop-down at its top left to see every setting, or just
+type part of a name into the search box. `zinc --help-settings expert` prints the same list, each with its default and
+what it accepts.
+
+Most changes reach the next visitor straight away. The two settings that shape the tunnel itself (`cloudflared_path`,
+`tunnel_extra_args`) are read when a link's tunnel starts, so they only affect links you create afterwards.
+One quirk: saving from the settings screen writes every value currently in effect, including ones that came from an
+environment variable, so they stay in the file afterwards.
+
+#### Example: only certain people may reach a link (Protected Quick Tunnels)
+
+Cloudflare's [Protected Quick Tunnels](https://blog.cloudflare.com/protected-quick-tunnels/) put a one-time email PIN in
+front of a tunnel, with no Cloudflare account. zinc passes extra arguments straight to `cloudflared`, so it works
+without any zinc change. You need cloudflared 2026.9.3 or newer.
+
+1. `k`, switch to *Expert*, search `tunnel_extra_args`, and enter the flags (repeat the flag for each address; wildcards
+   work; do not add quotes):
+   ```
+   --allowed-mail alice@example.com --allowed-mail *@example.org
+   ```
+2. Save, then create a new link. Or put the same thing in the config file:
+   ```json
+   { "tunnel_extra_args": ["--allowed-mail", "alice@example.com", "--allowed-mail", "*@example.org"] }
+   ```
+   or in the environment for one run: `ZINC_TUNNEL_EXTRA_ARGS="--allowed-mail alice@example.com" zinc`.
+
+Know before you rely on it: it applies to every link created with that setting (not one link), link-preview bots and
+other programs meet Cloudflare's sign-in page instead of zinc's, sessions end after at most four hours, and changing the
+list means a new tunnel. zinc's own suffix, gate and limits still apply once someone is through. We have not run this
+against a real cloudflared yet, so treat it as a recipe, not a promise. A different list per link would need a new
+per-link setting, which does not exist yet.
+
 ## How it stays safe
 
 What zinc guarantees, and what is **not** adjustable:
@@ -129,14 +174,15 @@ What zinc guarantees, and what is **not** adjustable:
 - The local server binds to `127.0.0.1` only; the only way in is the tunnel.
 - Wrong or missing suffix, wrong method, unknown path: the same 404 "decoy".
 - Link-preview bots (Slack, Discord, WhatsApp, ...) get a generic card and are not counted as visitors; they never see the target.
-- Password gate: PBKDF2-SHA256 (120k iterations), constant-time comparison, per-visitor and per-link guess limits, no password in any URL.
+- Password gate: PBKDF2-SHA256 (<!-- sync:pbkdf2 -->120,000<!-- /sync:pbkdf2 --> iterations), constant-time comparison, per-visitor and per-link guess limits, no password in any URL.
 - The scanner that previews your targets refuses private, loopback, link-local, CGNAT and NAT64-wrapped addresses, re-checks every redirect hop and every DNS answer, and caps size, time and hops.
 - Visitor pages use a strict Content-Security-Policy with a per-response nonce; all text from the target page is HTML-escaped.
 - Visitor IPs are never stored: only a per-link salted hash. Exports and webhooks contain no IPs, tokens or target URLs.
 - Redirects use 302/303/307 only (301/308 are cached by browsers and would skip counting).
 
 What it is **not**: zinc is not an anonymity tool and not a way to hide a phishing page. It scans your targets, refuses
-the ones flagged as malicious, and the visitor page shows where they are going. Do not use it to deceive people.
+the ones flagged as malicious, and by default the `note` and `count` pages show the visitor the target's title and the result of the check.
+(`plain` goes straight through; `box` and `door` keep the destination a surprise.) Do not use it to deceive people.
 
 ## Limits you inherit from Cloudflare Quick Tunnels
 
@@ -150,8 +196,8 @@ fine; hundreds is untested.
 
 | | Status |
 |---|---|
-| Linux, Python 3.10 / 3.11 / 3.12 / 3.13 | The whole automated suite (~700 tests, mutation-checked) passes on each. Also passes on the declared minimum dependency versions (aiohttp 3.14.4, Textual 4.0.0, rich 13.9.4, segno 1.6.1) on 3.13. |
-| Windows, macOS | Pure-Python code, no OS-specific calls except the config path and file permissions. **Verified in CI**: the test suite (700+ tests) runs on windows-latest (Python 3.12) and macos-latest (Python 3.12) on every tag release. Each platform also builds and smoke-tests its own binary. |
+| Linux, Python <!-- sync:pythons-slash -->3.10 / 3.11 / 3.12 / 3.13<!-- /sync:pythons-slash --> | The whole automated suite (<!-- sync:tests -->787<!-- /sync:tests --> test functions, mutation-checked) passes on each. Also passes on the declared minimum dependency versions (<!-- sync:deps-min -->aiohttp 3.14.4, Textual 4.0.0, Rich 13.9.4, segno 1.6.1<!-- /sync:deps-min -->) on <!-- sync:python-floor-job -->3.13<!-- /sync:python-floor-job -->. |
+| Windows, macOS | Pure-Python code, no OS-specific calls except the config path and file permissions. **Verified in CI**: the test suite (<!-- sync:tests -->787<!-- /sync:tests --> test functions) runs on windows-latest (Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->) and macos-latest (Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->) on every tag release. Each platform also builds and smoke-tests its own binary. |
 | Real `cloudflared` | The tunnel handling is tested against a faithful fake. Real quick-tunnel behaviour (e.g. `CF-IPCountry` on quick tunnels) should be confirmed on first use. |
 | VirusTotal / Safe Browsing / URLhaus | Tested against fakes. URLhaus's endpoint and field names are from memory and flagged `UNVERIFIED` in the code. |
 | Locale rule table (google / youtube / microsoft / wikipedia / apple) | From memory, marked `UNVERIFIED_RULES`; the target's own `hreflang` is always tried first. |
@@ -176,11 +222,11 @@ One workflow; `tools/ci_plan.py` decides what runs.
 
 | Trigger | What happens |
 |---|---|
-| push to `main`, pull request | cheap: tests on Linux, Python 3.10 and 3.13 |
+| push to `main`, pull request | cheap: tests on Linux, Python <!-- sync:pythons-cheap -->3.10 and 3.13<!-- /sync:pythons-cheap --> |
 | push a tag `v*` (`git tag v0.1.2 && git push --tags`) | **everything** (below), ending in a **draft** GitHub release |
 | *Actions → Run workflow* | only what you tick; result is a downloadable `release-bundle` artifact |
 
-A release run does: tests on Python 3.10–3.13 + Windows + macOS + the *oldest* dependency versions pyproject allows
+A release run does: tests on Python <!-- sync:pythons-range -->3.10–3.13<!-- /sync:pythons-range --> + Windows + macOS + the *oldest* dependency versions pyproject allows
 (also audited for known vulnerabilities); mutation testing; a real-`cloudflared` check (`tools/live_check.py`, uses the
 optional secrets below); bandit / pip-audit / vermin / SBOM; wheel + sdist (`twine check`, installed in a clean
 environment and smoke-tested); PyInstaller (onefile + folder) and experimental Nuitka executables per OS, each
@@ -204,17 +250,52 @@ testing is the longest job; use ZINC_RELEASE_SKIP or the manual form for dry run
 with actionlint + shellcheck and its glue rehearsed locally.
 to fix something on the first run (most likely Windows/macOS tests or Nuitka).
 
+## Built with
+
+<!-- sync:stack -->
+
+| Part | Kind | What it does |
+|---|---|---|
+| [Python](https://www.python.org/) `≥ 3.10` | language | Everything is Python. Tested on 3.10, 3.11, 3.12 and 3.13. |
+| [aiohttp](https://docs.aiohttp.org/) `≥ 3.14.4` | library | The web server that faces the internet: visitor pages, redirects, the decoy 404. |
+| [Textual](https://textual.textualize.io/) `≥ 4.0.0` | library | The terminal dashboard. |
+| [Rich](https://rich.readthedocs.io/) `≥ 13.9.4` | library | Colour and layout in the terminal. |
+| [segno](https://segno.readthedocs.io/) `≥ 1.6.1` | library | QR codes, shown in the terminal or saved as PNG and SVG. |
+| [maxminddb](https://github.com/maxmind/MaxMind-DB-Reader-python) `≥ 2.0` | optional | Looks up a visitor's country offline from a DB-IP or GeoLite2 file, for when Cloudflare does not say. |
+| [cloudflared](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/) | install separately | Cloudflare's tunnel program, installed separately. One quick tunnel per link. |
+| [PyInstaller](https://pyinstaller.org/) | build and test | Builds the single-file programs. Nuitka builds are offered as experimental. |
+| [pytest](https://docs.pytest.org/) | build and test | The tests, plus a mutation checker of our own that breaks the code on purpose and makes sure a test notices. |
+| [GitHub Actions](https://docs.github.com/actions) | build and test | Tests on every system, security scans (bandit, pip-audit), builds, the release report, and this website. |
+
+<!-- /sync:stack -->
+
+The list above, the one on the [website](https://zien0709.github.io/zinc/#can) and the Python versions in this file all come from `docs/data/project.json` and `pyproject.toml`; `python tools/sync_docs.py` copies them here.
+
 ## Develop
 
 ```bash
 pip install -e ".[dev]"
-pytest -q                       # ~700 tests, about 2 minutes
+pytest -q                       # <!-- sync:tests -->787<!-- /sync:tests --> test functions
 python tools/mutate.py          # break the code on purpose, one change at a time; every mutant must be caught
 python tools/mutate.py --list
 ```
 
-`tools/mutate.py` applies ~160 small deliberate bugs (an off-by-one here, a missing escape there, a loosened workflow
+`tools/mutate.py` applies <!-- sync:mutants -->217<!-- /sync:mutants --> small deliberate bugs (an off-by-one here, a missing escape there, a loosened workflow
 gate) in throw-away copies and requires the tests to fail for each one. A "SURVIVED" line means a behaviour nobody was checking.
+
+## Responsible use
+
+zinc is for sharing your own work with people you know: a prototype, a file, a prank on a friend. Do not use it to deceive people or to hide where a link goes.
+
+- **What zinc does against misuse:** it scans every target before making a link and refuses the ones flagged as malicious; the `note` and `count` pages show the visitor where they are going; it stores no visitor IPs and offers no anonymity.
+- **What it cannot do:** the checks only know what is already known to be bad, `plain` goes straight through, and the code is MIT, so anyone can fork it and remove the checks. Someone set on abusing Quick Tunnels does not need zinc at all: `cloudflared` alone gives them the same tunnel.
+- **If you see a zinc link used for abuse:** the author runs no servers and cannot take a tunnel down. Cloudflare can: report the `trycloudflare.com` address at [abuse.cloudflare.com](https://abuse.cloudflare.com/), Cloudflare's general abuse channel (its documentation does not mention Quick Tunnels separately).
+
+## How it was made
+
+zinc was built with Claude. The author set the constraints (free, no account, self-hostable, nothing the browser has to trust), the taste and the final say; Claude wrote the code.
+
+What makes that believable is the checking, not anyone's word: <!-- sync:tests -->787<!-- /sync:tests --> test functions, plus <!-- sync:mutants -->217<!-- /sync:mutants --> deliberate bugs that `tools/mutate.py` plants one at a time to see whether a test notices. A mutant that survives means a weak test, so each one is either fixed with a better test or removed with a comment saying why it changes nothing. AI-written code gets less trust here, not more: whatever we could not run is labelled `UNVERIFIED` instead of assumed.
 
 ## License
 

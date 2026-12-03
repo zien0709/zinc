@@ -608,6 +608,18 @@ def test_the_release_run_writes_a_summary_for_machines_next_to_the_assets(tmp_pa
     assert by["package"]["facts"] == {}
 
 
+def test_what_the_report_tool_writes_is_exactly_what_the_website_accepts(tmp_path):
+    """The two tools never run together in CI, so this is the only place their agreement is checked."""
+    import site_data
+    for kw in ({}, {"test_fail": True}, {"survivors": True, "nuitka_ok": True, "live_fail": False}):
+        d = sub(tmp_path, f"r{len(kw)}{sorted(kw)}".replace(" ", ""))
+        reports, assets, plan_ = fixture_run(d, **kw)
+        run_main(d, reports, assets, plan_)
+        written = summary_of(assets)
+        cleaned, why = site_data.clean_ci_summary(written, "v0.1.0", "me/zinc")
+        assert why == "" and cleaned == written, (kw, why)
+
+
 def test_the_overall_word_is_blocked_warnings_ready_or_unchecked(tmp_path):
     reports, assets, plan_ = fixture_run(tmp_path, test_fail=True)
     run_main(tmp_path, reports, assets, plan_)

@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "_help": "What the demo link at the top of the page types out. Hand-written: add a line, run the tests. hosts: exactly four lowercase words joined by hyphens, like the names Cloudflare really hands out (these are rehearsed, not random). platforms: where the link is being pasted, and one honest thing zinc does for it. Every text needs en and zh. No HTML, no < or >.",
+  "hosts": [
+    "quiet-fox-lake-dew", "mild-owl-tree-sky", "please-do-not-click", "totally-not-a-virus", "this-link-is-long", "nobody-reads-this-far",
+    "almost-there-keep-scrolling", "free-as-in-beer", "cat-sat-on-keyboard", "no-account-no-problem", "works-on-my-laptop", "made-by-an-agent",
+    "sorry-this-got-long", "click-me-maybe-later", "one-more-long-link", "zinc-does-not-rust", "galvanised-your-url-today", "secret-suffix-sold-separately",
+    "free-tunnel-no-strings", "ctrl-c-ctrl-v", "the-cake-is-link", "keep-calm-and-paste", "hello-from-my-laptop", "tunnel-vision-but-free",
+    "long-live-the-link", "it-came-from-localhost", "localhost-wants-to-talk", "my-wifi-is-fine", "ten-minutes-then-poof", "poof-it-is-gone",
+    "not-a-short-link", "so-long-and-thanks", "brevity-is-overrated-here", "hold-my-long-url", "this-one-is-yours", "lazy-pine-dusk-wolf"
+  ],
+  "platforms": [
+    {"id": "threads", "name": {"en": "Threads", "zh": "Threads"},
+     "line": {"en": "Post a link that deletes itself in 30 minutes.", "zh": "發一條 30 分鐘後自己消失的連結。"}},
+    {"id": "discord", "name": {"en": "Discord", "zh": "Discord"},
+     "line": {"en": "Show the preview bots a plain 404, and people a page.", "zh": "對預覽機器人裝作 404，對真人才開門。"}},
+    {"id": "line", "name": {"en": "a LINE group", "zh": "LINE 群組"},
+     "line": {"en": "Only the first 5 people to open it get in.", "zh": "只有前 5 位點開的人進得去。"}},
+    {"id": "telegram", "name": {"en": "Telegram", "zh": "Telegram"},
+     "line": {"en": "Put a password on it before it goes in the channel.", "zh": "貼進頻道之前，先替它加一道密碼。"}},
+    {"id": "hn", "name": {"en": "Hacker News", "zh": "Hacker News"},
+     "line": {"en": "Free, self-hosted, no account. Runs on your laptop.", "zh": "免費、自架、不用帳號，跑在你的筆電上。"}},
+    {"id": "ithelp", "name": {"en": "iT 邦幫忙", "zh": "iT 邦幫忙"},
+     "line": {"en": "Hide the demo behind a door only careful readers find.", "zh": "把範例藏在一扇只有認真讀文章的人才找得到的門後面。"}},
+    {"id": "ptt", "name": {"en": "PTT", "zh": "PTT"},
+     "line": {"en": "Let the link expire when the thread goes cold.", "zh": "討論串涼了，連結就跟著失效。"}},
+    {"id": "instagram", "name": {"en": "an Instagram bio", "zh": "Instagram 個人簡介"},
+     "line": {"en": "Save the QR code as an image and print it anywhere.", "zh": "把 QR code 存成圖片，印在哪裡都行。"}},
+    {"id": "slack", "name": {"en": "a Slack channel", "zh": "Slack 頻道"},
+     "line": {"en": "Set it to open at 9:00 sharp, not a minute before.", "zh": "設定成早上 9:00 整才開放，早一分鐘都不行。"}},
+    {"id": "email", "name": {"en": "an email signature", "zh": "Email 簽名檔"},
+     "line": {"en": "Change where it points tomorrow. The address stays.", "zh": "明天再改它指向哪裡，網址不變。"}},
+    {"id": "poster", "name": {"en": "a poster", "zh": "海報"},
+     "line": {"en": "Print the QR once, change the target whenever.", "zh": "QR 印一次就好，目標想換就換。"}},
+    {"id": "hunt", "name": {"en": "a treasure hunt", "zh": "尋寶遊戲"},
+     "line": {"en": "Three doors, one real, two traps.", "zh": "三扇門，一扇是真的，兩扇是陷阱。"}}
+  ]
+}

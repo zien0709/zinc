@@ -1,0 +1,352 @@
+{
+ "schema": 1,
+ "_help": "The single place that says what zinc can do and what it is built with. tools/sync_docs.py copies it into README.md, README.zh-Hant.md and docs/index.html (between <!-- sync:NAME --> markers); `python tools/sync_docs.py --check` (and the test suite) fails when a copy is out of date. Edit here, run `python tools/sync_docs.py`, commit. Every text is {en, zh}. Inline: `code` and *emphasis* only. Placeholders: {settings} (how many settings zinc has), {python} (the lowest Python version), {pythons} (the versions CI tests). The package list under 'stack' must match pyproject.toml: the test suite checks it, and the version after each name is read from pyproject.toml, never typed here.",
+ "highlights": [
+  {
+   "id": "gates",
+   "title": {
+    "en": "A gate before the redirect",
+    "zh": "跳轉之前，先過一道門"
+   },
+   "text": {
+    "en": "Send people straight through, or make them stop first: read a note, see \"you are visitor #7\", open a gift, or pick a door. Some doors are traps.",
+    "zh": "可以直接跳轉，也可以先讓訪客停一下：讀一張紙條、看到「你是第 7 位訪客」、拆個禮物，或選一扇門。有些門是陷阱。"
+   }
+  },
+  {
+   "id": "route",
+   "title": {
+    "en": "One link, several destinations",
+    "zh": "一條連結，去很多地方"
+   },
+   "text": {
+    "en": "Split traffic A/B with weights (a visitor keeps seeing the same side), or route by country, continent, browser language or device. It can even follow the target's own localized page.",
+    "zh": "A/B 分流可以加權重（同一個訪客永遠看到同一邊），也能依國家、洲、瀏覽器語言或裝置分開送，甚至送到目標網站自己的在地化頁面。"
+   }
+  },
+  {
+   "id": "limit",
+   "title": {
+    "en": "It doesn't last forever",
+    "zh": "它不會永遠活著"
+   },
+   "text": {
+    "en": "Give a link a lifetime, a visitor cap, a number of passes (one-time links), a start time or a password. When time runs out, visitors find a tombstone.",
+    "zh": "可以設存活時間、人數上限、通關次數（一次性連結）、開放時間或密碼。時間到了，訪客看到的是一塊墓碑。"
+   }
+  },
+  {
+   "id": "dash",
+   "title": {
+    "en": "See who showed up",
+    "zh": "看看誰來了"
+   },
+   "text": {
+    "en": "Opens, unique visitors, passes and bots. A sparkline, counts by country and continent, A/B results. Export CSV and JSON, or show a QR code right in the terminal.",
+    "zh": "開啟數、不重複訪客、通關數、機器人。有走勢圖、依國家和洲的統計、A/B 結果。可以匯出 CSV 與 JSON，也能直接在終端機顯示 QR code。"
+   }
+  },
+  {
+   "id": "safe",
+   "title": {
+    "en": "It checks where it sends people",
+    "zh": "它會先檢查要把人送去哪"
+   },
+   "text": {
+    "en": "Built-in local checks always run. Add your own free keys for VirusTotal, Google Safe Browsing or URLhaus. A flagged target is refused unless you override. Visitor IPs are never stored, only a salted hash per link.",
+    "zh": "內建的本機檢查一定會跑。你也可以填自己的免費金鑰：VirusTotal、Google Safe Browsing、URLhaus。被標記的目標會被拒絕，除非你自己強制放行。訪客的 IP 不會被存下來，只存每條連結各自加鹽的雜湊。"
+   }
+  },
+  {
+   "id": "hook",
+   "title": {
+    "en": "It pings you",
+    "zh": "有人來了，它會敲你"
+   },
+   "text": {
+    "en": "Discord, Slack or plain JSON (HMAC-signed) when someone opens a link, passes its gate, or the link dies. No IPs, tokens or target URLs are ever sent.",
+    "zh": "有人打開、通關，或連結死亡時，推到 Discord、Slack，或簽了 HMAC 的 JSON。不會送出 IP、token、目標網址。"
+   }
+  }
+ ],
+ "capabilities": [
+  {
+   "id": "gates",
+   "title": {
+    "en": "Gates",
+    "zh": "玩法"
+   },
+   "hint": {
+    "en": "what a visitor sees before being redirected",
+    "zh": "訪客被轉走之前看到什麼"
+   },
+   "text": {
+    "en": "`plain` (straight through), `note` (a typed message first), `count` (\"you are visitor #N\"), `box` (a gift to open), `door` (pick a door; add `!` trap doors)",
+    "zh": "`plain` 直接跳、`note` 先看一張紙條、`count` 「你是第 N 位」、`box` 盲盒、`door` 選門（可加 `!` 陷阱門）"
+   }
+  },
+  {
+   "id": "routing",
+   "title": {
+    "en": "Routing",
+    "zh": "分流"
+   },
+   "hint": {
+    "en": "stackable",
+    "zh": "可疊加"
+   },
+   "text": {
+    "en": "A/B splits with weights (sticky per visitor), by country or continent, by browser language, by device (iOS / Android / mobile / desktop). The order the rules are tried in is a setting.",
+    "zh": "A/B 加權（同一個人永遠分到同一邊）、依國家／洲、依瀏覽器語言、依裝置（iOS／Android／手機／電腦）；規則比對的先後順序可調"
+   }
+  },
+  {
+   "id": "locale",
+   "title": {
+    "en": "Adaptive locale",
+    "zh": "語系適配"
+   },
+   "text": {
+    "en": "Optionally send a visitor to the target's *own* localized page (via the page's declared `hreflang`, then a small rule table). Never a guessed `/zh-tw`.",
+    "zh": "可選：把訪客送到目標網站*自己的*在地化頁面（先看頁面宣告的 `hreflang`，再用小型規則表），絕不亂猜 `/zh-tw`"
+   }
+  },
+  {
+   "id": "limits",
+   "title": {
+    "en": "Limits",
+    "zh": "限制"
+   },
+   "text": {
+    "en": "Lifetime, max visitors, max passes (one-time links), a start time (\"opens tomorrow 09:00\"), a password.",
+    "zh": "存活時間、人數上限、通關次數上限（一次性連結）、開放時間（「明天 09:00 才開」）、密碼"
+   }
+  },
+  {
+   "id": "dashboard",
+   "title": {
+    "en": "Dashboard",
+    "zh": "儀表板"
+   },
+   "text": {
+    "en": "Opens / unique / passes / bots, a sparkline, per-country and per-continent counts, A/B results. Export to CSV + JSON. QR code in the terminal, or saved as PNG/SVG.",
+    "zh": "開啟／不重複／通關／機器人、迷你折線、各國各洲人數、A/B 成績；匯出 CSV + JSON；終端機 QR，或存成 PNG／SVG"
+   }
+  },
+  {
+   "id": "safety",
+   "title": {
+    "en": "Safety checks",
+    "zh": "安全檢查"
+   },
+   "text": {
+    "en": "Built-in local checks always run. Optionally add your own free API keys: VirusTotal, Google Safe Browsing, abuse.ch URLhaus. A flagged target is refused unless you override.",
+    "zh": "內建本機檢查一定會跑；可填你自己的免費 API key：VirusTotal、Google Safe Browsing、abuse.ch URLhaus。被標記的目標預設拒絕建立（可強制）"
+   }
+  },
+  {
+   "id": "webhooks",
+   "title": {
+    "en": "Webhooks",
+    "zh": "Webhook"
+   },
+   "text": {
+    "en": "Discord, Slack or generic JSON (HMAC-signed) when someone opens, passes, or a link dies. No IPs, no tokens, no target URLs are ever sent.",
+    "zh": "有人開啟／通關／連結死亡時通知 Discord、Slack 或通用 JSON（HMAC 簽章）。絕不送出 IP、暗號或目標網址"
+   }
+  },
+  {
+   "id": "settings",
+   "title": {
+    "en": "Settings",
+    "zh": "設定"
+   },
+   "text": {
+    "en": "{settings} settings in three levels (Basic / Advanced / Expert), each with a one-line plain-language explanation, presets, per-link overrides, environment variables. Nothing hard-coded that should not be.",
+    "zh": "{settings} 項設定，分「簡單／進階／專家」三層，每項一句白話說明；有預設組合、可單條連結覆寫、可用環境變數"
+   }
+  }
+ ],
+ "kinds": {
+  "runtime": {
+   "en": "language",
+   "zh": "語言"
+  },
+  "library": {
+   "en": "library",
+   "zh": "套件"
+  },
+  "optional": {
+   "en": "optional",
+   "zh": "選用"
+  },
+  "external": {
+   "en": "install separately",
+   "zh": "另外安裝"
+  },
+  "tooling": {
+   "en": "build and test",
+   "zh": "建置與測試"
+  }
+ },
+ "stack": [
+  {
+   "id": "python",
+   "kind": "runtime",
+   "name": "Python",
+   "url": "https://www.python.org/",
+   "role": {
+    "en": "Everything is Python. Tested on {pythons}.",
+    "zh": "全部都是 Python。在 {pythons} 上測試過。"
+   }
+  },
+  {
+   "id": "aiohttp",
+   "kind": "library",
+   "name": "aiohttp",
+   "url": "https://docs.aiohttp.org/",
+   "role": {
+    "en": "The web server that faces the internet: visitor pages, redirects, the decoy 404.",
+    "zh": "面向網際網路的網頁伺服器：訪客頁面、跳轉、誘餌 404。"
+   }
+  },
+  {
+   "id": "textual",
+   "kind": "library",
+   "name": "Textual",
+   "url": "https://textual.textualize.io/",
+   "role": {
+    "en": "The terminal dashboard.",
+    "zh": "終端機儀表板。"
+   }
+  },
+  {
+   "id": "rich",
+   "kind": "library",
+   "name": "Rich",
+   "url": "https://rich.readthedocs.io/",
+   "role": {
+    "en": "Colour and layout in the terminal.",
+    "zh": "終端機裡的顏色與排版。"
+   }
+  },
+  {
+   "id": "segno",
+   "kind": "library",
+   "name": "segno",
+   "url": "https://segno.readthedocs.io/",
+   "role": {
+    "en": "QR codes, shown in the terminal or saved as PNG and SVG.",
+    "zh": "QR code，可顯示在終端機，或存成 PNG、SVG。"
+   }
+  },
+  {
+   "id": "maxminddb",
+   "kind": "optional",
+   "name": "maxminddb",
+   "url": "https://github.com/maxmind/MaxMind-DB-Reader-python",
+   "role": {
+    "en": "Looks up a visitor's country offline from a DB-IP or GeoLite2 file, for when Cloudflare does not say.",
+    "zh": "Cloudflare 沒有提供國家時，用 DB-IP 或 GeoLite2 檔案離線查訪客的國家。"
+   }
+  },
+  {
+   "id": "cloudflared",
+   "kind": "external",
+   "name": "cloudflared",
+   "url": "https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/",
+   "role": {
+    "en": "Cloudflare's tunnel program, installed separately. One quick tunnel per link.",
+    "zh": "Cloudflare 的隧道程式，要另外安裝。每條連結一條 quick tunnel。"
+   }
+  },
+  {
+   "id": "pyinstaller",
+   "kind": "tooling",
+   "name": "PyInstaller",
+   "url": "https://pyinstaller.org/",
+   "role": {
+    "en": "Builds the single-file programs. Nuitka builds are offered as experimental.",
+    "zh": "打包成單一執行檔。也提供實驗性的 Nuitka 版本。"
+   }
+  },
+  {
+   "id": "pytest",
+   "kind": "tooling",
+   "name": "pytest",
+   "url": "https://docs.pytest.org/",
+   "role": {
+    "en": "The tests, plus a mutation checker of our own that breaks the code on purpose and makes sure a test notices.",
+    "zh": "測試；另外有我們自己寫的突變檢查：故意把程式弄壞，確認有測試會抓到。"
+   }
+  },
+  {
+   "id": "actions",
+   "kind": "tooling",
+   "name": "GitHub Actions",
+   "url": "https://docs.github.com/actions",
+   "role": {
+    "en": "Tests on every system, security scans (bandit, pip-audit), builds, the release report, and this website.",
+    "zh": "每個系統上的測試、安全掃描（bandit、pip-audit）、打包、發版報告，還有這個網站。"
+   }
+  }
+ ],
+ "tui_help": {
+  "new": {
+   "en": "Make a new link: paste a target, pick how it behaves, press `Enter`. The form's advanced part holds the custom suffix, a password and a pass limit.",
+   "zh": "新增連結：貼上目標網址、選玩法、按 `Enter`。表單的進階區有自訂後綴、密碼和通關上限。"
+  },
+  "soft": {
+   "en": "Soft destroy: visitors see a tombstone, and the tunnel closes after the grace time. Press `e` before then to bring it back.",
+   "zh": "軟銷毀：訪客會看到墓碑，寬限時間過後隧道才關閉。在那之前按 `e` 可以復活。"
+  },
+  "hard": {
+   "en": "Hard destroy: asks you to confirm, then kills the tunnel at once. Visitors get Cloudflare's error page.",
+   "zh": "硬銷毀：先要你確認，然後立刻殺掉隧道。訪客看到的是 Cloudflare 的錯誤頁。"
+  },
+  "extend": {
+   "en": "Adds 10 minutes. It also revives a soft-dead link whose tunnel is still up.",
+   "zh": "加 10 分鐘。軟死的連結只要隧道還在，也會因此復活。"
+  },
+  "pause": {
+   "en": "Pause or resume the selected link. A paused link shows visitors a waiting page.",
+   "zh": "暫停或恢復選取的連結。暫停中的連結會給訪客看一張等候頁。"
+  },
+  "copy": {
+   "en": "Copy the link's address to the clipboard.",
+   "zh": "把連結的網址複製到剪貼簿。"
+  },
+  "qr": {
+   "en": "Show a QR code of the link. (Here it is a labelled picture only; the real one can be scanned.)",
+   "zh": "顯示連結的 QR 碼。（這裡只是標明過的示意圖；真的那個可以掃。）"
+  },
+  "save": {
+   "en": "Save the QR code as a PNG and an SVG file.",
+   "zh": "把 QR 碼存成 PNG 和 SVG 檔。"
+  },
+  "rescan": {
+   "en": "Scan the target again and re-run the safety checks.",
+   "zh": "重新掃描目標，再跑一次安全檢查。"
+  },
+  "clone": {
+   "en": "Copy this link's rules into a new link with a brand-new random address.",
+   "zh": "把這條連結的規則複製成一條全新隨機網址的連結。"
+  },
+  "edit": {
+   "en": "Change where the link goes without changing its address.",
+   "zh": "改連結要去的地方，但網址不變。"
+  },
+  "export": {
+   "en": "Write the visit log and a summary to files next to where zinc runs (for example `zinc-a3f1-hits.csv` and `zinc-a3f1-summary.json`). No IPs, tokens or target URLs.",
+   "zh": "把造訪紀錄和摘要寫成檔案，放在跑 zinc 的資料夾（例如 `zinc-a3f1-hits.csv` 與 `zinc-a3f1-summary.json`）。裡面沒有 IP、暗號或目標網址。"
+  },
+  "keys": {
+   "en": "Open settings: three levels, search, presets. Only values that differ from the default are saved to `~/.config/zinc/config.json`.",
+   "zh": "開啟設定：三個層級、搜尋、預設組合。只有和預設不同的值會存進 `~/.config/zinc/config.json`。"
+  },
+  "quit": {
+   "en": "Quit zinc. Every link's tunnel goes away with it.",
+   "zh": "離開 zinc。每條連結的隧道也跟著消失。"
+  }
+ }
+}

@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "generated": null,
+  "repo": "zien0709/zinc",
+  "stars": null,
+  "pypi": null,
+  "release": null,
+  "ci": null,
+  "facts": {
+    "settings": 69,
+    "python": "3.10"
+  },
+  "channels": [
+    {
+      "id": "apt",
+      "status": "soon",
+      "declared": "soon",
+      "os": [
+        "linux"
+      ],
+      "title": {
+        "en": "apt",
+        "zh": "apt"
+      },
+      "probe": null,
+      "soon_note": {
+        "en": "An apt repository is being set up. Until then, use pipx or the single file.",
+        "zh": "apt 軟體庫正在準備中。在那之前，請先用 pipx 或單一執行檔。"
+      }
+    },
+    {
+      "id": "deb",
+      "status": "soon",
+      "declared": "soon",
+      "os": [
+        "linux"
+      ],
+      "title": {
+        "en": ".deb",
+        "zh": ".deb"
+      },
+      "probe": "missing",
+      "soon_note": {
+        "en": "A .deb package is being made. It will show up in Download when a release has one.",
+        "zh": ".deb 套件正在製作中。某個版本附上它之後，會出現在「下載」那一節。"
+      }
+    },
+    {
+      "id": "winget",
+      "status": "soon",
+      "declared": "soon",
+      "os": [
+        "windows"
+      ],
+      "title": {
+        "en": "winget",
+        "zh": "winget"
+      },
+      "probe": null,
+      "soon_note": {
+        "en": "A winget package is being prepared. Until then, use pipx or the single file.",
+        "zh": "winget 套件正在準備中。在那之前，請先用 pipx 或單一執行檔。"
+      }
+    }
+  ]
+}

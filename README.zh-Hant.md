@@ -11,6 +11,8 @@
 
 ## 功能一覽
 
+<!-- sync:capabilities -->
+
 | | |
 |---|---|
 | **玩法**（訪客被轉走之前看到什麼） | `plain` 直接跳、`note` 先看一張紙條、`count` 「你是第 N 位」、`box` 盲盒、`door` 選門（可加 `!` 陷阱門） |
@@ -20,11 +22,13 @@
 | **儀表板** | 開啟／不重複／通關／機器人、迷你折線、各國各洲人數、A/B 成績；匯出 CSV + JSON；終端機 QR，或存成 PNG／SVG |
 | **安全檢查** | 內建本機檢查一定會跑；可填你自己的免費 API key：VirusTotal、Google Safe Browsing、abuse.ch URLhaus。被標記的目標預設拒絕建立（可強制） |
 | **Webhook** | 有人開啟／通關／連結死亡時通知 Discord、Slack 或通用 JSON（HMAC 簽章）。絕不送出 IP、暗號或目標網址 |
-| **設定** | 約 70 項，分「基本／進階／專家」三層，每項一句白話說明；有預設組合、可單條連結覆寫、可用環境變數 |
+| **設定** | 69 項設定，分「簡單／進階／專家」三層，每項一句白話說明；有預設組合、可單條連結覆寫、可用環境變數 |
+
+<!-- /sync:capabilities -->
 
 ## 安裝
 
-需要 **Python 3.10 以上** 和 **cloudflared**。
+需要 **Python <!-- sync:python-floor -->3.10<!-- /sync:python-floor --> 以上** 和 **cloudflared**。
 
 ### 方式 1：pip（PyPI）
 
@@ -101,19 +105,57 @@ Unix 上權限為私人）。任何設定都能用環境變數 `ZINC_<名稱>` �
 API key（VirusTotal、Safe Browsing、URLhaus、webhook 密鑰）只存在設定檔或環境變數裡，畫面上會遮蔽，
 任何錯誤訊息都會先洗掉。
 
+#### 設定可以在哪裡改
+
+| 在哪裡 | 怎麼改 | 影響範圍 |
+|---|---|---|
+| 設定畫面 | 按 `k`，改完按儲存 | 全部，而且會寫進設定檔 |
+| 設定檔 | 編輯 `zinc --config-path` 印出來的那個 JSON | 全部，啟動時讀取 |
+| 環境變數 | `ZINC_THEME=dark zinc` | 只有這一次執行；蓋過設定檔 |
+| 單一連結 | 新增連結表單 →「進階」→ 設定覆寫：`theme=dark; language=en` | 只有那條連結；蓋過上面所有的 |
+
+設定畫面一開始是「簡單」層級。要看全部，就用左上角的下拉選單切到「專家」，或直接在搜尋框打名稱的一部分。
+`zinc --help-settings expert` 會印出同一份清單，每項都附預設值與可填的值。
+
+大部分的改動，下一位訪客就會看到。只有兩項是在「這條連結的隧道啟動」時才讀的（`cloudflared_path`、
+`tunnel_extra_args`），所以只影響你之後新建的連結。
+有個小怪癖：從設定畫面儲存時，會把「目前生效的每個值」都寫進去，包括從環境變數來的，之後它們就留在檔案裡了。
+
+#### 範例：只讓特定的人進得來（Protected Quick Tunnels）
+
+Cloudflare 的 [Protected Quick Tunnels](https://blog.cloudflare.com/protected-quick-tunnels/)，會在隧道前面加一道
+Email 一次性驗證碼，不需要 Cloudflare 帳號。zinc 會把額外的參數原封不動交給 `cloudflared`，所以 zinc 這邊
+不用改任何東西。需要 cloudflared 2026.9.3 或更新版。
+
+1. 按 `k`，切到「專家」，搜尋 `tunnel_extra_args`，填入參數（每個信箱重複一次旗標；可以用萬用字元；
+   **不要**加引號）：
+   ```
+   --allowed-mail alice@example.com --allowed-mail *@example.org
+   ```
+2. 儲存，然後新建一條連結。也可以把同樣的東西寫在設定檔：
+   ```json
+   { "tunnel_extra_args": ["--allowed-mail", "alice@example.com", "--allowed-mail", "*@example.org"] }
+   ```
+   或只在這一次執行用環境變數：`ZINC_TUNNEL_EXTRA_ARGS="--allowed-mail alice@example.com" zinc`。
+
+先講清楚再用：它對「用這個設定建立的每一條連結」都有效（不是單一連結）；連結預覽機器人和其他程式看到的是
+Cloudflare 的登入頁，不是 zinc 的；登入最多維持四小時；要改名單就得換一條新隧道。通過之後，zinc 自己的後綴、
+關卡與限制照常運作。我們還沒拿真的 cloudflared 實測過，所以請把它當成食譜，不是保證。想要「每條連結不同名單」，
+需要新增一個每條連結的設定，目前還沒有。
+
 ## 安全承諾（以及不可調的底線）
 
 - 本機伺服器只綁 `127.0.0.1`，唯一入口是隧道。
 - 暗號錯、沒暗號、方法不對、路徑不存在：全部回同一個 404 假頁。
 - 連結預覽機器人（Slack、Discord、WhatsApp…）只看到通用卡片，不算人數，也看不到目標。
-- 密碼閘門：PBKDF2-SHA256（12 萬次）、恆定時間比對、每位訪客與每條連結都有猜測次數上限，密碼不會出現在任何網址。
+- 密碼閘門：PBKDF2-SHA256（<!-- sync:pbkdf2 -->12 萬<!-- /sync:pbkdf2 -->次）、恆定時間比對、每位訪客與每條連結都有猜測次數上限，密碼不會出現在任何網址。
 - 預覽目標用的掃描器會拒絕私有、本機、link-local、CGNAT 與 NAT64 包裝的位址，每一跳轉址與每個 DNS 答案都重驗，
   並限制大小、時間與跳數。
 - 訪客頁面使用嚴格的 CSP（每次回應一個 nonce），目標頁面的文字一律 HTML 跳脫。
 - 絕不儲存訪客 IP，只存「每條連結各自加鹽」的雜湊。匯出與 webhook 不含 IP、暗號、目標網址。
 - 轉址只用 302/303/307（301/308 會被瀏覽器快取，導致不計數）。
 
-它**不是**匿名工具，也不是用來藏釣魚頁的：zinc 會掃描目標、拒絕被標惡意的網址，訪客頁也會顯示他們要去哪。
+它**不是**匿名工具，也不是用來藏釣魚頁的：zinc 會掃描目標、拒絕被標惡意的網址；預設情況下 `note` 與 `count` 頁會讓訪客看到目標的標題與檢查結果（`plain` 直接跳轉；`box` 與 `door` 則把目的地留作驚喜）。
 請不要拿來欺騙別人。
 
 ## 從 Cloudflare Quick Tunnel 繼承的限制
@@ -127,8 +169,8 @@ zinc 每條連結各開一個 tunnel 程序，幾十條沒問題，上百條未�
 
 | | 狀態 |
 |---|---|
-| Linux、Python 3.10／3.11／3.12／3.13 | 整套自動測試（約 700 個，並做過突變檢查）在每個版本都通過；用宣告的最低相依版本（aiohttp 3.14.4、Textual 4.0.0、rich 13.9.4、segno 1.6.1）在 3.13 也通過 |
-| Windows、macOS | 純 Python 程式碼，除了設定路徑與檔案權限外無 OS 特定呼叫。**已在 CI 驗證**：測試套件（700+ 測試）在 windows-latest（Python 3.12）與 macos-latest（Python 3.12）上每個 tag release 都會跑。各平台也會建置並 smoke-test 自己的執行檔。 |
+| Linux、Python <!-- sync:pythons-slash -->3.10／3.11／3.12／3.13<!-- /sync:pythons-slash --> | 整套自動測試（<!-- sync:tests -->787<!-- /sync:tests --> 個測試函式，並做過突變檢查）在每個版本都通過；用宣告的最低相依版本（<!-- sync:deps-min -->aiohttp 3.14.4、Textual 4.0.0、Rich 13.9.4、segno 1.6.1<!-- /sync:deps-min -->）在 <!-- sync:python-floor-job -->3.13<!-- /sync:python-floor-job --> 也通過 |
+| Windows、macOS | 純 Python 程式碼，除了設定路徑與檔案權限外無 OS 特定呼叫。**已在 CI 驗證**：測試套件（<!-- sync:tests -->787<!-- /sync:tests --> 個測試函式）在 windows-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）與 macos-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）上每個 tag release 都會跑。各平台也會建置並 smoke-test 自己的執行檔。 |
 | 真實 `cloudflared` | 隧道處理只用擬真的假程式測過；Quick Tunnel 上是否真有 `CF-IPCountry` 等行為，第一次使用請確認 |
 | VirusTotal／Safe Browsing／URLhaus | 只對假伺服器測過；URLhaus 的端點與欄位名稱是憑記憶寫的，程式碼內標了 `UNVERIFIED` |
 | 語系規則表（google／youtube／microsoft／wikipedia／apple） | 憑記憶寫的，標為 `UNVERIFIED_RULES`；永遠先試目標自己的 `hreflang` |
@@ -152,11 +194,11 @@ Nuitka 的加速看不出來。兩者都不能交叉編譯，所以每個作業�
 
 | 觸發 | 做什麼 |
 |---|---|
-| push 到 `main`、pull request | 便宜版：Linux、Python 3.10 與 3.13 的測試 |
+| push 到 `main`、pull request | 便宜版：Linux、Python <!-- sync:pythons-cheap -->3.10 與 3.13<!-- /sync:pythons-cheap --> 的測試 |
 | 推 `v*` 標籤（`git tag v0.1.0 && git push --tags`） | **全部**（見下），最後產生 **草稿** GitHub Release |
 | *Actions → Run workflow* | 只跑你勾的；結果是可下載的 `release-bundle` |
 
-發版跑的內容：Python 3.10–3.13 + Windows + macOS + pyproject 允許的**最舊**相依版本（另做已知漏洞掃描）的測試；突變測試；
+發版跑的內容：Python <!-- sync:pythons-range -->3.10–3.13<!-- /sync:pythons-range --> + Windows + macOS + pyproject 允許的**最舊**相依版本（另做已知漏洞掃描）的測試；突變測試；
 真實 `cloudflared` 檢查（`tools/live_check.py`，會用下表的選用 secrets）；bandit／pip-audit／vermin／SBOM；wheel + sdist
 （`twine check`、裝進乾淨環境、冒煙測試）；各作業系統的 PyInstaller（單檔＋資料夾）與實驗性 Nuitka，每個都冒煙測試。
 最後 `tools/report.py` 寫出 **`REPORT.md`**（每個面向 ✅／⚠️／❌、「這份報告不能證明什麼」、每個檔案的 SHA-256）；
@@ -176,17 +218,52 @@ Actions 分鐘數：公開儲存庫免費；私有儲存庫 Windows ×2、macOS 
 workflow 以 actionlint + shellcheck 檢查，並在本機演練過。
 第一次跑預期要修點東西（最可能是 Windows／macOS 測試或 Nuitka）。
 
+## 使用的技術
+
+<!-- sync:stack -->
+
+| 元件 | 種類 | 做什麼 |
+|---|---|---|
+| [Python](https://www.python.org/) `≥ 3.10` | 語言 | 全部都是 Python。在 3.10、3.11、3.12、3.13 上測試過。 |
+| [aiohttp](https://docs.aiohttp.org/) `≥ 3.14.4` | 套件 | 面向網際網路的網頁伺服器：訪客頁面、跳轉、誘餌 404。 |
+| [Textual](https://textual.textualize.io/) `≥ 4.0.0` | 套件 | 終端機儀表板。 |
+| [Rich](https://rich.readthedocs.io/) `≥ 13.9.4` | 套件 | 終端機裡的顏色與排版。 |
+| [segno](https://segno.readthedocs.io/) `≥ 1.6.1` | 套件 | QR code，可顯示在終端機，或存成 PNG、SVG。 |
+| [maxminddb](https://github.com/maxmind/MaxMind-DB-Reader-python) `≥ 2.0` | 選用 | Cloudflare 沒有提供國家時，用 DB-IP 或 GeoLite2 檔案離線查訪客的國家。 |
+| [cloudflared](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/) | 另外安裝 | Cloudflare 的隧道程式，要另外安裝。每條連結一條 quick tunnel。 |
+| [PyInstaller](https://pyinstaller.org/) | 建置與測試 | 打包成單一執行檔。也提供實驗性的 Nuitka 版本。 |
+| [pytest](https://docs.pytest.org/) | 建置與測試 | 測試；另外有我們自己寫的突變檢查：故意把程式弄壞，確認有測試會抓到。 |
+| [GitHub Actions](https://docs.github.com/actions) | 建置與測試 | 每個系統上的測試、安全掃描（bandit、pip-audit）、打包、發版報告，還有這個網站。 |
+
+<!-- /sync:stack -->
+
+上面的功能表、[網站](https://zien0709.github.io/zinc/#can)上的清單，以及這份文件裡的 Python 版本，全都來自 `docs/data/project.json` 和 `pyproject.toml`；執行 `python tools/sync_docs.py` 就會同步過來。
+
 ## 開發
 
 ```bash
 pip install -e ".[dev]"
-pytest -q                       # 約 700 個測試，約 2 分鐘
+pytest -q                       # <!-- sync:tests -->787<!-- /sync:tests --> 個測試函式
 python tools/mutate.py          # 故意弄壞程式、一次一處；每個「突變」都必須被測試抓到
 python tools/mutate.py --list
 ```
 
-`tools/mutate.py` 會在拋棄式副本裡套用約 160 個小小的刻意錯誤（差一、少跳脫、放寬 workflow 閘門…），要求測試對每一個都失敗。
+`tools/mutate.py` 會在拋棄式副本裡套用 <!-- sync:mutants -->217<!-- /sync:mutants --> 個小小的刻意錯誤（差一、少跳脫、放寬 workflow 閘門…），要求測試對每一個都失敗。
 出現 `SURVIVED` 就代表有一種行為沒人在檢查。
+
+## 負責任的使用與檢舉
+
+zinc 是拿來把自己的作品分享給認識的人：原型、檔案、對朋友的小惡作劇。請不要用它欺騙別人，或隱藏連結的去向。
+
+- **zinc 對濫用做了什麼：** 建立連結前會掃描每個目標，被標為惡意的會拒絕；`note` 和 `count` 玩法頁會讓訪客看到要去哪；不存訪客 IP，也不提供匿名。
+- **它做不到什麼：** 檢查只認得已知的壞東西，`plain` 玩法是直接轉址，程式碼是 MIT 授權，任何人都能 fork 後拿掉檢查。鐵了心要濫用 Quick Tunnel 的人根本不需要 zinc，單用 `cloudflared` 就拿得到一樣的隧道。
+- **如果你看到有人用 zinc 的連結做壞事：** 作者沒有營運任何伺服器，關不掉別人的隧道，但 Cloudflare 可以：請到 [abuse.cloudflare.com](https://abuse.cloudflare.com/)（Cloudflare 的通用檢舉入口，它的文件沒有單獨提到 Quick Tunnel）檢舉那個 `trycloudflare.com` 位址。
+
+## 怎麼做的
+
+zinc 是作者和 Claude 一起做的：限制（免費、免帳號、可自架、不需要瀏覽器去相信什麼）、品味和最後決定由作者來，程式由 Claude 寫。
+
+讓這件事站得住腳的是驗收，不是誰的保證：<!-- sync:tests -->787<!-- /sync:tests --> 個測試函式，加上 `tools/mutate.py` 一次埋一個、共 <!-- sync:mutants -->217<!-- /sync:mutants --> 個故意的 bug，看測試會不會報錯。變異活下來代表測試太鬆，所以每一個都要補上更好的測試，或在程式裡註明它為什麼改了也無妨再移除。對 AI 寫的程式，這裡是更不信任，不是更信任：沒辦法實際跑過的東西，標成 `UNVERIFIED`，不假設它是對的。
 
 ## 授權
 

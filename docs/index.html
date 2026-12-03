@@ -1,63 +1,1394 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>zinc - Free, self-hosted long-URL generator</title>
-  <meta name="description" content="zinc turns any link into a secret URL on a Cloudflare Quick Tunnel.">
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#D9DFE3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B2733" media="(prefers-color-scheme: dark)">
+<title data-en="zinc: a free, self-hosted long-URL generator" data-zh="zinc：免費、自架的長網址產生器">zinc: a free, self-hosted long-URL generator</title>
+<meta name="description" content="zinc turns any link into a very long one. A free, self-hosted long-URL generator on Cloudflare Quick Tunnels, with a terminal dashboard. No account, no server, no domain.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="zinc">
+<meta property="og:description" content="A free, self-hosted long-URL generator on Cloudflare Quick Tunnels.">
+<meta property="og:url" content="https://zien0709.github.io/zinc/">
+<link rel="canonical" href="https://zien0709.github.io/zinc/">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="words.js"></script>
+<script src="typer.js"></script>
+<script src="script.js"></script>
+<script src="sim.js"></script>
 </head>
 <body>
-  <header>
-    <nav>
-      <span class="logo">zinc</span>
-      <div class="nav-links">
-        <a href="#features">Features</a>
-        <a href="#install">Install</a>
-        <a href="#releases">Releases</a>
-        <a href="https://github.com/zien0709/zinc" target="_blank">GitHub</a>
-      </div>
+<a class="skip" href="#main"><span lang="en">Skip to content</span><span lang="zh-Hant">跳到內容</span></a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="mark" href="#top" aria-label="zinc">zinc</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#features"><span lang="en">Features</span><span lang="zh-Hant">功能</span></a>
+      <a href="#install"><span lang="en">Install</span><span lang="zh-Hant">安裝</span></a>
+      <a href="#screens"><span lang="en">Screens</span><span lang="zh-Hant">截圖</span></a>
+      <a href="#try"><span lang="en">Try it</span><span lang="zh-Hant">試玩</span></a>
+      <a href="#download"><span lang="en">Download</span><span lang="zh-Hant">下載</span></a>
+      <a href="#faq"><span lang="en">FAQ</span><span lang="zh-Hant">常見問題</span></a>
+      <a href="#fqa"><span lang="en">FQA</span><span lang="zh-Hant">被質疑</span></a>
+      <a href="#name"><span lang="en">Why zinc</span><span lang="zh-Hant">名字</span></a>
+      <a href="#honest"><span lang="en">Fine print</span><span lang="zh-Hant">醜話先說</span></a>
     </nav>
-  </header>
-  <main>
-    <section class="hero">
-      <h1>zinc</h1>
-      <p class="subtitle">A free, self-hosted long-URL generator on Cloudflare Quick Tunnels.</p>
-      <p class="desc">Turn any link into a secret URL. See who opened it, change where it goes, destroy it. No account, no server, no domain.</p>
-      <div class="hero-buttons">
-        <a href="#install" class="btn btn-primary">Install</a>
-        <a href="https://github.com/zien0709/zinc/releases/latest" class="btn btn-secondary">Download</a>
-        <a href="https://github.com/zien0709/zinc" class="btn btn-secondary" target="_blank">GitHub</a>
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="Language / 語言">
+        <button type="button" class="seg-b" data-set-lang="en" aria-pressed="true" lang="en-US">EN</button>
+        <button type="button" class="seg-b" data-set-lang="zh-Hant" aria-pressed="false" lang="zh-TW">繁中</button>
       </div>
-    </section>
-    <section id="features" class="features">
-      <h2>Features</h2>
-      <div class="feature-grid">
-        <div class="feature-card"><h3>Gates</h3><p>plain, note, count, box, door</p></div>
-        <div class="feature-card"><h3>Routing</h3><p>A/B splits, by country, language, device</p></div>
-        <div class="feature-card"><h3>Adaptive locale</h3><p>Send visitors to localized page</p></div>
-        <div class="feature-card"><h3>Limits</h3><p>Lifetime, max visitors, password, start time</p></div>
-        <div class="feature-card"><h3>Dashboard</h3><p>Opens, uniques, passes, bots, sparkline, export</p></div>
-        <div class="feature-card"><h3>Safety</h3><p>Scanner, VirusTotal, Safe Browsing, URLhaus</p></div>
+      <label class="more" id="more" hidden><span class="sr-only"><span lang="en">More languages</span><span lang="zh-Hant">更多語言</span></span><select id="more-langs"><option value="">🌐</option></select></label>
+      <button type="button" class="seg-b theme" id="theme" aria-pressed="false">
+        <span lang="en">Dark</span><span lang="zh-Hant">暗色</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============================================================ hero -->
+<section class="hero" id="top" aria-labelledby="h-hero">
+  <div class="wrap">
+    <div class="hero-head">
+      <h1 id="h-hero">
+        <span lang="en">Turn any link into a very long one.</span>
+        <span lang="zh-Hant">把任何連結，變成很長很長的一條。</span>
+      </h1>
+      <p class="aside note tilt-r" aria-hidden="true" data-type="once">
+        <span lang="en">yes, it's supposed to be long</span>
+        <span lang="zh-Hant">對，就是要長</span>
+      </p>
+    </div>
+    <p class="lead">
+      <span lang="en">A free, self-hosted long-URL generator on Cloudflare Quick Tunnels. No account, no server, no domain. It runs on your own computer, and you watch it from a terminal.</span>
+      <span lang="zh-Hant">免費、自架的長網址產生器，跑在 Cloudflare Quick Tunnels 上。不用帳號、不用伺服器、不用網域。它在你自己的電腦上跑，你在終端機裡看著它。</span>
+    </p>
+
+    <figure class="slip" id="slip">
+      <p class="slip-where" id="demo-where">
+        <span lang="en">Pasted into <b data-where="name">Threads</b>. <span data-where="line">Post a link that deletes itself in 30 minutes.</span></span>
+        <span lang="zh-Hant">貼到 <b data-where="name">Threads</b>：<span data-where="line">發一條 30 分鐘後自己消失的連結。</span></span>
+      </p>
+      <div class="slip-url" id="slip-url">
+        <code id="demo-url"><span class="u-dim">https://</span><span class="u-host" id="demo-host">quiet-fox-lake-dew</span><span class="u-dim">.trycloudflare.com/</span><mark class="u-key" id="demo-key">kR3x9QmZpL2w</mark></code>
+        <p class="note note-host draw" data-type="once">
+          <span lang="en">Cloudflare picks this part. New on every run.</span>
+          <span lang="zh-Hant">這段是 Cloudflare 給的，每次都不一樣。</span>
+          <svg class="arrow" viewBox="0 0 64 44" focusable="false"><path pathLength="1" d="M56 5 C 47 2, 37 4, 32 11 C 28 17, 33 23, 38 19 C 42 15, 36 9, 30 13 C 22 19, 16 27, 10 35"/><path pathLength="1" d="M3 26 L10 38 L19 30"/></svg>
+        </p>
+        <p class="note note-key draw" data-type="once">
+          <svg class="arrow" viewBox="0 0 64 44" focusable="false"><path pathLength="1" d="M8 39 C 17 42, 27 40, 32 33 C 36 27, 31 21, 26 25 C 22 29, 28 35, 34 31 C 42 25, 48 17, 54 9"/><path pathLength="1" d="M61 18 L54 6 L45 14"/></svg>
+          <span lang="en">The secret. Guess wrong and you get a plain 404.</span>
+          <span lang="zh-Hant">這段是暗號。猜錯，就只會看到一張普通的 404。</span>
+        </p>
       </div>
-    </section>
-    <section id="install" class="install">
-      <h2>Install</h2>
-      <p>pip install zinc-link</p>
-      <p>python -m zinc</p>
-      <p>Or download binary from Releases page.</p>
-      <p>Debian/Ubuntu: sudo dpkg -i zinc_0.1.2_amd64.deb</p>
-      <p>Windows: winget install zien0709.zinc</p>
-      <p>macOS: brew tap zien0709/tap && brew install zinc</p>
-      <p>Windows (Scoop): scoop bucket add zien0709 https://github.com/zien0709/scoop-bucket && scoop install zinc</p>
-    </section>
-    <section id="releases" class="releases">
-      <h2>Releases</h2>
-      <p><a href="https://github.com/zien0709/zinc/releases">View all releases on GitHub</a></p>
-    </section>
-  </main>
-  <footer>
-    <p>MIT License | <a href="https://github.com/zien0709/zinc">GitHub</a></p>
-  </footer>
+      <figcaption class="slip-foot">
+        <span class="slip-cap">
+          <span lang="en">A demo link. It isn't real, and these names are hand-picked: Cloudflare's are random.</span>
+          <span lang="zh-Hant">示範用的連結，不是真的。這些名稱是挑過的，Cloudflare 給你的是隨機的。</span>
+          <span class="burned" id="burned" hidden>
+            <span lang="en">Burned so far: <b data-burned>0</b></span>
+            <span lang="zh-Hant">已銷毀：<b data-burned>0</b> 條</span>
+          </span>
+        </span>
+        <span class="slip-btns">
+          <button type="button" class="pause" id="demo-pause" aria-pressed="false" hidden>
+            <span class="when-off"><span lang="en">Pause</span><span lang="zh-Hant">暫停</span></span>
+            <span class="when-on"><span lang="en">Keep going</span><span lang="zh-Hant">繼續</span></span>
+          </button>
+          <button type="button" class="again" id="again">
+            <span lang="en">Another one</span>
+            <span lang="zh-Hant">再來一條</span>
+          </button>
+        </span>
+      </figcaption>
+    </figure>
+
+    <div class="cta">
+      <div class="cmd" data-cmd>
+        <code id="hero-cmd">pipx install zinc-link</code>
+        <button type="button" class="copy" data-copy="#hero-cmd">
+          <span class="idle"><span lang="en">Copy</span><span lang="zh-Hant">複製</span></span>
+          <span class="done" aria-hidden="true"><span lang="en">Copied</span><span lang="zh-Hant">已複製</span></span>
+        </button>
+      </div>
+      <a class="btn" href="#install"><span lang="en">Install guide</span><span lang="zh-Hant">安裝說明</span></a>
+      <a class="btn btn-ghost" href="https://github.com/zien0709/zinc" rel="noopener">GitHub<span class="stars" id="stars" hidden></span></a>
+    </div>
+    <p class="need">
+      <span lang="en"><b>You also need cloudflared,</b> a separate free program that opens the tunnel. zinc doesn't include it. <a href="#install">Install steps for every system</a> are right below.</span>
+      <span lang="zh-Hant"><b>還要裝 cloudflared，</b>那是另外一個免費程式，負責打開隧道，zinc 不附帶它。<a href="#install">各系統的安裝步驟</a>就在下面。</span>
+    </p>
+    <p class="fine">
+      <span lang="en">Python <!-- sync:python-floor -->3.10<!-- /sync:python-floor --> or newer, unless you grab a <a href="#download">single file</a>.</span>
+      <span lang="zh-Hant">需要 Python <!-- sync:python-floor -->3.10<!-- /sync:python-floor --> 以上；沒有 Python 的話，可以<a href="#download">下載單一執行檔</a>。</span>
+    </p>
+  </div>
+</section>
+
+<!-- ============================================================ features -->
+<section class="sec" id="features" aria-labelledby="h-features">
+  <div class="wrap">
+    <h2 id="h-features">
+      <span lang="en">Six things it's good at</span>
+      <span lang="zh-Hant">它做得不錯的六件事</span>
+    </h2>
+
+    <div class="feats">
+
+      <article class="feat f-gates">
+        <div class="ftext">
+          <!-- sync:highlight-gates -->
+          <h3><span lang="en">A gate before the redirect</span><span lang="zh-Hant">跳轉之前，先過一道門</span></h3>
+          <p>
+            <span lang="en">Send people straight through, or make them stop first: read a note, see "you are visitor #7", open a gift, or pick a door. Some doors are traps.</span><span lang="zh-Hant">可以直接跳轉，也可以先讓訪客停一下：讀一張紙條、看到「你是第 7 位訪客」、拆個禮物，或選一扇門。有些門是陷阱。</span>
+          </p>
+          <!-- /sync:highlight-gates -->
+        </div>
+        <div class="art" aria-hidden="true">
+          <ul class="tags">
+            <li>plain</li><li>note</li><li>count</li><li>box</li><li>door</li>
+          </ul>
+          <div class="doors">
+            <span class="door"></span>
+            <span class="door trap draw">
+              <svg class="loop" viewBox="0 0 64 96" focusable="false"><path pathLength="1" d="M32 6 C 54 2, 62 30, 60 52 C 58 80, 36 92, 18 84 C 2 76, 2 40, 12 24 C 18 14, 30 8, 46 8"/></svg>
+            </span>
+            <span class="door"></span>
+            <p class="note note-trap tilt-l draw">
+              <span lang="en">trap!</span><span lang="zh-Hant">陷阱！</span>
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <article class="feat f-route">
+        <div class="ftext">
+          <!-- sync:highlight-route -->
+          <h3><span lang="en">One link, several destinations</span><span lang="zh-Hant">一條連結，去很多地方</span></h3>
+          <p>
+            <span lang="en">Split traffic A/B with weights (a visitor keeps seeing the same side), or route by country, continent, browser language or device. It can even follow the target's own localized page.</span><span lang="zh-Hant">A/B 分流可以加權重（同一個訪客永遠看到同一邊），也能依國家、洲、瀏覽器語言或裝置分開送，甚至送到目標網站自己的在地化頁面。</span>
+          </p>
+          <!-- /sync:highlight-route -->
+        </div>
+        <div class="art">
+          <pre class="paper-code" tabindex="0"><code><span class="dim">targets</span>  https://a.example https://b.example*3
+<span class="dim">rules</span>    asia=https://c.example;
+         TW=https://d.example;
+         lang:ja=https://e.example;
+         device:ios=https://f.example</code></pre>
+          <div class="wbar" aria-hidden="true"><i class="w-a">A</i><i class="w-b">B ×3</i></div>
+        </div>
+      </article>
+
+      <article class="feat f-limit">
+        <div class="ftext">
+          <!-- sync:highlight-limit -->
+          <h3><span lang="en">It doesn't last forever</span><span lang="zh-Hant">它不會永遠活著</span></h3>
+          <p>
+            <span lang="en">Give a link a lifetime, a visitor cap, a number of passes (one-time links), a start time or a password. When time runs out, visitors find a tombstone.</span><span lang="zh-Hant">可以設存活時間、人數上限、通關次數（一次性連結）、開放時間或密碼。時間到了，訪客看到的是一塊墓碑。</span>
+          </p>
+          <!-- /sync:highlight-limit -->
+        </div>
+        <div class="art" aria-hidden="true">
+          <svg class="tomb" viewBox="0 0 200 210" focusable="false">
+            <path class="tomb-body" d="M36 196 V78 C36 26 164 26 164 78 V196 Z"/>
+            <path class="tomb-cross" d="M100 54 V92 M84 68 H116"/>
+            <path class="tomb-ground" d="M10 196 H190"/>
+            <text x="100" y="124" text-anchor="middle" class="tomb-t" lang="en">here lies</text>
+            <text x="100" y="124" text-anchor="middle" class="tomb-t" lang="zh-Hant">這裡躺著</text>
+            <text x="100" y="152" text-anchor="middle" class="tomb-t big">promo</text>
+            <text x="100" y="176" text-anchor="middle" class="tomb-t small" lang="en">30 min, 12 visitors</text>
+            <text x="100" y="176" text-anchor="middle" class="tomb-t small" lang="zh-Hant">30 分鐘，12 位訪客</text>
+          </svg>
+        </div>
+      </article>
+
+      <article class="feat f-dash">
+        <div class="ftext">
+          <!-- sync:highlight-dash -->
+          <h3><span lang="en">See who showed up</span><span lang="zh-Hant">看看誰來了</span></h3>
+          <p>
+            <span lang="en">Opens, unique visitors, passes and bots. A sparkline, counts by country and continent, A/B results. Export CSV and JSON, or show a QR code right in the terminal.</span><span lang="zh-Hant">開啟數、不重複訪客、通關數、機器人。有走勢圖、依國家和洲的統計、A/B 結果。可以匯出 CSV 與 JSON，也能直接在終端機顯示 QR code。</span>
+          </p>
+          <!-- /sync:highlight-dash -->
+        </div>
+        <div class="art term" aria-hidden="true">
+          <p class="t-row t-head">
+            <span lang="en">opens 12 · unique 11 · passes 0 · bots 1</span>
+            <span lang="zh-Hant">開啟 12　不重複 11　通關 0　機器人 1</span>
+          </p>
+          <p class="t-row">
+            <span class="t-lbl"><span lang="en">last 20 min</span><span lang="zh-Hant">近 20 分鐘</span></span>
+            <span class="spark"><i class="h3"></i><i class="h5"></i><i class="h2"></i><i class="h6"></i><i class="h1"></i><i class="h1"></i><i class="h8"></i><i class="h4"></i><i class="h1"></i><i class="h3"></i><i class="h6"></i><i class="h7"></i><i class="h4"></i></span>
+          </p>
+          <p class="t-row"><span class="t-lbl">AS</span><span class="bar w8"></span><span class="t-n">8</span></p>
+          <p class="t-row"><span class="t-lbl">NA</span><span class="bar w3"></span><span class="t-n">3</span></p>
+          <p class="t-row"><span class="t-lbl">EU</span><span class="bar w1"></span><span class="t-n">1</span></p>
+        </div>
+      </article>
+
+      <article class="feat f-safe">
+        <div class="ftext">
+          <!-- sync:highlight-safe -->
+          <h3><span lang="en">It checks where it sends people</span><span lang="zh-Hant">它會先檢查要把人送去哪</span></h3>
+          <p>
+            <span lang="en">Built-in local checks always run. Add your own free keys for VirusTotal, Google Safe Browsing or URLhaus. A flagged target is refused unless you override. Visitor IPs are never stored, only a salted hash per link.</span><span lang="zh-Hant">內建的本機檢查一定會跑。你也可以填自己的免費金鑰：VirusTotal、Google Safe Browsing、URLhaus。被標記的目標會被拒絕，除非你自己強制放行。訪客的 IP 不會被存下來，只存每條連結各自加鹽的雜湊。</span>
+          </p>
+          <!-- /sync:highlight-safe -->
+        </div>
+        <div class="art" aria-hidden="true">
+          <ul class="checks">
+            <li class="on"><span class="box draw"><svg viewBox="0 0 24 24" focusable="false"><path pathLength="1" d="M3 13 L9 20 L21 3"/></svg></span><span lang="en">built-in local checks</span><span lang="zh-Hant">內建本機檢查</span></li>
+            <li><span class="box"></span>VirusTotal</li>
+            <li><span class="box"></span>Google Safe Browsing</li>
+            <li><span class="box"></span>abuse.ch URLhaus</li>
+          </ul>
+          <p class="decoy"><code><span class="dim">GET</span> /wrong-guess<br><span class="dim">404</span></code></p>
+        </div>
+      </article>
+
+      <article class="feat f-hook">
+        <div class="ftext">
+          <!-- sync:highlight-hook -->
+          <h3><span lang="en">It pings you</span><span lang="zh-Hant">有人來了，它會敲你</span></h3>
+          <p>
+            <span lang="en">Discord, Slack or plain JSON (HMAC-signed) when someone opens a link, passes its gate, or the link dies. No IPs, tokens or target URLs are ever sent.</span><span lang="zh-Hant">有人打開、通關，或連結死亡時，推到 Discord、Slack，或簽了 HMAC 的 JSON。不會送出 IP、token、目標網址。</span>
+          </p>
+          <!-- /sync:highlight-hook -->
+        </div>
+        <div class="art" aria-hidden="true">
+          <p class="bubble" lang="zh-TW">👀 有人打開了 promo（quiet-fox-lake-dew）（TW）</p>
+          <p class="bubble" lang="zh-TW">✅ 有人通關了 promo（quiet-fox-lake-dew） → B（JP）</p>
+          <p class="note note-msg tilt-r">
+            <span lang="en">(the messages are in Traditional Chinese for now)</span>
+            <span lang="zh-Hant">（訊息目前是繁體中文）</span>
+          </p>
+        </div>
+      </article>
+
+    </div>
+
+    <p class="more">
+      <span lang="en">Plus <b data-fact="settings"><!-- sync:settings -->69<!-- /sync:settings --></b> settings in three levels (basic, advanced, expert), each with a one-line explanation in plain words.</span>
+      <span lang="zh-Hant">另外還有 <b data-fact="settings"><!-- sync:settings -->69<!-- /sync:settings --></b> 個設定，分基本、進階、專家三層，每一個都有一句白話說明。</span>
+    </p>
+  </div>
+</section>
+
+<!-- ============================================================ can -->
+<section class="sec" id="can" aria-labelledby="h-can">
+  <div class="wrap">
+    <h2 id="h-can">
+      <span lang="en">What it does, and what it's made of</span>
+      <span lang="zh-Hant">它到底能做什麼，用什麼做的</span>
+    </h2>
+    <p class="lead">
+      <span lang="en">The whole list, in one place. The README shows the same list; both are copied from a single file, so they can't disagree.</span>
+      <span lang="zh-Hant">完整清單放在這裡。README 上是同一份；兩邊都是從同一個檔案複製出來的，所以不會對不上。</span>
+    </p>
+    <div class="can">
+      <div class="can-col">
+        <h3><span lang="en">What it does</span><span lang="zh-Hant">能做什麼</span></h3>
+        <!-- sync:capabilities -->
+        <dl class="caps">
+          <div class="cap">
+            <dt><span lang="en">Gates</span><span lang="zh-Hant">玩法</span><span class="hint"><span lang="en">what a visitor sees before being redirected</span><span lang="zh-Hant">訪客被轉走之前看到什麼</span></span></dt>
+            <dd><span lang="en"><code>plain</code> (straight through), <code>note</code> (a typed message first), <code>count</code> ("you are visitor #N"), <code>box</code> (a gift to open), <code>door</code> (pick a door; add <code>!</code> trap doors)</span><span lang="zh-Hant"><code>plain</code> 直接跳、<code>note</code> 先看一張紙條、<code>count</code> 「你是第 N 位」、<code>box</code> 盲盒、<code>door</code> 選門（可加 <code>!</code> 陷阱門）</span></dd>
+          </div>
+          <div class="cap">
+            <dt><span lang="en">Routing</span><span lang="zh-Hant">分流</span><span class="hint"><span lang="en">stackable</span><span lang="zh-Hant">可疊加</span></span></dt>
+            <dd><span lang="en">A/B splits with weights (sticky per visitor), by country or continent, by browser language, by device (iOS / Android / mobile / desktop). The order the rules are tried in is a setting.</span><span lang="zh-Hant">A/B 加權（同一個人永遠分到同一邊）、依國家／洲、依瀏覽器語言、依裝置（iOS／Android／手機／電腦）；規則比對的先後順序可調</span></dd>
+          </div>
+          <div class="cap">
+            <dt><span lang="en">Adaptive locale</span><span lang="zh-Hant">語系適配</span></dt>
+            <dd><span lang="en">Optionally send a visitor to the target's <em>own</em> localized page (via the page's declared <code>hreflang</code>, then a small rule table). Never a guessed <code>/zh-tw</code>.</span><span lang="zh-Hant">可選：把訪客送到目標網站<em>自己的</em>在地化頁面（先看頁面宣告的 <code>hreflang</code>，再用小型規則表），絕不亂猜 <code>/zh-tw</code></span></dd>
+          </div>
+          <div class="cap">
+            <dt><span lang="en">Limits</span><span lang="zh-Hant">限制</span></dt>
+            <dd><span lang="en">Lifetime, max visitors, max passes (one-time links), a start time ("opens tomorrow 09:00"), a password.</span><span lang="zh-Hant">存活時間、人數上限、通關次數上限（一次性連結）、開放時間（「明天 09:00 才開」）、密碼</span></dd>
+          </div>
+          <div class="cap">
+            <dt><span lang="en">Dashboard</span><span lang="zh-Hant">儀表板</span></dt>
+            <dd><span lang="en">Opens / unique / passes / bots, a sparkline, per-country and per-continent counts, A/B results. Export to CSV + JSON. QR code in the terminal, or saved as PNG/SVG.</span><span lang="zh-Hant">開啟／不重複／通關／機器人、迷你折線、各國各洲人數、A/B 成績；匯出 CSV + JSON；終端機 QR，或存成 PNG／SVG</span></dd>
+          </div>
+          <div class="cap">
+            <dt><span lang="en">Safety checks</span><span lang="zh-Hant">安全檢查</span></dt>
+            <dd><span lang="en">Built-in local checks always run. Optionally add your own free API keys: VirusTotal, Google Safe Browsing, abuse.ch URLhaus. A flagged target is refused unless you override.</span><span lang="zh-Hant">內建本機檢查一定會跑；可填你自己的免費 API key：VirusTotal、Google Safe Browsing、abuse.ch URLhaus。被標記的目標預設拒絕建立（可強制）</span></dd>
+          </div>
+          <div class="cap">
+            <dt><span lang="en">Webhooks</span><span lang="zh-Hant">Webhook</span></dt>
+            <dd><span lang="en">Discord, Slack or generic JSON (HMAC-signed) when someone opens, passes, or a link dies. No IPs, no tokens, no target URLs are ever sent.</span><span lang="zh-Hant">有人開啟／通關／連結死亡時通知 Discord、Slack 或通用 JSON（HMAC 簽章）。絕不送出 IP、暗號或目標網址</span></dd>
+          </div>
+          <div class="cap">
+            <dt><span lang="en">Settings</span><span lang="zh-Hant">設定</span></dt>
+            <dd><span lang="en"><!-- n:settings -->69<!-- /n:settings --> settings in three levels (Basic / Advanced / Expert), each with a one-line plain-language explanation, presets, per-link overrides, environment variables. Nothing hard-coded that should not be.</span><span lang="zh-Hant"><!-- n:settings -->69<!-- /n:settings --> 項設定，分「簡單／進階／專家」三層，每項一句白話說明；有預設組合、可單條連結覆寫、可用環境變數</span></dd>
+          </div>
+        </dl>
+        <!-- /sync:capabilities -->
+      </div>
+      <div class="can-col">
+        <h3><span lang="en">What it's built with</span><span lang="zh-Hant">用什麼做的</span></h3>
+        <!-- sync:stack -->
+        <ul class="stack">
+          <li data-kind="runtime">
+            <span class="who"><a class="pkg" href="https://www.python.org/" rel="noopener">Python</a><span class="ver">≥ 3.10</span></span>
+            <span class="kind"><span lang="en">language</span><span lang="zh-Hant">語言</span></span>
+            <span class="role"><span lang="en">Everything is Python. Tested on <!-- n:pythons -->3.10, 3.11, 3.12 and 3.13<!-- /n:pythons -->.</span><span lang="zh-Hant">全部都是 Python。在 <!-- n:pythons -->3.10、3.11、3.12、3.13<!-- /n:pythons --> 上測試過。</span></span>
+          </li>
+          <li data-kind="library">
+            <span class="who"><a class="pkg" href="https://docs.aiohttp.org/" rel="noopener">aiohttp</a><span class="ver">≥ 3.14.4</span></span>
+            <span class="kind"><span lang="en">library</span><span lang="zh-Hant">套件</span></span>
+            <span class="role"><span lang="en">The web server that faces the internet: visitor pages, redirects, the decoy 404.</span><span lang="zh-Hant">面向網際網路的網頁伺服器：訪客頁面、跳轉、誘餌 404。</span></span>
+          </li>
+          <li data-kind="library">
+            <span class="who"><a class="pkg" href="https://textual.textualize.io/" rel="noopener">Textual</a><span class="ver">≥ 4.0.0</span></span>
+            <span class="kind"><span lang="en">library</span><span lang="zh-Hant">套件</span></span>
+            <span class="role"><span lang="en">The terminal dashboard.</span><span lang="zh-Hant">終端機儀表板。</span></span>
+          </li>
+          <li data-kind="library">
+            <span class="who"><a class="pkg" href="https://rich.readthedocs.io/" rel="noopener">Rich</a><span class="ver">≥ 13.9.4</span></span>
+            <span class="kind"><span lang="en">library</span><span lang="zh-Hant">套件</span></span>
+            <span class="role"><span lang="en">Colour and layout in the terminal.</span><span lang="zh-Hant">終端機裡的顏色與排版。</span></span>
+          </li>
+          <li data-kind="library">
+            <span class="who"><a class="pkg" href="https://segno.readthedocs.io/" rel="noopener">segno</a><span class="ver">≥ 1.6.1</span></span>
+            <span class="kind"><span lang="en">library</span><span lang="zh-Hant">套件</span></span>
+            <span class="role"><span lang="en">QR codes, shown in the terminal or saved as PNG and SVG.</span><span lang="zh-Hant">QR code，可顯示在終端機，或存成 PNG、SVG。</span></span>
+          </li>
+          <li data-kind="optional">
+            <span class="who"><a class="pkg" href="https://github.com/maxmind/MaxMind-DB-Reader-python" rel="noopener">maxminddb</a><span class="ver">≥ 2.0</span></span>
+            <span class="kind"><span lang="en">optional</span><span lang="zh-Hant">選用</span></span>
+            <span class="role"><span lang="en">Looks up a visitor's country offline from a DB-IP or GeoLite2 file, for when Cloudflare does not say.</span><span lang="zh-Hant">Cloudflare 沒有提供國家時，用 DB-IP 或 GeoLite2 檔案離線查訪客的國家。</span></span>
+          </li>
+          <li data-kind="external">
+            <span class="who"><a class="pkg" href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/" rel="noopener">cloudflared</a></span>
+            <span class="kind"><span lang="en">install separately</span><span lang="zh-Hant">另外安裝</span></span>
+            <span class="role"><span lang="en">Cloudflare's tunnel program, installed separately. One quick tunnel per link.</span><span lang="zh-Hant">Cloudflare 的隧道程式，要另外安裝。每條連結一條 quick tunnel。</span></span>
+          </li>
+          <li data-kind="tooling">
+            <span class="who"><a class="pkg" href="https://pyinstaller.org/" rel="noopener">PyInstaller</a></span>
+            <span class="kind"><span lang="en">build and test</span><span lang="zh-Hant">建置與測試</span></span>
+            <span class="role"><span lang="en">Builds the single-file programs. Nuitka builds are offered as experimental.</span><span lang="zh-Hant">打包成單一執行檔。也提供實驗性的 Nuitka 版本。</span></span>
+          </li>
+          <li data-kind="tooling">
+            <span class="who"><a class="pkg" href="https://docs.pytest.org/" rel="noopener">pytest</a></span>
+            <span class="kind"><span lang="en">build and test</span><span lang="zh-Hant">建置與測試</span></span>
+            <span class="role"><span lang="en">The tests, plus a mutation checker of our own that breaks the code on purpose and makes sure a test notices.</span><span lang="zh-Hant">測試；另外有我們自己寫的突變檢查：故意把程式弄壞，確認有測試會抓到。</span></span>
+          </li>
+          <li data-kind="tooling">
+            <span class="who"><a class="pkg" href="https://docs.github.com/actions" rel="noopener">GitHub Actions</a></span>
+            <span class="kind"><span lang="en">build and test</span><span lang="zh-Hant">建置與測試</span></span>
+            <span class="role"><span lang="en">Tests on every system, security scans (bandit, pip-audit), builds, the release report, and this website.</span><span lang="zh-Hant">每個系統上的測試、安全掃描（bandit、pip-audit）、打包、發版報告，還有這個網站。</span></span>
+          </li>
+        </ul>
+        <!-- /sync:stack -->
+        <p class="fine">
+          <span lang="en">The minimum versions are read from <code>pyproject.toml</code>, so they are always the ones pip really enforces.</span>
+          <span lang="zh-Hant">最低版本是直接從 <code>pyproject.toml</code> 讀的，所以一定跟 pip 實際要求的一樣。</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ install -->
+<section class="sec" id="install" aria-labelledby="h-install">
+  <div class="wrap">
+    <h2 id="h-install"><span lang="en">Install it</span><span lang="zh-Hant">裝起來</span></h2>
+    <p class="lead">
+      <span lang="en">You need two things, in this order: cloudflared (the tunnel), then zinc. Python <!-- sync:python-floor -->3.10<!-- /sync:python-floor --> or newer, unless you use the single file.</span>
+      <span lang="zh-Hant">要裝兩樣東西，照這個順序：先裝 cloudflared（隧道），再裝 zinc。除非用單一執行檔，否則需要 Python <!-- sync:python-floor -->3.10<!-- /sync:python-floor --> 以上。</span>
+    </p>
+
+    <div class="os" role="radiogroup" aria-labelledby="os-label">
+      <span class="os-label" id="os-label"><span lang="en">My computer is</span><span lang="zh-Hant">我的電腦是</span></span>
+      <button type="button" class="seg-b" role="radio" aria-checked="false" data-os="macos">macOS</button>
+      <button type="button" class="seg-b" role="radio" aria-checked="false" data-os="windows">Windows</button>
+      <button type="button" class="seg-b" role="radio" aria-checked="false" data-os="linux">Linux</button>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <p class="note step-note tilt-l" aria-hidden="true"><span lang="en">first</span><span lang="zh-Hant">先</span></p>
+        <h3>cloudflared</h3>
+
+        <p class="callout">
+          <span lang="en"><b>zinc does not install it for you.</b> No cloudflared, no tunnel, no link. (Yes, a separate program. No, we couldn't smuggle it in.)</span>
+          <span lang="zh-Hant"><b>zinc 不會幫你裝它。</b>沒有 cloudflared 就沒有隧道，也就沒有連結。（對，是另一個程式。不，我們沒辦法偷偷塞進去。）</span>
+        </p>
+
+        <div data-os-panel="macos">
+          <div class="cmd" data-cmd><code id="cf-mac">brew install cloudflared</code>
+            <button type="button" class="copy" data-copy="#cf-mac"><span class="idle"><span lang="en">Copy</span><span lang="zh-Hant">複製</span></span><span class="done" aria-hidden="true"><span lang="en">Copied</span><span lang="zh-Hant">已複製</span></span></button></div>
+          <p class="fine">
+            <span lang="en">No Homebrew? Download it from <a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/" rel="noopener">Cloudflare's download page</a>.</span>
+            <span lang="zh-Hant">沒有 Homebrew？到 <a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/" rel="noopener">Cloudflare 的下載頁</a>下載。</span>
+          </p>
+        </div>
+        <div data-os-panel="windows">
+          <div class="cmd" data-cmd><code id="cf-win">winget install --id Cloudflare.cloudflared</code>
+            <button type="button" class="copy" data-copy="#cf-win"><span class="idle"><span lang="en">Copy</span><span lang="zh-Hant">複製</span></span><span class="done" aria-hidden="true"><span lang="en">Copied</span><span lang="zh-Hant">已複製</span></span></button></div>
+          <p class="fine">
+            <span lang="en">No winget, or it can't find the package? Download the <code>.msi</code> from <a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/" rel="noopener">Cloudflare's download page</a> and run it.</span>
+            <span lang="zh-Hant">沒有 winget，或它找不到這個套件？到 <a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/" rel="noopener">Cloudflare 的下載頁</a>下載 <code>.msi</code> 再執行。</span>
+          </p>
+        </div>
+        <div data-os-panel="linux">
+          <div class="cmd cmd-block" data-cmd><code id="cf-lin">sudo mkdir -p --mode=0755 /usr/share/keyrings
+curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg | sudo tee /usr/share/keyrings/cloudflare-main.gpg &gt;/dev/null
+echo 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main' | sudo tee /etc/apt/sources.list.d/cloudflared.list
+sudo apt-get update &amp;&amp; sudo apt-get install cloudflared</code>
+            <button type="button" class="copy" data-copy="#cf-lin"><span class="idle"><span lang="en">Copy</span><span lang="zh-Hant">複製</span></span><span class="done" aria-hidden="true"><span lang="en">Copied</span><span lang="zh-Hant">已複製</span></span></button></div>
+          <p class="fine">
+            <span lang="en">That is Cloudflare's own repository for Debian, Ubuntu and relatives. Fedora, RHEL and others: <a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/" rel="noopener">Cloudflare's download page</a> has the rest.</span>
+            <span lang="zh-Hant">這是 Cloudflare 官方給 Debian、Ubuntu 一族的軟體庫。Fedora、RHEL 等其他系統：看 <a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/" rel="noopener">Cloudflare 的下載頁</a>。</span>
+          </p>
+        </div>
+
+        <h4 class="sub"><span lang="en">Check that it worked</span><span lang="zh-Hant">確認裝好了</span></h4>
+        <div class="cmd" data-cmd><code id="cf-check">cloudflared --version</code>
+            <button type="button" class="copy" data-copy="#cf-check"><span class="idle"><span lang="en">Copy</span><span lang="zh-Hant">複製</span></span><span class="done" aria-hidden="true"><span lang="en">Copied</span><span lang="zh-Hant">已複製</span></span></button></div>
+        <p class="fine">
+          <span lang="en">You should see a line that starts with <code>cloudflared version</code>.</span>
+          <span lang="zh-Hant">應該會看到一行以 <code>cloudflared version</code> 開頭的字。</span>
+        </p>
+
+        <details class="help" id="help-path">
+          <summary><span lang="en">It says "command not found" or "not recognized"</span><span lang="zh-Hant">它說「找不到指令」或「無法辨識」</span></summary>
+          <p class="fine">
+            <span lang="en">The program is installed but your terminal doesn't know where. The list of places it looks is called PATH.</span>
+            <span lang="zh-Hant">程式裝好了，只是你的終端機不知道它在哪。它會去找的那串資料夾清單，叫做 PATH。</span>
+          </p>
+          <div data-os-panel="windows">
+            <ol>
+              <li>
+                <span lang="en"><b>Close the terminal and open a new one.</b> A terminal reads PATH only when it starts, so right after an install it still has the old list.</span>
+                <span lang="zh-Hant"><b>把終端機關掉，重開一個。</b>終端機只有在啟動時才讀 PATH，所以剛裝完時它拿的還是舊清單。</span>
+              </li>
+              <li>
+                <span lang="en"><b>Still nothing? Ask Windows where it is:</b></span>
+                <span lang="zh-Hant"><b>還是不行？問問 Windows 它在哪：</b></span>
+                <div class="cmd" data-cmd><code id="cf-where-win">where.exe cloudflared</code>
+            <button type="button" class="copy" data-copy="#cf-where-win"><span class="idle"><span lang="en">Copy</span><span lang="zh-Hant">複製</span></span><span class="done" aria-hidden="true"><span lang="en">Copied</span><span lang="zh-Hant">已複製</span></span></button></div>
+              </li>
+              <li>
+                <span lang="en"><b>It printed a path?</b> Tell zinc about it (use your path), then open one more new terminal:</span>
+                <span lang="zh-Hant"><b>有印出路徑？</b>直接告訴 zinc（換成你的路徑），再開一個新的終端機：</span>
+                <div class="cmd" data-cmd><code id="cf-setx">setx ZINC_CLOUDFLARED "C:\path\to\cloudflared.exe"</code>
+            <button type="button" class="copy" data-copy="#cf-setx"><span class="idle"><span lang="en">Copy</span><span lang="zh-Hant">複製</span></span><span class="done" aria-hidden="true"><span lang="en">Copied</span><span lang="zh-Hant">已複製</span></span></button></div>
+              </li>
+              <li>
+                <span lang="en"><b>It printed nothing?</b> The install didn't finish. Run the install command again and read what it says.</span>
+                <span lang="zh-Hant"><b>什麼都沒印？</b>安裝沒有完成。再跑一次安裝指令，看它說了什麼。</span>
+              </li>
+            </ol>
+          </div>
+          <div data-os-panel="macos linux">
+            <ol>
+              <li>
+                <span lang="en"><b>Open a new terminal window.</b> A terminal reads PATH only when it starts.</span>
+                <span lang="zh-Hant"><b>開一個新的終端機視窗。</b>終端機只有在啟動時才讀 PATH。</span>
+              </li>
+              <li>
+                <span lang="en"><b>Still nothing? Ask the shell where it is:</b></span>
+                <span lang="zh-Hant"><b>還是不行？問問 shell 它在哪：</b></span>
+                <div class="cmd" data-cmd><code id="cf-where-unix">command -v cloudflared</code>
+            <button type="button" class="copy" data-copy="#cf-where-unix"><span class="idle"><span lang="en">Copy</span><span lang="zh-Hant">複製</span></span><span class="done" aria-hidden="true"><span lang="en">Copied</span><span lang="zh-Hant">已複製</span></span></button></div>
+              </li>
+              <li>
+                <span lang="en"><b>It printed a path?</b> Run it by that full path, or tell zinc where it is. Put the line in your shell's startup file (<code>~/.zshrc</code>, <code>~/.bashrc</code>) to keep it:</span>
+                <span lang="zh-Hant"><b>有印出路徑？</b>用完整路徑執行它，或告訴 zinc 它在哪。把這行放進 shell 的啟動檔（<code>~/.zshrc</code>、<code>~/.bashrc</code>）就能一直有效：</span>
+                <div class="cmd" data-cmd><code id="cf-export">export ZINC_CLOUDFLARED=/full/path/to/cloudflared</code>
+            <button type="button" class="copy" data-copy="#cf-export"><span class="idle"><span lang="en">Copy</span><span lang="zh-Hant">複製</span></span><span class="done" aria-hidden="true"><span lang="en">Copied</span><span lang="zh-Hant">已複製</span></span></button></div>
+              </li>
+              <li>
+                <span lang="en"><b>It printed nothing?</b> The install didn't finish. With Homebrew, also check that <code>brew</code> itself works: its installer ends by printing a line to add to your shell's startup file.</span>
+                <span lang="zh-Hant"><b>什麼都沒印？</b>安裝沒有完成。用 Homebrew 的話，也確認 <code>brew</code> 本身能用：它的安裝程式最後會印出一行要你加進 shell 啟動檔的設定。</span>
+              </li>
+            </ol>
+          </div>
+          <p class="fine">
+            <span lang="en">zinc checks too: when it starts, it tells you (in Chinese) if it can't find cloudflared. The same path can be set in zinc's settings, under <code lang="zh-TW">cloudflared 路徑</code>.</span>
+            <span lang="zh-Hant">zinc 啟動時也會檢查，找不到 cloudflared 就會提醒你。同樣的路徑也可以在 zinc 的設定裡，<code lang="zh-TW">cloudflared 路徑</code> 那一項填。</span>
+          </p>
+        </details>
+
+        <p class="fine">
+          <span lang="en">Installing cloudflared means you accept Cloudflare's license and terms. Quick tunnels also refuse to start while <code>~/.cloudflared/config.yaml</code> exists.</span>
+          <span lang="zh-Hant">安裝 cloudflared 代表你同意 Cloudflare 的授權與條款。只要 <code>~/.cloudflared/config.yaml</code> 存在，quick tunnel 就不會啟動。</span>
+        </p>
+      </div>
+
+      <div class="step">
+        <p class="note step-note tilt-r" aria-hidden="true"><span lang="en">then</span><span lang="zh-Hant">再</span></p>
+        <h3>zinc</h3>
+
+        <div class="tabs" role="tablist" aria-label="How to install zinc">
+          <button type="button" class="tab" role="tab" id="tab-pipx" aria-controls="pane-pipx" aria-selected="true">pipx / pip</button>
+          <button type="button" class="tab" role="tab" id="tab-file" aria-controls="pane-file" aria-selected="false" tabindex="-1"><span lang="en">Single file</span><span lang="zh-Hant">單一執行檔</span></button>
+          <button type="button" class="tab" role="tab" id="tab-src" aria-controls="pane-src" aria-selected="false" tabindex="-1"><span lang="en">From source</span><span lang="zh-Hant">從原始碼</span></button>
+        </div>
+
+        <div class="pane is-on" role="tabpanel" id="pane-pipx" aria-labelledby="tab-pipx" tabindex="0">
+          <div class="cmd" data-cmd><code id="z-pipx">pipx install zinc-link</code>
+            <button type="button" class="copy" data-copy="#z-pipx"><span class="idle"><span lang="en">Copy</span><span lang="zh-Hant">複製</span></span><span class="done" aria-hidden="true"><span lang="en">Copied</span><span lang="zh-Hant">已複製</span></span></button></div>
+          <div class="cmd" data-cmd><code id="z-run">zinc</code>
+            <button type="button" class="copy" data-copy="#z-run"><span class="idle"><span lang="en">Copy</span><span lang="zh-Hant">複製</span></span><span class="done" aria-hidden="true"><span lang="en">Copied</span><span lang="zh-Hant">已複製</span></span></button></div>
+          <p class="fine">
+            <span lang="en">No pipx? <code>pip install zinc-link</code> works too. The package is called <code>zinc-link</code>; the command is <code>zinc</code>. Check it with <code>zinc --version</code>.</span>
+            <span lang="zh-Hant">沒有 pipx 的話，<code>pip install zinc-link</code> 也可以。套件叫 <code>zinc-link</code>，指令是 <code>zinc</code>。用 <code>zinc --version</code> 確認。</span>
+          </p>
+          <p class="fine" data-show="pypi" hidden>
+            <span lang="en">Latest on PyPI: <b data-fact="pypi"></b></span>
+            <span lang="zh-Hant">PyPI 上的最新版：<b data-fact="pypi"></b></span>
+          </p>
+        </div>
+
+        <div class="pane" role="tabpanel" id="pane-file" aria-labelledby="tab-file" tabindex="0">
+          <div data-os-panel="macos">
+            <div class="cmd" data-cmd><code id="f-mac">xattr -d com.apple.quarantine ./zinc-macos-arm64 &amp;&amp; chmod +x ./zinc-macos-arm64 &amp;&amp; ./zinc-macos-arm64</code>
+              <button type="button" class="copy" data-copy="#f-mac"><span class="idle"><span lang="en">Copy</span><span lang="zh-Hant">複製</span></span><span class="done" aria-hidden="true"><span lang="en">Copied</span><span lang="zh-Hant">已複製</span></span></button></div>
+            <p class="fine">
+              <span lang="en">The build is for Apple-silicon Macs. On an Intel Mac, use pipx. The first line removes the quarantine flag macOS puts on unsigned downloads.</span>
+              <span lang="zh-Hant">這個版本是給 Apple 晶片的 Mac。Intel Mac 請用 pipx。第一段指令是把 macOS 對未簽章下載檔加上的隔離標記拿掉。</span>
+            </p>
+          </div>
+          <div data-os-panel="windows">
+            <p>
+              <span lang="en">Double-click <code>zinc-windows-x64.exe</code> in a terminal window. Windows SmartScreen will say "unknown publisher": choose More info, then Run anyway.</span>
+              <span lang="zh-Hant">在終端機視窗裡執行 <code>zinc-windows-x64.exe</code>。Windows SmartScreen 會說「不明的發行者」：按「其他資訊」，再按「仍要執行」。</span>
+            </p>
+          </div>
+          <div data-os-panel="linux">
+            <div class="cmd" data-cmd><code id="f-lin">chmod +x ./zinc-linux-x64 &amp;&amp; ./zinc-linux-x64</code>
+              <button type="button" class="copy" data-copy="#f-lin"><span class="idle"><span lang="en">Copy</span><span lang="zh-Hant">複製</span></span><span class="done" aria-hidden="true"><span lang="en">Copied</span><span lang="zh-Hant">已複製</span></span></button></div>
+          </div>
+          <p class="fine">
+            <span lang="en">Get the file in <a href="#download">Download</a>. You still need cloudflared. The programs are unsigned.</span>
+            <span lang="zh-Hant">檔案在<a href="#download">下載</a>那一節。仍然需要 cloudflared。這些執行檔沒有簽章。</span>
+          </p>
+        </div>
+
+        <div class="pane" role="tabpanel" id="pane-src" aria-labelledby="tab-src" tabindex="0">
+          <div class="cmd cmd-block" data-cmd><code id="z-src">git clone https://github.com/zien0709/zinc
+cd zinc
+pip install -e .
+python -m zinc</code>
+            <button type="button" class="copy" data-copy="#z-src"><span class="idle"><span lang="en">Copy</span><span lang="zh-Hant">複製</span></span><span class="done" aria-hidden="true"><span lang="en">Copied</span><span lang="zh-Hant">已複製</span></span></button></div>
+        </div>
+
+        <p class="fine" id="install-more">
+          <span lang="en">Other ways to install (apt, winget, ...) show up as tabs here when they exist. <a href="https://github.com/zien0709/zinc/issues" rel="noopener">Want one that's missing? Say so.</a></span>
+          <span lang="zh-Hant">其他安裝方式（apt、winget……）一旦存在，就會變成這裡的分頁。<a href="https://github.com/zien0709/zinc/issues" rel="noopener">缺了你要的嗎？跟我說。</a></span>
+        </p>
+      </div>
+    </div>
+
+    <details class="agent" id="agent">
+      <summary><span lang="en">Or hand both steps to an AI agent</span><span lang="zh-Hant">或者，把這兩步交給 AI Agent</span></summary>
+      <p class="fine">
+        <span lang="en">Paste this into the coding agent you already use (Claude Code, Codex, Gemini CLI, Cursor, ...). We wrote the prompt so you don't have to.</span>
+        <span lang="zh-Hant">貼給你已經在用的程式 agent（Claude Code、Codex、Gemini CLI、Cursor……）。prompt 我們寫好了，你不用寫。</span>
+      </p>
+      <div lang="en">
+        <div class="cmd cmd-block" data-cmd><code id="agent-en">I want to run zinc (https://github.com/zien0709/zinc), a free self-hosted long-URL generator. Please set up my computer, one step at a time, and show me each command before you run it.
+
+1. Find out my operating system. Install cloudflared the official way: macOS: brew install cloudflared. Windows: winget install --id Cloudflare.cloudflared. Debian or Ubuntu: Cloudflare's apt repository (https://pkg.cloudflare.com). Anything else: the page https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/
+2. Run: cloudflared --version. If the command is not found, open a new terminal and try again. If it is still not found, look for it (Windows: where.exe cloudflared; macOS and Linux: command -v cloudflared) and tell me the full path. Do not edit my PATH. Setting the environment variable ZINC_CLOUDFLARED to that full path is enough for zinc.
+3. Make sure Python <!-- sync:python-floor -->3.10<!-- /sync:python-floor --> or newer is installed. Then install zinc: pipx install zinc-link (or pip install zinc-link if pipx is not available). Check it with: zinc --version
+4. Check whether ~/.cloudflared/config.yaml exists. Quick tunnels do not work while it does. If it exists, tell me. Do not delete or rename it yourself.
+5. Do not start zinc for me. Finish by telling me what you installed, what you changed, and anything that did not work.</code>
+            <button type="button" class="copy" data-copy="#agent-en"><span class="idle">Copy</span><span class="done" aria-hidden="true">Copied</span></button></div>
+      </div>
+      <div lang="zh-Hant">
+        <div class="cmd cmd-block" data-cmd><code id="agent-zh">我想執行 zinc（https://github.com/zien0709/zinc），一個免費、自架的長網址產生器。請幫我設定這台電腦，一次做一步，而且每個指令在執行前先給我看。
+
+1. 先判斷我的作業系統，再用官方方式安裝 cloudflared：macOS：brew install cloudflared。Windows：winget install --id Cloudflare.cloudflared。Debian 或 Ubuntu：用 Cloudflare 的 apt 軟體庫（https://pkg.cloudflare.com）。其他系統：照這一頁的說明 https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/
+2. 執行 cloudflared --version。如果找不到指令，開一個新的終端機再試。還是找不到的話，去找它在哪（Windows：where.exe cloudflared；macOS 與 Linux：command -v cloudflared），把完整路徑告訴我。不要修改我的 PATH；把環境變數 ZINC_CLOUDFLARED 設成那個完整路徑，zinc 就找得到了。
+3. 確認已安裝 Python <!-- sync:python-floor -->3.10<!-- /sync:python-floor --> 或更新版本。然後安裝 zinc：pipx install zinc-link（沒有 pipx 就用 pip install zinc-link）。用 zinc --version 確認。
+4. 檢查 ~/.cloudflared/config.yaml 是否存在。它存在的時候 quick tunnel 無法使用。如果存在，告訴我；不要自己刪除或改名。
+5. 不要幫我啟動 zinc。最後告訴我你裝了什麼、改了什麼，以及哪些地方沒成功。</code>
+            <button type="button" class="copy" data-copy="#agent-zh"><span class="idle">複製</span><span class="done" aria-hidden="true">已複製</span></button></div>
+      </div>
+      <p class="fine">
+        <span lang="en">An agent runs commands on your computer. The prompt tells it to show you each one first, to leave your PATH and your files alone, and not to start zinc. Read the commands before you say yes.</span>
+        <span lang="zh-Hant">Agent 會在你的電腦上執行指令。這份 prompt 要它每個指令先給你看、不要動你的 PATH 和檔案、也不要啟動 zinc。同意之前，請先看過那些指令。</span>
+      </p>
+    </details>
+  </div>
+</section>
+
+<!-- ============================================================ screens -->
+<section class="sec" id="screens" aria-labelledby="h-screens">
+  <div class="wrap">
+    <h2 id="h-screens"><span lang="en">The real thing</span><span lang="zh-Hant">真實的樣子</span></h2>
+    <p class="lead">
+      <span lang="en">Screenshots of the actual program, filled with demo data I made up.</span>
+      <span lang="zh-Hant">這些是真正程式的截圖，只是裡面的資料是我編的示範資料。</span>
+    </p>
+
+    <div class="tabs shots-tabs" role="tablist" aria-label="Screens">
+      <button type="button" class="tab" role="tab" id="tab-list" aria-controls="shot-list" aria-selected="true"><span lang="en">Dashboard</span><span lang="zh-Hant">儀表板</span></button>
+      <button type="button" class="tab" role="tab" id="tab-new" aria-controls="shot-new" aria-selected="false" tabindex="-1"><span lang="en">New link</span><span lang="zh-Hant">新增連結</span></button>
+      <button type="button" class="tab" role="tab" id="tab-settings" aria-controls="shot-settings" aria-selected="false" tabindex="-1"><span lang="en">Settings</span><span lang="zh-Hant">設定</span></button>
+    </div>
+
+    <figure class="shot is-on" role="tabpanel" id="shot-list" aria-labelledby="tab-list">
+      <img lang="en" src="assets/screens/list.svg" width="1240" height="680" loading="lazy" alt="The zinc dashboard in a terminal: a table of five demo links with their gate, visitor count, state and time left, and a side panel with the selected link's statistics.">
+      <img lang="zh-Hant" src="assets/screens/list.svg" width="1240" height="680" loading="lazy" alt="終端機裡的 zinc 儀表板：左邊是五條示範連結的表格，有玩法、人數、狀態和剩餘時間；右邊是選中那條連結的統計。">
+      <figcaption>
+        <span lang="en">Five demo links: the gate, visitors, state and time left. On the right, who opened the selected one and from where.</span>
+        <span lang="zh-Hant">五條示範連結：玩法、人數、狀態、剩餘時間。右邊是選中的那條有誰從哪裡打開。</span>
+      </figcaption>
+    </figure>
+    <figure class="shot" role="tabpanel" id="shot-new" aria-labelledby="tab-new">
+      <img lang="en" src="assets/screens/new.svg" width="1240" height="680" loading="lazy" alt="The new-link form in a terminal: target URLs, gate, routing rules, lifetime and visitor limit.">
+      <img lang="zh-Hant" src="assets/screens/new.svg" width="1240" height="680" loading="lazy" alt="終端機裡的新增連結表單：目標網址、玩法、規則、存活時間和人數上限。">
+      <figcaption>
+        <span lang="en">The new-link form: paste one or several targets, pick a gate, add rules and limits.</span>
+        <span lang="zh-Hant">新增連結的表單：貼上一個或多個目標，選玩法，加規則和限制。</span>
+      </figcaption>
+    </figure>
+    <figure class="shot" role="tabpanel" id="shot-settings" aria-labelledby="tab-settings">
+      <img lang="en" src="assets/screens/settings.svg" width="1240" height="680" loading="lazy" alt="The settings screen in a terminal: a searchable list of settings with their current values and a plain-language explanation of the selected one.">
+      <img lang="zh-Hant" src="assets/screens/settings.svg" width="1240" height="680" loading="lazy" alt="終端機裡的設定畫面：可搜尋的設定清單與目前的值，下方是選中那項的白話說明。">
+      <figcaption>
+        <span lang="en">Settings: search, flip a switch, apply a preset. Every setting explains itself in one line.</span>
+        <span lang="zh-Hant">設定：搜尋、切換開關、套用組合。每一項都用一句話說明自己。</span>
+      </figcaption>
+    </figure>
+
+    <p class="note shots-note tilt-r">
+      <span lang="en">The terminal screens are in Traditional Chinese only, for now. Visitor pages come in English and Traditional Chinese.</span>
+      <span lang="zh-Hant">終端機介面目前只有繁體中文。訪客看到的頁面有英文和繁體中文。</span>
+    </p>
+  </div>
+</section>
+
+<!-- ============================================================ try it -->
+<section class="sec" id="try" aria-labelledby="h-try">
+  <div class="wrap">
+    <h2 id="h-try">
+      <span lang="en">Try it, right here</span>
+      <span lang="zh-Hant">在這裡直接試</span>
+    </h2>
+    <p class="lead">
+      <span lang="en">A working copy of zinc's screen. Click it, then press keys, or use the buttons along the bottom. Nothing leaves this page: no tunnel opens, nothing is saved, and a reload starts over. The real screen is in Chinese, so the table below says what every key does.</span>
+      <span lang="zh-Hant">zinc 那個畫面的可操作版本。點一下它，然後按鍵，或用最下面那排按鈕。什麼都不會離開這個網頁：不會開隧道、不會存任何東西，重新整理就從頭來。</span>
+    </p>
+    <noscript>
+      <p class="sim-note"><span lang="en">This part needs JavaScript. Everything else on the page works without it.</span><span lang="zh-Hant">這一段需要 JavaScript，網頁其他部分都不需要。</span></p>
+    </noscript>
+    <p class="sim-note bad" id="sim-status" role="alert" hidden>
+      <span lang="en">The screen could not load (its data file is missing). Reload the page, or see the screenshots above.</span>
+      <span lang="zh-Hant">畫面載入失敗（找不到它的資料檔）。請重新整理，或看上面的截圖。</span>
+    </p>
+    <div class="sim-grid">
+      <div class="sim-stage">
+        <div id="sim" class="term sim" tabindex="0" role="group" aria-labelledby="h-try" hidden></div>
+        <div class="sim-bar">
+          <button class="btn" type="button" id="sim-focus"><span lang="en">Start pressing keys</span><span lang="zh-Hant">開始按鍵</span></button>
+          <button class="seg-b" type="button" id="sim-reset"><span lang="en">Start over</span><span lang="zh-Hant">重來</span></button>
+        </div>
+      </div>
+      <aside class="missions-box" aria-labelledby="h-missions">
+        <h3 id="h-missions"><span lang="en">Five things to try</span><span lang="zh-Hant">五件可以試的事</span></h3>
+        <ol class="missions">
+          <li data-mission="new"><span lang="en">Make a link: press <kbd>n</kbd>, paste any <code>https://</code> address, press <kbd>Enter</kbd>.</span><span lang="zh-Hant">建一條連結：按 <kbd>n</kbd>，貼上任何 <code>https://</code> 網址，按 <kbd>Enter</kbd>。</span></li>
+          <li data-mission="suffix"><span lang="en">Choose your own suffix: in the form open <code lang="zh-TW">進階</code>, type <code>a</code> into <code lang="zh-TW">自訂後綴</code>, and look at the address you get.</span><span lang="zh-Hant">自己決定後綴：在表單展開「進階」，在「自訂後綴」打 <code>a</code>，看看拿到的網址。</span></li>
+          <li data-mission="length"><span lang="en">Change the random length for good: <kbd>k</kbd>, switch to <code lang="zh-TW">進階</code>, pick <code lang="zh-TW">暗號長度</code>, type <code>6</code>, <kbd>Enter</kbd>, then <code lang="zh-TW">儲存</code>. Make another link.</span><span lang="zh-Hant">永久改隨機長度：按 <kbd>k</kbd>，切到「進階」，選「暗號長度」，輸入 <code>6</code>，按 <kbd>Enter</kbd>，再按「儲存」。然後再建一條。</span></li>
+          <li data-mission="time"><span lang="en">Give a link ten more minutes (<kbd>e</kbd>) or pause it (<kbd>p</kbd>).</span><span lang="zh-Hant">替一條連結加十分鐘（<kbd>e</kbd>）或暫停它（<kbd>p</kbd>）。</span></li>
+          <li data-mission="destroy"><span lang="en">End one: <kbd>d</kbd> for a gentle goodbye, capital <kbd>D</kbd> for the real thing.</span><span lang="zh-Hant">結束一條：<kbd>d</kbd> 是溫柔的告別，大寫 <kbd>D</kbd> 才是來真的。</span></li>
+        </ol>
+        <p class="sim-count"><span lang="en">Done:</span><span lang="zh-Hant">完成：</span> <b id="sim-count">0 / 5</b></p>
+      </aside>
+    </div>
+
+    <h3 class="sub"><span lang="en">Every key</span><span lang="zh-Hant">每個按鍵</span></h3>
+    <!-- sync:keys -->
+    <table class="keys">
+      <thead><tr>
+        <th scope="col"><span lang="en">Key</span><span lang="zh-Hant">按鍵</span></th>
+        <th scope="col"><span lang="en">On the screen</span><span lang="zh-Hant">畫面上的名稱</span></th>
+        <th scope="col"><span lang="en">What it does</span><span lang="zh-Hant">做什麼</span></th>
+      </tr></thead>
+      <tbody>
+        <tr data-action="new">
+          <th scope="row"><kbd>n</kbd></th>
+          <td><code lang="zh-TW">新增</code></td>
+          <td><span lang="en">Make a new link: paste a target, pick how it behaves, press <code>Enter</code>. The form's advanced part holds the custom suffix, a password and a pass limit.</span><span lang="zh-Hant">新增連結：貼上目標網址、選玩法、按 <code>Enter</code>。表單的進階區有自訂後綴、密碼和通關上限。</span></td>
+        </tr>
+        <tr data-action="soft">
+          <th scope="row"><kbd>d</kbd></th>
+          <td><code lang="zh-TW">銷毀</code></td>
+          <td><span lang="en">Soft destroy: visitors see a tombstone, and the tunnel closes after the grace time. Press <code>e</code> before then to bring it back.</span><span lang="zh-Hant">軟銷毀：訪客會看到墓碑，寬限時間過後隧道才關閉。在那之前按 <code>e</code> 可以復活。</span></td>
+        </tr>
+        <tr data-action="hard">
+          <th scope="row"><kbd>D</kbd></th>
+          <td><code lang="zh-TW">硬銷毀</code></td>
+          <td><span lang="en">Hard destroy: asks you to confirm, then kills the tunnel at once. Visitors get Cloudflare's error page.</span><span lang="zh-Hant">硬銷毀：先要你確認，然後立刻殺掉隧道。訪客看到的是 Cloudflare 的錯誤頁。</span></td>
+        </tr>
+        <tr data-action="extend">
+          <th scope="row"><kbd>e</kbd></th>
+          <td><code lang="zh-TW">+10分</code></td>
+          <td><span lang="en">Adds 10 minutes. It also revives a soft-dead link whose tunnel is still up.</span><span lang="zh-Hant">加 10 分鐘。軟死的連結只要隧道還在，也會因此復活。</span></td>
+        </tr>
+        <tr data-action="pause">
+          <th scope="row"><kbd>p</kbd></th>
+          <td><code lang="zh-TW">暫停/恢復</code></td>
+          <td><span lang="en">Pause or resume the selected link. A paused link shows visitors a waiting page.</span><span lang="zh-Hant">暫停或恢復選取的連結。暫停中的連結會給訪客看一張等候頁。</span></td>
+        </tr>
+        <tr data-action="copy">
+          <th scope="row"><kbd>c</kbd></th>
+          <td><code lang="zh-TW">複製</code></td>
+          <td><span lang="en">Copy the link's address to the clipboard.</span><span lang="zh-Hant">把連結的網址複製到剪貼簿。</span></td>
+        </tr>
+        <tr data-action="qr">
+          <th scope="row"><kbd>q</kbd></th>
+          <td><code lang="zh-TW">QR</code></td>
+          <td><span lang="en">Show a QR code of the link. (Here it is a labelled picture only; the real one can be scanned.)</span><span lang="zh-Hant">顯示連結的 QR 碼。（這裡只是標明過的示意圖；真的那個可以掃。）</span></td>
+        </tr>
+        <tr data-action="save">
+          <th scope="row"><kbd>s</kbd></th>
+          <td><code lang="zh-TW">存QR</code></td>
+          <td><span lang="en">Save the QR code as a PNG and an SVG file.</span><span lang="zh-Hant">把 QR 碼存成 PNG 和 SVG 檔。</span></td>
+        </tr>
+        <tr data-action="rescan">
+          <th scope="row"><kbd>r</kbd></th>
+          <td><code lang="zh-TW">重掃</code></td>
+          <td><span lang="en">Scan the target again and re-run the safety checks.</span><span lang="zh-Hant">重新掃描目標，再跑一次安全檢查。</span></td>
+        </tr>
+        <tr data-action="clone">
+          <th scope="row"><kbd>y</kbd></th>
+          <td><code lang="zh-TW">分身</code></td>
+          <td><span lang="en">Copy this link's rules into a new link with a brand-new random address.</span><span lang="zh-Hant">把這條連結的規則複製成一條全新隨機網址的連結。</span></td>
+        </tr>
+        <tr data-action="edit">
+          <th scope="row"><kbd>t</kbd></th>
+          <td><code lang="zh-TW">改目標</code></td>
+          <td><span lang="en">Change where the link goes without changing its address.</span><span lang="zh-Hant">改連結要去的地方，但網址不變。</span></td>
+        </tr>
+        <tr data-action="export">
+          <th scope="row"><kbd>x</kbd></th>
+          <td><code lang="zh-TW">匯出</code></td>
+          <td><span lang="en">Write the visit log and a summary to files next to where zinc runs (for example <code>zinc-a3f1-hits.csv</code> and <code>zinc-a3f1-summary.json</code>). No IPs, tokens or target URLs.</span><span lang="zh-Hant">把造訪紀錄和摘要寫成檔案，放在跑 zinc 的資料夾（例如 <code>zinc-a3f1-hits.csv</code> 與 <code>zinc-a3f1-summary.json</code>）。裡面沒有 IP、暗號或目標網址。</span></td>
+        </tr>
+        <tr data-action="keys">
+          <th scope="row"><kbd>k</kbd></th>
+          <td><code lang="zh-TW">設定</code></td>
+          <td><span lang="en">Open settings: three levels, search, presets. Only values that differ from the default are saved to <code>~/.config/zinc/config.json</code>.</span><span lang="zh-Hant">開啟設定：三個層級、搜尋、預設組合。只有和預設不同的值會存進 <code>~/.config/zinc/config.json</code>。</span></td>
+        </tr>
+        <tr data-action="quit">
+          <th scope="row"><kbd>Ctrl+Q</kbd></th>
+          <td><code lang="zh-TW">離開</code></td>
+          <td><span lang="en">Quit zinc. Every link's tunnel goes away with it.</span><span lang="zh-Hant">離開 zinc。每條連結的隧道也跟著消失。</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <!-- /sync:keys -->
+
+    <div class="sim-honest">
+      <p>
+        <span lang="en"><b>What is real:</b> the keys, the form, the settings screen and every setting in it (all <!-- sync:settings -->69<!-- /sync:settings --> of them) are read from zinc's own source when this page is built. <b>What is pretend:</b> the visitors, the QR picture and the tunnel. No address here goes anywhere.</span>
+        <span lang="zh-Hant"><b>真的部分：</b>按鍵、表單、設定畫面，以及裡面全部 <!-- sync:settings -->69<!-- /sync:settings --> 項設定，都是建置網頁時從 zinc 自己的原始碼讀出來的。<b>假的部分：</b>訪客、QR 圖和隧道。這裡的網址哪裡也去不了。</span>
+      </p>
+      <p class="fine">
+        <span lang="en">This screen was generated from zinc <b data-sim="version"><!-- sync:tui-version -->0.1.2<!-- /sync:tui-version --></b>. When the keys or settings change in the code, this page is rebuilt from them, and the build fails if a key has no explanation.</span>
+        <span lang="zh-Hant">這個畫面是依 zinc <b data-sim="version"><!-- sync:tui-version -->0.1.2<!-- /sync:tui-version --></b> 產生的。程式碼裡的按鍵或設定一改，網頁就會重新依它產生；有按鍵沒寫說明的話，建置會失敗。</span>
+      </p>
+      <p class="fine" id="sim-newer" hidden>
+        <span lang="en">A newer zinc (<b data-sim="latest"></b>) is out, so the real screen may have changed since this copy was made. <code>zinc --version</code> tells you which one you have.</span>
+        <span lang="zh-Hant">已經有更新的 zinc（<b data-sim="latest"></b>）。真正的畫面可能和這份示範不太一樣。<code>zinc --version</code> 會告訴你自己裝的是哪一版。</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ download -->
+<section class="sec" id="download" aria-labelledby="h-download">
+  <div class="wrap">
+    <h2 id="h-download"><span lang="en">Get a build</span><span lang="zh-Hant">下載</span></h2>
+    <p class="lead">
+      <span lang="en">Single-file programs for people without Python. You still need cloudflared.</span>
+      <span lang="zh-Hant">給沒有 Python 的人：單一檔案的執行檔。仍然需要 cloudflared。</span>
+    </p>
+
+    <div class="os" role="radiogroup" aria-labelledby="os-label-2">
+      <span class="os-label" id="os-label-2"><span lang="en">My computer is</span><span lang="zh-Hant">我的電腦是</span></span>
+      <button type="button" class="seg-b" role="radio" aria-checked="false" data-os="macos">macOS</button>
+      <button type="button" class="seg-b" role="radio" aria-checked="false" data-os="windows">Windows</button>
+      <button type="button" class="seg-b" role="radio" aria-checked="false" data-os="linux">Linux</button>
+    </div>
+
+    <div class="rel" id="rel">
+      <div id="rel-empty">
+        <p>
+          <span lang="en">No release has been published yet. For now, install with pipx, or watch the repository to hear about the first one.</span>
+          <span lang="zh-Hant">還沒有發布正式版。現在先用 pipx 安裝，或是關注這個專案，第一版出來你就會知道。</span>
+        </p>
+        <p><a class="btn btn-ghost" href="https://github.com/zien0709/zinc/releases" rel="noopener"><span lang="en">Releases on GitHub</span><span lang="zh-Hant">GitHub 上的 Releases</span></a></p>
+      </div>
+      <div id="rel-body" hidden>
+        <p class="rel-head">
+          <a class="rel-tag" id="rel-tag" href="https://github.com/zien0709/zinc/releases" rel="noopener">latest</a>
+          <span class="rel-date" id="rel-date"></span>
+        </p>
+        <ul class="files" id="rel-files"></ul>
+        <details class="more-builds" id="rel-more" hidden>
+          <summary><span lang="en">Other builds (experimental)</span><span lang="zh-Hant">其他版本（實驗性）</span></summary>
+          <ul class="files" id="rel-more-files"></ul>
+        </details>
+        <p class="rel-extra" id="rel-extra"></p>
+      </div>
+      <p class="note unsigned tilt-l" aria-hidden="true">
+        <span lang="en">unsigned, so your system will frown</span>
+        <span lang="zh-Hant">沒有簽章，所以系統會皺眉頭</span>
+      </p>
+    </div>
+
+
+    <div class="ci" id="ci" hidden>
+      <h3 id="h-ci"><span lang="en">What was checked before this release</span><span lang="zh-Hant">這個版本發布前，檢查了什麼</span></h3>
+      <p class="ci-overall" id="ci-overall"></p>
+      <ul class="ci-areas" id="ci-areas"></ul>
+      <p class="fine ci-foot">
+        <span lang="en">Written by the release workflow itself, not typed in. It says what ran, not that nothing is wrong.</span>
+        <span lang="zh-Hant">這是發布流程自己寫出來的，不是人手填的。它說的是「跑了什麼」，不是「完全沒問題」。</span>
+        <span class="ci-links" id="ci-links"></span>
+        <span class="ci-when" id="ci-when"></span>
+      </p>
+    </div>
+
+    <div class="verify">
+      <h3><span lang="en">Check what you downloaded</span><span lang="zh-Hant">檢查你下載的檔案</span></h3>
+      <div data-os-panel="macos">
+        <div class="cmd" data-cmd><code id="v-mac">shasum -a 256 zinc-macos-arm64</code>
+          <button type="button" class="copy" data-copy="#v-mac"><span class="idle"><span lang="en">Copy</span><span lang="zh-Hant">複製</span></span><span class="done" aria-hidden="true"><span lang="en">Copied</span><span lang="zh-Hant">已複製</span></span></button></div>
+      </div>
+      <div data-os-panel="windows">
+        <div class="cmd" data-cmd><code id="v-win">Get-FileHash .\zinc-windows-x64.exe -Algorithm SHA256</code>
+          <button type="button" class="copy" data-copy="#v-win"><span class="idle"><span lang="en">Copy</span><span lang="zh-Hant">複製</span></span><span class="done" aria-hidden="true"><span lang="en">Copied</span><span lang="zh-Hant">已複製</span></span></button></div>
+      </div>
+      <div data-os-panel="linux">
+        <div class="cmd" data-cmd><code id="v-lin">sha256sum zinc-linux-x64</code>
+          <button type="button" class="copy" data-copy="#v-lin"><span class="idle"><span lang="en">Copy</span><span lang="zh-Hant">複製</span></span><span class="done" aria-hidden="true"><span lang="en">Copied</span><span lang="zh-Hant">已複製</span></span></button></div>
+      </div>
+      <p class="fine">
+        <span lang="en">The result should match the SHA-256 listed next to the file. That catches a broken download, but the checksums come from the same release as the files, so they can't catch a tampered release. For that, a public repository also publishes a build attestation: <code>gh attestation verify &lt;file&gt; --repo zien0709/zinc</code>.</span>
+        <span lang="zh-Hant">結果要和檔案旁邊列的 SHA-256 一樣。這能抓到下載壞掉，但檢查碼和檔案來自同一個 release，所以抓不到被動過手腳的 release。要抓那種，公開的 repository 還會附上建置證明：<code>gh attestation verify &lt;檔案&gt; --repo zien0709/zinc</code>。</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ faq -->
+<section class="sec" id="faq" aria-labelledby="h-faq">
+  <div class="wrap">
+    <h2 id="h-faq">
+      <span lang="en">Questions people ask first</span>
+      <span lang="zh-Hant">大家最先會問的事</span>
+    </h2>
+
+    <div class="faq">
+
+      <details class="qa" id="faq-cloudflared">
+        <summary><span lang="en">zinc says it can't find cloudflared</span><span lang="zh-Hant">zinc 說找不到 cloudflared</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>This is the most common first stumble. cloudflared is a separate free program from Cloudflare, and zinc doesn't come with it. Install it (<a href="#install">steps for every system</a>), then close the terminal and open a new one: a terminal only learns about newly installed programs when it starts. Check with <code>cloudflared --version</code>.</p>
+            <p>Installed, but zinc still can't see it? Tell zinc where it is. Press <kbd>k</kbd>, switch the top menu to <code lang="zh-TW">進階</code>, open <code lang="zh-TW">cloudflared 路徑</code> and type the full path. Or set the <code>ZINC_CLOUDFLARED</code> environment variable.</p>
+          </div>
+          <div lang="zh-Hant">
+            <p>這是最常見的第一個小意外。cloudflared 是 Cloudflare 另外提供的免費程式，zinc 不附帶它。先<a href="#install">照各系統的步驟安裝</a>，然後把終端機關掉、重開一個新的：終端機只有在啟動的時候，才會知道新裝的程式。用 <code>cloudflared --version</code> 確認。</p>
+            <p>裝好了，zinc 還是找不到？直接告訴它在哪裡。按 <kbd>k</kbd>，把上方的選單切到「進階」，找到「cloudflared 路徑」，填入完整路徑。或是設定環境變數 <code>ZINC_CLOUDFLARED</code>。</p>
+          </div>
+        </div>
+      </details>
+
+      <details class="qa" id="faq-suffix">
+        <summary><span lang="en">The random part after the <code>/</code> is long and hard to remember. Can I change it?</span><span lang="zh-Hant"><code>/</code> 後面那串隨機字太長、不好記。可以改嗎？</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>You can. That part is the secret: anyone who doesn't have it gets a plain 404, so zinc makes it random and long on purpose (<b><!-- sync:token-default -->12<!-- /sync:token-default --></b> characters). There are two ways to change it, and you can <a href="#try">try both in the simulator above</a>.</p>
+            <ol class="how">
+              <li><b>For one link.</b> Press <kbd>n</kbd>, open <code lang="zh-TW">進階</code> in the form, and type your own words into <code lang="zh-TW">自訂後綴</code>: <code>a</code>, <code>party</code>, even Chinese. Up to 64 characters, no <code>/ ? # %</code> and no spaces. There is no minimum length.</li>
+              <li><b>For every new link.</b> Press <kbd>k</kbd>, switch the top menu to <code lang="zh-TW">進階</code>, pick <code lang="zh-TW">暗號長度</code>, type a number from <b><!-- sync:token-min -->6<!-- /sync:token-min --></b> to <b><!-- sync:token-max -->40<!-- /sync:token-max --></b>, press <kbd>Enter</kbd>, then <code lang="zh-TW">儲存</code>. Or set <code>ZINC_TOKEN_LENGTH</code>. Links you already made keep their suffix.</li>
+            </ol>
+            <p><b>What you give up.</b> The host name is random too, but if it leaks (a screenshot, a forwarded preview, a log), the suffix is the only lock left. zinc does not slow down wrong guesses at the suffix (only password attempts are limited). A wrong guess gets the same plain 404 as a page that was never there, so a guesser learns nothing from a miss, but nothing stops them from trying again. The suffix is drawn from 64 characters, so:</p>
+          </div>
+          <div lang="zh-Hant">
+            <p>可以改。那一段就是暗號：沒有暗號的人只會看到一張普通的 404，所以 zinc 刻意把它弄得又長又隨機（預設 <b><!-- sync:token-default -->12<!-- /sync:token-default --></b> 個字元）。有兩種改法，<a href="#try">上面的模擬器裡兩種都可以真的按按看</a>。</p>
+            <ol class="how">
+              <li><b>只改一條連結。</b>按 <kbd>n</kbd>，在表單裡展開「進階」，在「自訂後綴」打你想要的字：<code>a</code>、<code>party</code>，中文也行。最多 64 個字，不能有 <code>/ ? # %</code> 和空白，沒有最短長度的限制。</li>
+              <li><b>改之後每一條新連結。</b>按 <kbd>k</kbd>，把上方選單切到「進階」，找到「暗號長度」，輸入 <b><!-- sync:token-min -->6<!-- /sync:token-min --></b> 到 <b><!-- sync:token-max -->40<!-- /sync:token-max --></b> 之間的數字，按 <kbd>Enter</kbd>，再按「儲存」。也可以設環境變數 <code>ZINC_TOKEN_LENGTH</code>。已經建好的連結不會變。</li>
+            </ol>
+            <p><b>你會放掉什麼。</b>主機名稱也是隨機的，但如果它外流了（截圖、被轉傳的預覽、某份紀錄檔），後綴就是最後一道鎖。zinc 不會拖慢「猜後綴」的錯誤嘗試（只有密碼的嘗試次數有限制）。猜錯時看到的，是跟「那裡本來就沒有東西」一模一樣的 404，所以猜的人不會從失敗裡得到任何線索，但也沒有東西阻止他再試一次。後綴是從 64 個字元裡抽的，所以：</p>
+          </div>
+          <table class="odds">
+            <caption><span lang="en">A stranger who knows the host and tries 1,000 guesses a second: the average time to find the suffix</span><span lang="zh-Hant">陌生人如果已經知道主機名稱、每秒猜 1,000 次：平均要多久才找得到後綴</span></caption>
+            <thead><tr>
+              <th scope="col"><span lang="en">Length</span><span lang="zh-Hant">長度</span></th>
+              <th scope="col"><span lang="en">Possibilities</span><span lang="zh-Hant">可能的組合</span></th>
+              <th scope="col"><span lang="en">Time</span><span lang="zh-Hant">所需時間</span></th>
+            </tr></thead>
+            <tbody>
+                <tr><th scope="row">1 (<code>a</code>)</th><td>64</td><td><span lang="en">instantly</span><span lang="zh-Hant">一瞬間</span></td></tr>
+                <tr><th scope="row">4</th><td><span lang="en">16.8 million</span><span lang="zh-Hant">1,678 萬</span></td><td><span lang="en">2.3 hours</span><span lang="zh-Hant">2.3 小時</span></td></tr>
+                <tr><th scope="row"><!-- sync:token-min -->6<!-- /sync:token-min --> (<span lang="en">the shortest random one</span><span lang="zh-Hant">隨機暗號的最短</span>)</th><td><span lang="en">69 billion</span><span lang="zh-Hant">687 億</span></td><td><span lang="en">1.1 years</span><span lang="zh-Hant">1.1 年</span></td></tr>
+                <tr><th scope="row">8</th><td><span lang="en">281 trillion</span><span lang="zh-Hant">281 兆</span></td><td><span lang="en">4,500 years</span><span lang="zh-Hant">4,500 年</span></td></tr>
+                <tr><th scope="row"><!-- sync:token-default -->12<!-- /sync:token-default --> (<span lang="en">the default</span><span lang="zh-Hant">預設</span>)</th><td>4.7 × 10<sup>21</sup></td><td><span lang="en">75 billion years</span><span lang="zh-Hant">750 億年</span></td></tr>
+            </tbody>
+          </table>
+          <div lang="en">
+            <p>One thousand a second is an assumption, and Cloudflare may refuse long before that. Links also die on their own (30 minutes by default). But a custom word such as <code>party</code> can be found by trying a list of common words, whatever its length.</p>
+            <p><b>So:</b> a short suffix is fine for a link that is meant to be public and lives for a few minutes (a poster, a live stream). If the link has to stay private, keep it random, or add a password (under <code lang="zh-TW">進階</code> in the new-link form). The suffix keeps strangers from stumbling in. It is not access control.</p>
+          </div>
+          <div lang="zh-Hant">
+            <p>每秒 1,000 次只是假設，Cloudflare 很可能更早就拒絕了。連結本身也會自己死掉（預設 30 分鐘）。但自訂的單字，例如 <code>party</code>，不管多長，都可以靠常見單字表猜出來。</p>
+            <p><b>結論：</b>如果連結本來就是公開的、只活幾分鐘（海報、直播），短後綴沒問題。如果它必須保密，就維持隨機，或另外加密碼（新增表單的「進階」裡）。後綴只能擋住「剛好路過」的陌生人，它不是權限控管。</p>
+          </div>
+        </div>
+      </details>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ fqa -->
+<section class="sec" id="fqa" aria-labelledby="h-fqa">
+  <div class="wrap">
+    <h2 id="h-fqa">
+      <span lang="en">FQA: Frequently Questioned Answers</span>
+      <span lang="zh-Hant">FQA：經常被質疑的答案</span>
+    </h2>
+    <p class="lead">
+      <span lang="en">Not “frequently asked” but “frequently doubted”: the answers people push back on. The numbers are counted from the code when this page is built, and each “Details” link is checked against the real document, so an answer can't quietly drift from the truth.</span>
+      <span lang="zh-Hant">不是「經常被問」，而是「經常被質疑」：大家最愛反駁的那些答案。數字都是建置網頁時從程式碼數出來的，每個「詳細請看」的連結也會對照真正的文件檢查，所以答案不會悄悄偏離事實。</span>
+    </p>
+    <!-- sync:fqa -->
+    <div class="faq">
+      <details class="qa" id="fqa-long-url">
+        <summary><span lang="en">Everyone makes short links. Why would you build a generator for long ones?</span><span lang="zh-Hant">大家都在做「短網址」，你為什麼要做一個把網址變超長的「長網址產生器」？</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>Because a free <code>trycloudflare.com</code> address is long to begin with, and the random suffix that keeps people from guessing it makes it longer still. It seemed better to admit that this is a long link than to pretend it's a short one. Side effect: it cures URL-length anxiety.</p>
+            <p class="see">Details: <a href="#faq-suffix">The long random suffix</a></p>
+          </div>
+          <div lang="zh-Hant">
+            <p>因為免費的 <code>trycloudflare.com</code> 網域本來就很長，再加上夠長的隨機後綴才防得了猜測。與其假裝它是短網址，不如大方承認它就是個「長網址」，順便治好大家的網址長度焦慮。</p>
+            <p class="see">詳細請看：<a href="#faq-suffix">那串又長又隨機的後綴</a></p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="fqa-soft-dead">
+        <summary><span lang="en">Why does the status column say "soft-dead"? It sounds like a medical term.</span><span lang="zh-Hant">為什麼狀態欄裡會有「軟死」這種聽起來很像醫學名詞的狀態？</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>Because answering a dead link with a cold 404 felt rude. Soft-dead (<code lang="zh-TW">軟死</code> on the screen) means the link has passed away, but a tombstone page stays up for latecomers to pay their respects, and <code>e</code> can bring it back until the tunnel closes. If you don't want a tombstone either, press capital <code>D</code> for a hard destroy: the tunnel is killed at once and visitors get Cloudflare's error page.</p>
+            <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#using-it" rel="noopener">README.md: Using it</a></p>
+          </div>
+          <div lang="zh-Hant">
+            <p>因為直接讓網頁回傳冷冰冰的 404 太無情了。「軟死」代表連結已經壽終正寢，但我們會留一塊「墓碑頁面」給晚到的訪客憑弔，隧道關閉之前還能按 <code>e</code> 復活。如果連墓碑都不想留，請按大寫 <code>D</code> 執行「硬銷毀」：隧道立刻被殺掉，訪客只會看到 Cloudflare 的錯誤頁。</p>
+            <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E4%BD%BF%E7%94%A8" rel="noopener">README.zh-Hant.md: 使用</a></p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="fqa-tui">
+        <summary><span lang="en">It's 2026. Why a terminal screen with keys like n, d and D instead of a nice web interface?</span><span lang="zh-Hant">都 2026 年了，為什麼不做成漂亮的網頁介面，還要大家在終端機裡按 n、d、D 這種快捷鍵？</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>A web dashboard means a front end to write, one more port to open, and the feeling that you're using some dreary enterprise SaaS. In a terminal you decide a link's life or death with one hand, and pressing capital <code>D</code> has all the ceremony of a spy destroying documents. (You can try it right here.)</p>
+            <p class="see">Details: <a href="#try">Try it</a></p>
+          </div>
+          <div lang="zh-Hant">
+            <p>因為網頁介面要多寫前端、多開一個 port，還會讓你覺得自己在用某種無聊的企業 SaaS。在終端機裡單手決定連結的生死，敲下大寫 <code>D</code> 的那一瞬間，才有電影裡「特務銷毀機密檔案」的儀式感。（這裡就可以直接試。）</p>
+            <p class="see">詳細請看：<a href="#try">試玩</a></p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="fqa-settings">
+        <summary><span lang="en">It's only a redirect tool. Why <!-- n:settings -->69<!-- /n:settings --> settings?</span><span lang="zh-Hant">只是個轉址工具，為什麼要塞進 <!-- n:settings -->69<!-- /n:settings --> 個設定值？</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>Because engineers hate hard-coded values. The defaults work out of the box, or you can spend two hours at midnight adjusting all <!-- n:settings -->69<!-- /n:settings --> switches and enjoy the feeling of being in control.</p>
+            <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#settings" rel="noopener">README.md: Settings</a></p>
+          </div>
+          <div lang="zh-Hant">
+            <p>因為工程師最討厭寫死（hard-code）的參數。你可以用預設值直接開跑，也可以在深夜花兩個小時微調這 <!-- n:settings -->69<!-- /n:settings --> 個開關，享受「一切盡在掌握」的感覺。</p>
+            <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E8%A8%AD%E5%AE%9A" rel="noopener">README.zh-Hant.md: 設定</a></p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="fqa-gates">
+        <summary><span lang="en">Why trap doors (<code>!</code>) and a gift <code>box</code>? I only wanted to share a link.</span><span lang="zh-Hant">為什麼會需要「陷阱門（<code>!</code>）」跟「抽禮盒（<code>box</code>）」這種功能？我只是想分享一個連結而已。</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>A plain redirect is boring. Life is already full of dull meetings and forms; letting your friend open a present, or pick the wrong door and get locked out, before they arrive is what progress is for.</p>
+            <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#using-it" rel="noopener">README.md: Using it</a>, <a href="https://github.com/zien0709/zinc/blob/main/README.md#what-you-can-do" rel="noopener">README.md: What you can do</a></p>
+          </div>
+          <div lang="zh-Hant">
+            <p>因為直接跳轉太無聊了。人生已經充滿無聊的會議和表單，讓點開連結的朋友在跳轉前先拆個禮物、或是選錯門被關在外面，這難道不是科技進步的意義嗎？</p>
+            <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E4%BD%BF%E7%94%A8" rel="noopener">README.zh-Hant.md: 使用</a>、<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E5%8A%9F%E8%83%BD%E4%B8%80%E8%A6%BD" rel="noopener">README.zh-Hant.md: 功能一覽</a></p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="fqa-name">
+        <summary><span lang="en">Why is it called zinc? What does zinc have to do with redirects?</span><span lang="zh-Hant">為什麼專案要叫 zinc（鋅）？跟轉址有什麼關係？</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>Nothing at all. It's short, easy to type, and <s>doesn't collide with other commands</s> (struck out: plenty of tools are called zinc 🤣). Zinc is also what galvanising uses to stop steel from rusting, which happens to match this project's stubborn insistence on being fool-proof and malware-proof. (Yes, we made that part up afterwards.) The real reasons: "link" alone is boring, the z is the author's initial, and zlink and zink were already taken. And the Chinese name, cháng liánjié, is a pun: the first word reads cháng (long) and also zhǎng (to grow), as in a link that grows out of your own machine.</p>
+            <p class="see">Details: <a href="#name">Why "zinc"</a></p>
+          </div>
+          <div lang="zh-Hant">
+            <p>完全沒關係。它又短又好打、<s>在終端機裡不會跟其他指令撞名</s>（劃掉，因為超多工具都叫 zinc 🤣）。而且鋅在化學上用來「鍍鋅防鏽」，剛好跟這個專案追求「防呆、防雷、防惡意網址」的硬派精神莫名契合（對，這是事後硬掰的）。真正的原因：光是 link 太無聊、z 是作者名字的 Z、zlink 和 zink 都被占了。而且「長連結」是雙關：長（ㄔㄤˊ）是很長，長（ㄓㄤˇ）是從你自己的電腦裡長出來。</p>
+            <p class="see">詳細請看：<a href="#name">為什麼叫 zinc</a></p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="fqa-locale">
+        <summary><span lang="en">Why read <code>hreflang</code> for adaptive locale instead of just changing the URL to <code>/zh-tw</code>?</span><span lang="zh-Hant">為什麼「自適應語系」不直接把網址改成 <code>/zh-tw</code> 就好？還要去讀 <code>hreflang</code>？</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>Because plenty of sites write Traditional Chinese as <code>/zh-hant</code>, <code>/zh-TW</code>, <code>/tw</code> or even <code>?lang=cht</code>, and guessing only earns you 404s. We would rather write extra code to read the page's own declaration than be the clever fool who guesses.</p>
+            <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#platforms-and-what-has-been-verified" rel="noopener">README.md: Platforms and what has been verified</a></p>
+          </div>
+          <div lang="zh-Hant">
+            <p>因為很多網站會把繁體中文寫成 <code>/zh-hant</code>、<code>/zh-TW</code>、<code>/tw</code> 甚至 <code>?lang=cht</code>，隨便亂猜只會換來一堆 404。我們寧可多寫一些程式去讀頁面自己的宣告，也不想當個自作聰明的笨蛋。</p>
+            <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E5%B9%B3%E5%8F%B0%E8%88%87%E9%A9%97%E8%AD%89%E7%8B%80%E6%B3%81" rel="noopener">README.zh-Hant.md: 平台與驗證狀況</a></p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="fqa-redirect">
+        <summary><span lang="en">Why not just use a 301 permanent redirect? 302, 303 and 307 sound like a hassle.</span><span lang="zh-Hant">為什麼不用 301 永久轉址就好？用 302 / 303 / 307 聽起來很麻煩。</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>Browsers have an excellent memory for 301s. After one, a returning visitor is sent on by the browser without ever reaching your server, so your dashboard count stays stuck. To count accurately (and let you change the destination later) every visit has to come back through zinc. That's why zinc offers 302 (the default), 303 and 307, and no 301 or 308.</p>
+            <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#how-it-stays-safe" rel="noopener">README.md: How it stays safe</a></p>
+          </div>
+          <div lang="zh-Hant">
+            <p>因為瀏覽器對 301 的記憶力太好了！一旦用 301，訪客第二次點連結時瀏覽器會直接幫他跳轉，連你的伺服器都不會經過，儀表板的人數就會卡住不動。為了精準統計（以及方便你之後改目的地），每次造訪都得回到 zinc 報到。所以 zinc 提供 302（預設）、303、307，不提供 301 和 308。</p>
+            <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E5%AE%89%E5%85%A8%E6%89%BF%E8%AB%BE%E4%BB%A5%E5%8F%8A%E4%B8%8D%E5%8F%AF%E8%AA%BF%E7%9A%84%E5%BA%95%E7%B7%9A" rel="noopener">README.zh-Hant.md: 安全承諾（以及不可調的底線）</a></p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="fqa-previews">
+        <summary><span lang="en">I pasted a link into LINE, Slack or Discord. Why didn't the count go up, and why is the preview so plain?</span><span lang="zh-Hant">我把連結貼到 LINE、Slack 或 Discord 群組，為什麼人數沒有增加？而且預覽圖長得超普通？</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>Chat apps send link-preview bots that open your link before you've lifted your finger. zinc spots them and shows them a generic card (or a 404, if you prefer), so they never see the destination, and it counts them as bots instead of inflating your visitors.</p>
+            <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#how-it-stays-safe" rel="noopener">README.md: How it stays safe</a></p>
+          </div>
+          <div lang="zh-Hant">
+            <p>因為各大通訊軟體的連結預覽機器人，比你朋友的手速還快，你才剛按送出，它們就先點進去看過了。zinc 會認出它們，只給一張通用預覽卡（或你選擇的話，一個 404），它們看不到目的地，也只會被算成「機器人」，不會灌水你的訪客數。</p>
+            <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E5%AE%89%E5%85%A8%E6%89%BF%E8%AB%BE%E4%BB%A5%E5%8F%8A%E4%B8%8D%E5%8F%AF%E8%AA%BF%E7%9A%84%E5%BA%95%E7%B7%9A" rel="noopener">README.zh-Hant.md: 安全承諾（以及不可調的底線）</a></p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="fqa-ip">
+        <summary><span lang="en">You say you never store visitor IPs. How do you know who is "unique", and which country they're from?</span><span lang="zh-Hant">你說「不記錄訪客 IP」，那你們是怎麼知道他是「不重複訪客」跟「來自哪個國家」的？</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>The country comes from a header Cloudflare attaches at its edge (<code>CF-IPCountry</code>), or from an optional offline database, so zinc sees a country, not a street address. For "unique" it hashes the IP and browser string together with a random salt that is different for every link, keeps the hash and forgets the IP. That stops casual snooping and stops anyone from matching visitors across links. It is not magic, though: the salt lives in the same database, and there are only about four billion IPv4 addresses, so someone who gets hold of your database <em>and</em> wants to can simply try them all. Keep that database private. (And since Cloudflare carries the traffic, Cloudflare itself can see your visitors' IPs. That's how a tunnel works.)</p>
+            <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#how-it-stays-safe" rel="noopener">README.md: How it stays safe</a></p>
+          </div>
+          <div lang="zh-Hant">
+            <p>國家是 Cloudflare 邊緣節點順手貼在標頭裡的（<code>CF-IPCountry</code>），或是用選用的離線資料庫查，所以 zinc 只看得到國家，看不到門牌號碼。「不重複」則是把 IP 和瀏覽器字串，加上每條連結各自的隨機鹽值做雜湊，只存雜湊、忘掉 IP。這能擋住隨手偷看，也讓人無法跨連結對上同一個訪客。但它不是魔法：鹽值就存在同一個資料庫裡，而 IPv4 只有大約 43 億種，所以拿到你資料庫、又真的想還原的人，可以一個一個試。請把那個資料庫當成私人檔案。（另外，流量是 Cloudflare 在傳的，所以 Cloudflare 本身看得到訪客的 IP，隧道本來就是這樣運作的。）</p>
+            <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E5%AE%89%E5%85%A8%E6%89%BF%E8%AB%BE%E4%BB%A5%E5%8F%8A%E4%B8%8D%E5%8F%AF%E8%AA%BF%E7%9A%84%E5%BA%95%E7%B7%9A" rel="noopener">README.zh-Hant.md: 安全承諾（以及不可調的底線）</a></p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="fqa-password">
+        <summary><span lang="en">I only wanted to send a link to a friend. Isn't PBKDF2 with <!-- n:pbkdf2 -->120,000<!-- /n:pbkdf2 --> rounds for the password gate overkill?</span><span lang="zh-Hant">我只是想傳個網址給朋友，為什麼密碼門要用 PBKDF2-SHA256 迭代 <!-- n:pbkdf2 -->12 萬<!-- /n:pbkdf2 --> 次？會不會太小題大作？</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>It's the engineering aesthetic of using a sledgehammer on a nut. What you're protecting may be a meme or a group-order form, but we still guard it like a bank vault: PBKDF2-SHA256 with <!-- n:pbkdf2 -->120,000<!-- /n:pbkdf2 --> rounds, a random salt per password, wrong guesses limited per visitor and per link, and the password never appears in a URL.</p>
+            <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#how-it-stays-safe" rel="noopener">README.md: How it stays safe</a></p>
+          </div>
+          <div lang="zh-Hant">
+            <p>這叫「用牛刀殺雞的工程美學」。你要保護的可能只是一張迷因圖或團購單，但我們還是用防銀行金庫的標準來防：PBKDF2-SHA256 迭代 <!-- n:pbkdf2 -->12 萬<!-- /n:pbkdf2 --> 次、每個密碼各自的隨機鹽值、每個訪客和每條連結的猜錯次數都有上限，而且密碼絕對不會出現在網址裡。</p>
+            <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E5%AE%89%E5%85%A8%E6%89%BF%E8%AB%BE%E4%BB%A5%E5%8F%8A%E4%B8%8D%E5%8F%AF%E8%AA%BF%E7%9A%84%E5%BA%95%E7%B7%9A" rel="noopener">README.zh-Hant.md: 安全承諾（以及不可調的底線）</a></p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="fqa-clone">
+        <summary><span lang="en">Why is there a clone (<code>y</code>)? How is that different from a new link (<code>n</code>)?</span><span lang="zh-Hant">為什麼每個連結都有「分身（<code>y</code>）」功能？跟直接「新增（<code>n</code>）」有什麼不一樣？</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>Once you've set up "Taiwan sees page A, iOS sees page B, and everyone opens a gift first", you don't want to type it all again. <code>y</code> copies every rule into a parallel-universe twin with a brand-new random URL, so you can post one in each group and see where people came from.</p>
+            <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#using-it" rel="noopener">README.md: Using it</a></p>
+          </div>
+          <div lang="zh-Hant">
+            <p>當你辛辛苦苦設好「台灣人看 A 網頁、iOS 用戶看 B 網頁、還要先拆禮盒才能進去」的規則後，絕對不想再打一遍。按一下 <code>y</code>，就會把所有規則複製成一個擁有全新隨機網址的平行宇宙分身，方便你發到不同群組比較追蹤。</p>
+            <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E4%BD%BF%E7%94%A8" rel="noopener">README.zh-Hant.md: 使用</a></p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="fqa-quick">
+        <summary><span lang="en">Cloudflare says Quick Tunnels are for testing and development only, with no uptime guarantee. Is that OK for this?</span><span lang="zh-Hant">Cloudflare 官方說 Quick Tunnel「僅供測試與開發，不保證可用時間」，拿來做這個沒問題嗎？</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>That's a feature, not a bug. It fits the project's guerrilla spirit: no account, no money, disposable at any time. If you need 99.999% uptime, please walk over to a paid service. Thank you. Cloudflare's own list: no uptime guarantee, 200 requests in flight at once, no Server-Sent Events.</p>
+            <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#limits-you-inherit-from-cloudflare-quick-tunnels" rel="noopener">README.md: Limits you inherit from Cloudflare Quick Tunnels</a></p>
+          </div>
+          <div lang="zh-Hant">
+            <p>這不是 Bug，是 Feature。它完美符合本專案「免帳號、免花錢、隨時可拋棄」的游擊隊精神。如果你需要 99.999% SLA 的企業級穩定度，請左轉去買付費服務，謝謝。Cloudflare 自己列的限制：不保證可用時間、同時最多 200 個進行中的請求、不支援 Server-Sent Events。</p>
+            <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E5%BE%9E-cloudflare-quick-tunnel-%E7%B9%BC%E6%89%BF%E7%9A%84%E9%99%90%E5%88%B6" rel="noopener">README.zh-Hant.md: 從 Cloudflare Quick Tunnel 繼承的限制</a></p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="fqa-fixed-domain">
+        <summary><span lang="en">Why no custom domain or fixed address? A new URL every restart is a nuisance.</span><span lang="zh-Hant">為什麼沒有「自訂網域」或「固定網址」的功能？每次重開網址都會變很麻煩耶！</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>Because the moment you have a fixed address you start wanting to run it for the long term: buy a domain, rent a VPS, back up a database. That defeats zinc's "use it and throw it away". It's a disposable umbrella from the convenience store: when the rain stops, destroy it with style. (A fixed name does exist, a <em>named</em> tunnel, but it needs a Cloudflare account and a domain of your own, and zinc doesn't do that.)</p>
+            <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#limits-you-inherit-from-cloudflare-quick-tunnels" rel="noopener">README.md: Limits you inherit from Cloudflare Quick Tunnels</a></p>
+          </div>
+          <div lang="zh-Hant">
+            <p>因為一旦有了固定網址，你就會開始想長期經營：想買網域、想租 VPS、想做資料庫備份，這就違背了 zinc「用完即丟」的初衷。它就像便利商店的拋棄式雨傘，雨停了就該帥氣地把它銷毀。（固定名稱是有的，叫「具名隧道」，但需要 Cloudflare 帳號加上你自己的網域，zinc 不做這件事。）</p>
+            <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E5%BE%9E-cloudflare-quick-tunnel-%E7%B9%BC%E6%89%BF%E7%9A%84%E9%99%90%E5%88%B6" rel="noopener">README.zh-Hant.md: 從 Cloudflare Quick Tunnel 繼承的限制</a></p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="fqa-hundreds">
+        <summary><span lang="en">Each link needs its own cloudflared process. What happens if I open hundreds at once?</span><span lang="zh-Hant">每個連結都要開一個獨立的 cloudflared 行程，那我一次開幾百個連結會發生什麼事？</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>Honestly, we don't know. The README says so plainly: a few dozen links is fine, hundreds is untested. If you really open 500 random long links at once, your fans may take off; do report your CPU temperature in an issue.</p>
+            <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#limits-you-inherit-from-cloudflare-quick-tunnels" rel="noopener">README.md: Limits you inherit from Cloudflare Quick Tunnels</a></p>
+          </div>
+          <div lang="zh-Hant">
+            <p>老實說，我們也不知道，因為 README 裡誠實寫了「幾十條沒問題，上百條未測過」。如果你真的閒到一次開 500 個隨機長網址，你的風扇可能會起飛，歡迎測完回來開 Issue 回報你的 CPU 溫度。</p>
+            <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E5%BE%9E-cloudflare-quick-tunnel-%E7%B9%BC%E6%89%BF%E7%9A%84%E9%99%90%E5%88%B6" rel="noopener">README.zh-Hant.md: 從 Cloudflare Quick Tunnel 繼承的限制</a></p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="fqa-vanish">
+        <summary><span lang="en">My network drops, the laptop sleeps, or I close the terminal by accident. What happens to my link?</span><span lang="zh-Hant">如果我電腦突然斷網、蓋上筆電休眠，或是不小心把終端機視窗關掉了，我的長網址會怎樣？</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>It evaporates, too fast even for a tombstone. The whole server runs on your own computer, so when it stops the world can no longer reach it: the most physical, most thorough destroy there is. When you start zinc again, last time's links are marked dead.</p>
+            <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#limits-you-inherit-from-cloudflare-quick-tunnels" rel="noopener">README.md: Limits you inherit from Cloudflare Quick Tunnels</a></p>
+          </div>
+          <div lang="zh-Hant">
+            <p>它會瞬間人間蒸發，快到連墓碑都來不及立。整個伺服器就跑在你自己的電腦上，一停下來，全世界就再也連不到它了，這也是最物理、最徹底的一種銷毀。下次再開 zinc，上次的連結會被標成已死亡。</p>
+            <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E5%BE%9E-cloudflare-quick-tunnel-%E7%B9%BC%E6%89%BF%E7%9A%84%E9%99%90%E5%88%B6" rel="noopener">README.zh-Hant.md: 從 Cloudflare Quick Tunnel 繼承的限制</a></p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="fqa-phishing">
+        <summary><span lang="en">Can I use this for phishing?</span><span lang="zh-Hant">這個工具可以用來做釣魚網站嗎？</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>It is not what it is for, and it is built to work against it, but nothing stops a determined person. Every target is checked before a link is made, and one flagged as malicious is refused (you can override that, but then it's on you). By default the <code>note</code> and <code>count</code> pages also show the visitor the target's title and the check result. The honest limits: the checks only know what is already known to be bad, <code>plain</code> goes straight through, the code is MIT so anyone can fork it and take the checks out, and a bad actor gets nothing from zinc that <code>cloudflared</code> alone does not already give them. If you see a zinc link used for abuse, the author runs no servers and cannot take a tunnel down, but Cloudflare can: the README says where to report it.</p>
+            <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#how-it-stays-safe" rel="noopener">README.md: How it stays safe</a>, <a href="https://github.com/zien0709/zinc/blob/main/README.md#responsible-use" rel="noopener">README.md: Responsible use</a></p>
+          </div>
+          <div lang="zh-Hant">
+            <p>不是為這個設計的，設計上還在對抗它，但沒有任何東西擋得住鐵了心的人。每個目標在建立連結前都會被檢查，被標為惡意的會被拒絕（你可以強制放行，但那就是你自己的責任）。預設情況下，<code>note</code> 和 <code>count</code> 玩法頁也會讓訪客看到目標網站的標題和檢查結果。誠實的限制：檢查只認得已知的壞東西，<code>plain</code> 玩法是直接轉址，程式碼是 MIT 授權，任何人都能 fork 後拿掉檢查，而且壞人從 zinc 得到的，單用 <code>cloudflared</code> 就已經拿得到。如果你看到有人用 zinc 的連結做壞事，作者沒有營運任何伺服器，關不掉別人的隧道，但 Cloudflare 可以：README 寫了去哪裡檢舉。</p>
+            <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E5%AE%89%E5%85%A8%E6%89%BF%E8%AB%BE%E4%BB%A5%E5%8F%8A%E4%B8%8D%E5%8F%AF%E8%AA%BF%E7%9A%84%E5%BA%95%E7%B7%9A" rel="noopener">README.zh-Hant.md: 安全承諾（以及不可調的底線）</a>、<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E8%B2%A0%E8%B2%AC%E4%BB%BB%E7%9A%84%E4%BD%BF%E7%94%A8%E8%88%87%E6%AA%A2%E8%88%89" rel="noopener">README.zh-Hant.md: 負責任的使用與檢舉</a></p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="fqa-unsigned">
+        <summary><span lang="en">I downloaded a standalone executable and Windows warns me / macOS says it's damaged. Is there a trojan in it?</span><span lang="zh-Hant">我下載了獨立執行檔，結果 Windows 跳出警告、macOS 說檔案已損毀不讓我開，你們是不是在裡面偷塞木馬？</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>No. The certificates that make those warnings go away cost money (Apple's is a yearly fee), and this is a free open-source toy whose author didn't want to buy one to share a small tool. If it worries you, every release lists SHA-256 checksums to compare against, or you can <code>pip install zinc-link</code> and run it yourself, which is the most reassuring way.</p>
+            <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#install" rel="noopener">README.md: Install</a></p>
+          </div>
+          <div lang="zh-Hant">
+            <p>沒有。要讓那些警告消失的簽章憑證都要花錢（蘋果的還是年費），而這是一個免費開源的小玩具，作者不想為了發個小工具去買憑證。怕的話，每個版本都附了 SHA-256 雜湊讓你比對，或是直接 <code>pip install zinc-link</code> 自己跑，這樣最安心。</p>
+            <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E5%AE%89%E8%A3%9D" rel="noopener">README.zh-Hant.md: 安裝</a></p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="fqa-tests">
+        <summary><span lang="en">You have <!-- n:tests -->787<!-- /n:tests --> test functions and <!-- n:mutants -->217<!-- /n:mutants --> deliberate breakages, yet some things are marked UNVERIFIED. Why?</span><span lang="zh-Hant">你們有 <!-- n:tests -->787<!-- /n:tests --> 個測試函式和 <!-- n:mutants -->217<!-- /n:mutants --> 個故意弄壞程式的變異測試，但有些規則卻標註 <code>UNVERIFIED</code>，為什麼？</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>Because tests can only check what we can run. VirusTotal, Safe Browsing and URLhaus need real API keys, so they are tested against fakes, and a few details (URLhaus's field names, for one) are written from memory and flagged <code>UNVERIFIED</code> in the code. Also, writing a test framework is more fun than filling in forms for API keys. If you have a key and a spare minute, a real-world test and a pull request would be very welcome.</p>
+            <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#platforms-and-what-has-been-verified" rel="noopener">README.md: Platforms and what has been verified</a></p>
+          </div>
+          <div lang="zh-Hant">
+            <p>因為測試只能檢查我們跑得起來的東西。VirusTotal、Safe Browsing 和 URLhaus 都需要真的 API 金鑰，所以只對著假的伺服器測過；少數細節（例如 URLhaus 的欄位名稱）是憑記憶寫的，在程式碼裡標了 <code>UNVERIFIED</code>。而且寫測試框架本來就比去申請 API 金鑰好玩。如果你有金鑰又剛好有空，幫忙實測並發個 PR，我們會非常感激。</p>
+            <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E5%B9%B3%E5%8F%B0%E8%88%87%E9%A9%97%E8%AD%89%E7%8B%80%E6%B3%81" rel="noopener">README.zh-Hant.md: 平台與驗證狀況</a></p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="fqa-ai">
+        <summary><span lang="en">Was this written by AI? Doesn't that make it cheap?</span><span lang="zh-Hant">這是 AI 寫的嗎？會不會很廉價？</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>Yes, with Claude, and we would rather say so than make you guess. The author sets the constraints, the taste and the final say; Claude writes the code. What keeps it from being cheap is the checking: <!-- n:tests -->787<!-- /n:tests --> test functions plus <!-- n:mutants -->217<!-- /n:mutants --> deliberate bugs that a test has to notice. AI-written code gets less trust here, not more. Who typed it matters less than what it was held to.</p>
+            <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#how-it-was-made" rel="noopener">README.md: How it was made</a></p>
+          </div>
+          <div lang="zh-Hant">
+            <p>是，和 Claude 一起做的，與其讓你猜，不如直接說。限制、品味和最後決定由作者來，程式由 Claude 寫。讓它不廉價的是驗收：<!-- n:tests -->787<!-- /n:tests --> 個測試函式，加上 <!-- n:mutants -->217<!-- /n:mutants --> 個故意埋的 bug，每一個都得被測試抓到。這裡對 AI 寫的程式是更不信任，不是更信任。誰在敲鍵盤沒那麼重要，重要的是它被要求達到什麼標準。</p>
+            <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E6%80%8E%E9%BA%BC%E5%81%9A%E7%9A%84" rel="noopener">README.zh-Hant.md: 怎麼做的</a></p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="fqa-stars">
+        <summary><span lang="en">With all those tests and automated builds, why so few stars?</span><span lang="zh-Hant">既然都寫了這麼多測試與自動化打包，為什麼現在才只有幾顆 Star？</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>Because the author spent the time writing <!-- n:mutants -->217<!-- /n:mutants --> bugs on purpose (<code>tools/mutate.py</code>) and hasn't got round to marketing yet. Since you've read this far, how about a star at the top right? <span data-needs="stars" hidden>(right now: <b data-fact="stars"></b>)</span></p>
+            <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#develop" rel="noopener">README.md: Develop</a></p>
+          </div>
+          <div lang="zh-Hant">
+            <p>因為作者把時間都拿去寫那 <!-- n:mutants -->217<!-- /n:mutants --> 個「故意把程式碼改壞」的變異測試（<code>tools/mutate.py</code>），還沒空去社群媒體上做行銷。既然你都看到這行字了，不順手按個右上角的 ⭐ 嗎？<span data-needs="stars" hidden>（目前 <b data-fact="stars"></b> 顆）</span></p>
+            <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E9%96%8B%E7%99%BC" rel="noopener">README.zh-Hant.md: 開發</a></p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="fqa-phone">
+        <summary><span lang="en">Can I watch the dashboard on my phone?</span><span lang="zh-Hant">可以用手機看儀表板嗎？</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>Not yet. The dashboard is a terminal screen on the computer where zinc runs. A phone view is on the list, with no date.</p>
+          </div>
+          <div lang="zh-Hant">
+            <p>還不行。儀表板是跑 zinc 的那台電腦上的終端機畫面。手機版在規劃清單上，還沒有日期。</p>
+          </div>
+        </div>
+      </details>
+    </div>
+    <!-- /sync:fqa -->
+  </div>
+</section>
+
+<!-- ============================================================ the name -->
+<section class="sec" id="name" aria-labelledby="h-name">
+  <div class="wrap">
+    <h2 id="h-name"><span lang="en">Why “zinc”?</span><span lang="zh-Hant">為什麼叫 zinc？</span></h2>
+    <div class="name-grid">
+      <figure class="tile">
+        <div class="tile-box" aria-hidden="true">
+          <span class="t-num">30</span>
+          <span class="t-sym">Zn</span>
+          <span class="t-name">zinc</span>
+          <span class="t-mass">65.38</span>
+        </div>
+        <p class="sr-only"><span lang="en">The periodic table square for zinc: atomic number 30, symbol Zn, atomic mass 65.38.</span><span lang="zh-Hant">元素週期表裡鋅的那一格：原子序 30、符號 Zn、原子量 65.38。</span></p>
+        <figcaption class="note tilt-r" aria-hidden="true"><span lang="en">this square is us</span><span lang="zh-Hant">這一格就是我們</span></figcaption>
+      </figure>
+      <div class="name-text">
+        <p>
+          <span lang="en">Steel rusts, so it gets a coat of zinc. The coat doesn't only cover the steel. It corrodes first, on purpose, so the steel underneath doesn't have to. Engineers call that a sacrificial coating.</span>
+          <span lang="zh-Hant">鋼會生鏽，所以人們在鋼上鍍一層鋅。這層鋅不只是蓋在外面：它會故意先被腐蝕，讓裡面的鋼不用被腐蝕。工程師把這叫做犧牲保護。</span>
+        </p>
+        <p>
+          <span lang="en">A zinc link is that coat. Your real address is the steel. The link takes the weather: it has a lifetime, a visitor limit, a gate. When it wears out it goes away, and your address stays where it was.</span>
+          <span lang="zh-Hant">zinc 連結就是那層鍍層。你真正的網址是鋼。連結負責吃風吃雨：它有壽命、人數上限、一道門。磨損完了就消失，你的網址還在原本的地方。</span>
+        </p>
+        <p>
+          <span lang="en">Like any coat, it wears through eventually, and anyone who gets past the gate can see what is behind it. That is what the <a href="#honest">fine print</a> is for.</span>
+          <span lang="zh-Hant">跟所有鍍層一樣，它終究會磨穿，而且通過那道門的人看得到後面是什麼。<a href="#honest">醜話</a>就是為了這個才寫的。</span>
+        </p>
+        <p>
+          <span lang="en">The Chinese name <i lang="zh-TW">長連結</i> is a pun. <i lang="zh-TW">長</i> reads <i>cháng</i> (long), like the long link it makes, and <i>zhǎng</i> (to grow), like a link that grows out of your own machine.</span>
+          <span lang="zh-Hant">中文名「長連結」是個雙關：長（ㄔㄤˊ）是它做出來的那條很長的連結，長（ㄓㄤˇ）是從你自己的電腦裡「長」出來的連結。</span>
+        </p>
+        <p class="fine">
+          <span lang="en">Zinc doesn't rust, by the way. It goes chalky and white. Press <i>Another one</i> at the top and watch the old demo link do exactly that.</span>
+          <span lang="zh-Hant">順帶一提，鋅其實不會生鏽，它是變白、變成粉狀。回到最上面按「再來一條」，看舊的示範連結怎麼做。</span>
+        </p>
+        <p class="fine">
+          <span lang="en">“Link” on its own is a boring word, and the z is the author's initial. We tried zlink, zink and linc first. All taken. It turns out zinc is taken too: another project owns <code>zinc</code> on PyPI, which is why this one installs as <code>zinc-link</code>. We kept the name anyway, because it is the only candidate with a good story. Say it like the metal.</span>
+          <span lang="zh-Hant">光是「link」太無聊了，而且 z 是作者名字的 Z。我們先想過 zlink、zink、linc，全都有人用了。後來發現 zinc 也有人用：PyPI 上的 <code>zinc</code> 是別的專案，所以這個才叫 <code>zinc-link</code>。名字還是留下來了，因為它是唯一有好故事的候選。念法跟那個金屬一樣。</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ fine print -->
+<section class="sec" id="honest" aria-labelledby="h-honest">
+  <div class="wrap">
+    <h2 id="h-honest"><span lang="en">Before you share a link</span><span lang="zh-Hant">分享連結之前，先說清楚</span></h2>
+
+    <ul class="errata">
+      <li>
+        <span lang="en"><b>It isn't an anonymity tool,</b> and it isn't a way to hide a phishing page. zinc scans your targets, refuses the ones flagged as malicious, and the visitor page shows where they are going. Please don't use it to deceive people.</span>
+        <span lang="zh-Hant"><b>它不是匿名工具，</b>也不是用來藏釣魚網頁的東西。zinc 會掃描你的目標、拒絕被標為惡意的，而且訪客頁面會顯示他們要去哪裡。請不要拿它騙人。</span>
+      </li>
+      <li>
+        <span lang="en"><b>Once someone is through the gate, they know where it leads.</b> A redirect hands the browser the real address, and zinc can't take it back, so a person who passes the door can pass the target on. zinc can close the link itself (one-time passes, a password, a deadline). Keeping the target private is the target's job.</span>
+        <span lang="zh-Hant"><b>只要有人通過那道門，他就知道目標在哪。</b>跳轉會把真正的網址交給瀏覽器，zinc 收不回來，所以通關的人可以把目標轉給別人。zinc 能做的是把連結本身關掉（一次性通關、密碼、期限）。要讓目標不外流，得靠目標自己上鎖。</span>
+      </li>
+      <li>
+        <span lang="en"><b>It rides on Cloudflare Quick Tunnels,</b> which Cloudflare says are for testing and development only: no uptime guarantee, at most 200 requests in flight, no Server-Sent Events. The address changes on every run, and nothing works while <code>~/.cloudflared/config.yaml</code> exists (zinc warns you).</span>
+        <span lang="zh-Hant"><b>它建立在 Cloudflare Quick Tunnels 上，</b>Cloudflare 說那只適合測試與開發：不保證穩定運作、同時最多 200 個請求、不支援 Server-Sent Events。網址每次執行都會變，而且只要 <code>~/.cloudflared/config.yaml</code> 存在就不能用（zinc 會提醒你）。</span>
+      </li>
+      <li>
+        <span lang="en"><b>The single-file programs are unsigned,</b> so Windows and macOS will warn you before running them.</span>
+        <span lang="zh-Hant"><b>單一執行檔沒有簽章，</b>所以 Windows 和 macOS 在執行前都會警告你。</span>
+      </li>
+      <li>
+        <span lang="en"><b>Only tried by hand on Linux.</b> Windows and macOS are tested and built by CI, not by the author. How real quick tunnels behave (for example, whether visitor country detection works on them) hasn't been confirmed yet.</span>
+        <span lang="zh-Hant"><b>只有在 Linux 上手動試過。</b>Windows 和 macOS 是由 CI 測試與建置，作者沒有親手跑過。真正的 quick tunnel 的行為（例如能不能偵測訪客國家）也還沒確認。</span>
+      </li>
+      <li>
+        <span lang="en"><b>The terminal interface is in Traditional Chinese only.</b> Visitor pages are in English and Traditional Chinese.</span>
+        <span lang="zh-Hant"><b>終端機介面目前只有繁體中文。</b>訪客頁面則有英文和繁體中文。</span>
+      </li>
+    </ul>
+
+    <details class="lock">
+      <summary><span lang="en">How do I keep the target behind the link?</span><span lang="zh-Hant">怎麼讓目標只能從這條連結進去？</span></summary>
+      <ul>
+        <li>
+          <span lang="en"><b>Give the target its own lock.</b> Send people somewhere that checks who is asking: a login, an invite that dies after one use, a signed address with a short life. Pair it with a one-time pass in zinc, so the link and the lock run out together.</span>
+          <span lang="zh-Hant"><b>讓目標自己上鎖。</b>把人送到會檢查來者身分的地方：登入、用一次就失效的邀請、有短效期的簽名網址。再配上 zinc 的一次性通關，連結和鎖會一起失效。</span>
+        </li>
+        <li>
+          <span lang="en"><b>Add a secret the target checks.</b> The per-link tracking-parameters setting (<code>utm</code>) appends text such as <code>k=abc123</code> to the target on every redirect. If the target is yours, it can refuse requests without it. Everyone who passes gets the same secret, so this slows a leak down rather than stopping it. Change it if one happens.</span>
+          <span lang="zh-Hant"><b>附一個目標會檢查的暗號。</b>每條連結的「附加追蹤參數」設定（<code>utm</code>）會在每次跳轉時，把像 <code>k=abc123</code> 這樣的字串加到目標網址後面。目標是你自己的，就可以拒絕沒帶它的請求。所有通關的人拿到的暗號都一樣，所以這只能拖慢外流，擋不住；外流了就換一個。</span>
+        </li>
+        <li>
+          <span lang="en"><b>Don't count on the Referer header.</b> zinc sends none by default, so the target can't see which page the link was on. You can turn that on (the per-link <code>referrer_policy</code> setting, at the Expert level), but even then the target only learns which page held the link, say a post on a social site, never that the visitor came through zinc: after a redirect the browser keeps the original page as the referrer. Apps and browsers may also remove it. It can tell you where visitors come from. It can't keep anyone out.</span>
+          <span lang="zh-Hant"><b>別指望 Referer 標頭。</b>zinc 預設一個字都不送，所以目標看不到這條連結是貼在哪個頁面。你可以把它打開（每條連結的 <code>referrer_policy</code> 設定，專家層級），但打開之後，目標也只會知道「放這條連結的頁面」，例如某個社群貼文，不會知道訪客是經過 zinc 來的：跳轉之後，瀏覽器保留的是最初那個頁面。App 和瀏覽器也可能自己拿掉它。它能讓你知道訪客從哪來，擋不了任何人。</span>
+        </li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot-sign note tilt-l">
+      <span lang="en">go make a long one.</span>
+      <span lang="zh-Hant">去做一條很長的吧。</span>
+    </p>
+    <p class="foot-line">
+      <span lang="en">zinc is MIT-licensed and made by Zien.</span>
+      <span lang="zh-Hant">zinc 以 MIT 授權，作者 Zien。</span>
+    </p>
+    <ul class="foot-links">
+      <li><a href="https://github.com/zien0709/zinc" rel="noopener">GitHub</a></li>
+      <li><a href="https://github.com/zien0709/zinc/releases" rel="noopener">Releases</a></li>
+      <li><a href="https://pypi.org/project/zinc-link/" rel="noopener">PyPI</a></li>
+      <li><a href="https://github.com/zien0709/zinc/blob/main/CONTRIBUTING.md" rel="noopener"><span lang="en">Contributing</span><span lang="zh-Hant">貢獻指南</span></a></li>
+      <li><a href="https://github.com/zien0709/zinc/blob/main/LICENSE" rel="noopener"><span lang="en">License</span><span lang="zh-Hant">授權</span></a></li>
+      <li><a href="https://github.com/zien0709/zinc/issues" rel="noopener"><span lang="en">Report a problem</span><span lang="zh-Hant">回報問題</span></a></li>
+    </ul>
+    <p class="foot-priv">
+      <span lang="en">This page loads nothing from anywhere else: no analytics, no cookies, no fonts or scripts from a CDN. Your language and theme choice stays in your own browser. The only thing here that expires is your link.</span>
+      <span lang="zh-Hant">這個頁面不會從別的地方載入任何東西：沒有分析工具、沒有 cookie，字型和程式都不是從 CDN 來的。你選的語言和主題只存在你自己的瀏覽器裡。這裡唯一會過期的，是你的連結。</span>
+    </p>
+  </div>
+</footer>
+
 </body>
 </html>
