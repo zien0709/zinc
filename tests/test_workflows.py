@@ -270,7 +270,7 @@ def test_the_workflow_writes_every_report_file_the_report_reads_and_under_the_sa
     reads = set(re.findall(r'"([A-Za-z0-9_.-]+\.(?:json|txt))"', (TOOLS / "report.py").read_text(encoding="utf-8")))
     assert {"bandit.json", "pip-audit.json", "pip-audit-floor.json", "vermin.txt", "sbom.cdx.json", "live-check.json",
             "mutation.json", "smoke-wheel.json", "coverage.json"} <= reads
-    for name in sorted(reads - {"plan.json"}):
+    for name in sorted(reads - {"plan.json", "ci-summary.json"}):       # ci-summary.json is written BY the report, not read from the jobs
         assert name in TEXT, f"report.py reads {name} but nothing in the workflow writes it"
     assert "PLAN_JSON: reports/plan.json" in TEXT and "--plan reports/plan.json" in TEXT
 

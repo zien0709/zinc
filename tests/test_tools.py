@@ -553,3 +553,112 @@ def test_a_run_that_skipped_some_mutants_says_how_many_and_does_not_count_them_a
     assert {r["id"]: r["status"] for r in data["results"]} == {"T1": "killed", "T2": "SKIPPED"}
 
 
+def test_the_report_says_when_some_mutants_needed_a_browser_and_were_not_run(tmp_path):
+    for skipped, shown in ((0, False), (3, True)):
+        reports = tmp_path / f"r{skipped}"
+        reports.mkdir()
+        (reports / "mutation.json").write_text(json.dumps({"total": 5, "caught": 5, "needs_attention": 0, "skipped": skipped, "results": []}))
+        status, summary, body = report.section_mutation(reports, {"run_mutation": True})
+        assert ("3 more need a browser and were not run" in summary) is shown, summary
+        assert summary.startswith("5/5 deliberate bugs were caught")
+
+
+# ======================================== ci-summary.json (what the website reads) ========================================
+def run_main(d, reports, assets, plan_, **extra):
+    (reports / "plan.json").write_text(json.dumps(plan_))
+    args = ["--reports", str(reports), "--assets", str(assets), "--plan", str(reports / "plan.json"),
+            "--out", str(d / "REPORT.md"), "--sums", str(d / "SHA256SUMS.txt"), "--tag", "v0.1.0", "--sha", "abcdef1234567890",
+            "--repo", "me/zinc", "--run-url", "https://github.com/me/zinc/actions/runs/99"]
+    for k, v in extra.items():
+        args += [f"--{k}", v]
+    return report.main(args)
+
+
+def summary_of(assets):
+    return json.loads((assets / report.SUMMARY_NAME).read_text(encoding="utf-8"))
+
+
+def test_the_release_run_writes_a_summary_for_machines_next_to_the_assets(tmp_path):
+    reports, assets, plan_ = fixture_run(tmp_path)
+    assert run_main(tmp_path, reports, assets, plan_) == 0
+    got = summary_of(assets)
+    assert got["schema"] == 1 and got["tag"] == "v0.1.0" and got["commit"] == "abcdef1234567890"
+    assert got["run_url"] == "https://github.com/me/zinc/actions/runs/99" and got["overall"] == "warnings"
+    by = {a["id"]: a for a in got["areas"]}
+    assert [a["id"] for a in got["areas"]] == ["tests", "package", "executables", "mutation", "live", "security"]
+    assert {k: v["verdict"] for k, v in by.items()} == {"tests": "ok", "package": "skip", "executables": "warn", "mutation": "ok",
+                                                        "live": "warn", "security": "warn"}
+    assert by["tests"]["facts"] == {"runs": 1164, "failed": 0, "jobs": 2, "missing_jobs": 0, "coverage": 96.4}
+    assert by["executables"]["facts"] == {"ok": 1, "expected": 2, "failed": 0, "warnings": 1}
+    assert by["mutation"]["facts"] == {"caught": 1, "total": 1, "survivors": 0}
+    assert by["live"]["facts"] == {"passed": 1, "failed": 1, "skipped": 0}
+    assert by["security"]["facts"] == {"bandit": {"high": 0, "medium": 1, "low": 0}, "pip_audit": {"vulnerable": 0, "packages": 1},
+                                       "python_floor": "3.8"}
+    assert by["package"]["facts"] == {}
+
+
+def test_the_overall_word_is_blocked_warnings_ready_or_unchecked(tmp_path):
+    reports, assets, plan_ = fixture_run(tmp_path, test_fail=True)
+    run_main(tmp_path, reports, assets, plan_)
+    assert summary_of(assets)["overall"] == "blocked"
+    d = sub(tmp_path, "clean")
+    reports, assets, plan_ = fixture_run(d, nuitka_ok=True, live_fail=False)
+    (reports / "bandit.json").write_text(json.dumps({"results": []}))
+    (reports / "vermin.txt").write_text("Minimum required versions: 3.10\n")
+    run_main(d, reports, assets, plan_)
+    assert summary_of(assets)["overall"] == "ready"
+    d = sub(tmp_path, "empty")
+    (d / "reports").mkdir()
+    assert report.main(["--reports", str(d / "reports"), "--assets", str(d / "assets"), "--out", str(d / "R.md"),
+                        "--sums", str(d / "S.txt"), "--tag", "v1"]) == 0
+    assert summary_of(d / "assets")["overall"] == "unchecked", "a run that checked nothing must not read as ready"
+
+
+def test_the_summary_is_covered_by_the_checksums_and_listed_in_the_report(tmp_path):
+    import hashlib
+    reports, assets, plan_ = fixture_run(tmp_path)
+    run_main(tmp_path, reports, assets, plan_)
+    digest = hashlib.sha256((assets / report.SUMMARY_NAME).read_bytes()).hexdigest()
+    assert f"{digest}  {report.SUMMARY_NAME}" in (tmp_path / "SHA256SUMS.txt").read_text().splitlines()
+    assert digest in (tmp_path / "REPORT.md").read_text()
+
+
+def test_the_summary_is_never_mistaken_for_an_executable_even_on_a_second_run(tmp_path):
+    reports, assets, plan_ = fixture_run(tmp_path)
+    plan_.pop("expected_assets")                                 # the fallback: "every file in assets is expected"
+    plan_["build_matrix"] = []
+    for _ in range(2):                                           # the second run finds the first run's ci-summary.json
+        run_main(tmp_path, reports, assets, plan_)
+        assert summary_of(assets)["areas"][2]["facts"]["expected"] == 1
+    assert report.SUMMARY_NAME not in (tmp_path / "REPORT.md").read_text().split("## Executables")[1].split("## Mutation")[0]
+
+
+def test_no_sentence_from_a_tool_can_reach_the_summary(tmp_path):
+    reports, assets, plan_ = fixture_run(tmp_path, survivors=True)
+    evil = "<script>alert(1)</script>"
+    (reports / "mutation.json").write_text(json.dumps({"total": 2, "caught": 1, "results": [
+        {"id": "L7", "status": "SURVIVED", "info": evil, "file": evil, "bug": evil}]}))
+    (reports / "bandit.json").write_text(json.dumps({"results": [{"issue_severity": "HIGH", "filename": evil, "line_number": 1,
+                                                                     "test_id": evil, "issue_text": evil}]}))
+    (reports / "live-check.json").write_text(json.dumps({"steps": [{"name": evil, "status": "failed", "detail": evil, "seconds": 1}],
+                                                        "facts": {evil: evil}}))
+    run_main(tmp_path, reports, assets, plan_)
+    text = (assets / report.SUMMARY_NAME).read_text()
+    assert "script" not in text and "alert" not in text
+    words = set()
+
+    def walk(x):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                words.add(k)
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+        elif isinstance(x, str):
+            words.add(x)
+    walk(json.loads(text)["areas"])
+    assert words <= {"id", "verdict", "facts", "tests", "package", "executables", "mutation", "live", "security", "ok", "warn", "bad", "skip",
+                     "runs", "failed", "jobs", "missing_jobs", "coverage", "wheel", "sdist", "smoke_ok", "warnings", "expected", "caught",
+                     "total", "survivors", "passed", "skipped", "bandit", "high", "medium", "low", "pip_audit", "vulnerable", "packages",
+                     "pip_audit_floor", "python_floor", "sbom", "3.8"}, words

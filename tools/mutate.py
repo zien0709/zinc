@@ -265,6 +265,13 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
      ["tests/test_tools.py", "-k", "mutant_is_killed or skipped_some_mutants"]),
     ("MU3", "tools/mutate.py", "    ran = len(items) - skipped\n", "    ran = len(items)\n", "skipped mutants are counted as caught",
      ["tests/test_tools.py", "-k", "mutant_is_killed or skipped_some_mutants"]),
+    # ---- ci-summary.json ----
+    ("RS1", "tools/report.py", '"REPORT.md", "SHA256SUMS.txt", SUMMARY_NAME)', '"REPORT.md", "SHA256SUMS.txt")', "the summary file is mistaken for an executable that was never built",
+     ["tests/test_tools.py", "-k", "summary or overall_word"]),
+    ("RS2", "tools/report.py", '"unchecked" if set(verdicts.values()) == {SKIP} else', '"unchecked" if False else', "a run that checked nothing says it is ready",
+     ["tests/test_tools.py", "-k", "summary or overall_word"]),
+    ("RS3", "tools/report.py", '"overall": "blocked" if blockers else (', '"overall": "warnings" if False else (', "a blocked release is summarised as something milder",
+     ["tests/test_tools.py", "-k", "summary or overall_word"]),
 ]
 
 
