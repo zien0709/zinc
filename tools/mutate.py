@@ -247,6 +247,11 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ("CR19", "zinc/server.py", 'if base.crawler_policy == "deny":\n            resp.headers["X-Robots-Tag"]', 'if False:\n            resp.headers["X-Robots-Tag"]',
      "no response says noindex", CRAWL),
     ("CR20", "zinc/server.py", '"noindex, nofollow, noarchive"', '"noarchive"', "the noindex header says only noarchive", CRAWL),
+    # ---- the new-link form ----
+    ("TU1", "zinc/tui.py", 'AUTO_FOCUS = "#targets"', "AUTO_FOCUS = None", "the new-link form opens with no field focused, so typing goes nowhere",
+     ["tests/test_tui.py", "-k", "enter_in_a_field"]),
+    ("TU2", "zinc/tui.py", '        e.stop()\n        self._submit()', "        e.stop()", "Enter in a field of the new-link form does nothing",
+     ["tests/test_tui.py", "-k", "enter_in_a_field"]),
 ]
 
 

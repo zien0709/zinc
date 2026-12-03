@@ -53,6 +53,7 @@ class NewLink(ModalScreen[Optional[dict]]):
     """The creation form. `kind`: "new" | "clone" (prefilled, gets a new URL) | "edit" (a live link: URL, token and
     stats stay, only what it does changes)."""
     BINDINGS = [Binding("escape", "cancel", "取消")]
+    AUTO_FOCUS = "#targets"                                                 # otherwise the scroll box around the fields has focus and typing goes nowhere
     TITLES = {"new": "新增長連結", "clone": "複製連結（會有新網址）", "edit": "改目標（網址不變）"}
 
     def __init__(self, settings: Optional[Settings] = None, prefill: Optional[dict] = None, kind: str = "new",
@@ -109,6 +110,14 @@ class NewLink(ModalScreen[Optional[dict]]):
         if e.button.id == "cancel":
             self.dismiss(None)   # no `return self.dismiss(...)`: Textual would await it inside the handler
             return
+        self._submit()
+
+    def on_input_submitted(self, e: Input.Submitted) -> None:
+        """Enter in any field does what the create/save button does."""
+        e.stop()
+        self._submit()
+
+    def _submit(self) -> None:
         q = lambda i: self.query_one(f"#{i}")  # noqa: E731
         keep = ""
         if self.kind == "edit" and not (self.query("#nopw") and q("nopw").value):

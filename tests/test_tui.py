@@ -109,6 +109,24 @@ def test_form_validation_keeps_dialog_open(tmp_path):
     drive(t, tmp_path)
 
 
+def test_enter_in_a_field_submits_the_form_like_the_create_button(tmp_path):
+    """The form used to ignore Enter, so the website's "press Enter" instruction was false for the real screen."""
+    async def t(app, pilot, store, *_):
+        await pilot.press("n")
+        await pilot.pause()
+        assert app.screen.focused is app.screen.query_one("#targets")      # the cursor is already where the address goes
+        await pilot.press("enter")                                          # nothing typed yet: same complaint as the button
+        await pilot.pause(0.3)
+        assert isinstance(app.screen, NewLink) and "至少要一個目標網址" in app.screen.query_one("#err").render().plain
+        assert store.list_links() == []
+        app.screen.query_one("#targets").value = "https://example.com"
+        app.screen.query_one("#targets").focus()
+        await pilot.press("enter")
+        assert await until(lambda: any(l.status == "live" for l in store.list_links()), pilot)
+        assert not isinstance(app.screen, NewLink)
+    drive(t, tmp_path)
+
+
 def test_blocked_target_asks_then_creates_only_when_confirmed(tmp_path):
     async def t(app, pilot, store, *_):
         await pilot.press("n")
