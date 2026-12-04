@@ -176,7 +176,7 @@ def test_minimal_and_safe_presets_do_what_they_say():
 def test_file_stores_only_changes_privately_and_roundtrips(tmp_path):
     p = tmp_path / "z" / "config.json"
     save_settings(Settings(theme="dark", vt_key="K" * 12, l0_levels={"https": "block"}), p)
-    data = json.loads(p.read_text())
+    data = json.loads(p.read_text(encoding="utf-8"))
     assert data == {"_version": 1, "theme": "dark", "vt_key": "K" * 12, "l0_levels": {"https": "block"}}
     if sys.platform != "win32":
         assert stat.S_IMODE(os.stat(p).st_mode) == 0o600
@@ -186,12 +186,12 @@ def test_file_stores_only_changes_privately_and_roundtrips(tmp_path):
 
 def test_bad_file_values_fall_back_to_default_with_a_warning(tmp_path):
     p = tmp_path / "c.json"
-    p.write_text(json.dumps({"theme": "pink", "type_speed_ms": 80, "mystery": 1, "_version": 1}))
+    p.write_text(json.dumps({"theme": "pink", "type_speed_ms": 80, "mystery": 1, "_version": 1}), encoding="utf-8")
     s, warns = load_settings_with_warnings(p, env={})
     assert s.theme == "auto" and s.type_speed_ms == 80
     assert any("pink" in w for w in warns) and any("mystery" in w for w in warns) and len(warns) == 2
     for body, needle in (("not json", "讀不了"), ("[1, 2]", "JSON 物件")):
-        p.write_text(body)
+        p.write_text(body, encoding="utf-8")
         s, warns = load_settings_with_warnings(p, env={})
         assert s.to_dict(True) == {} and needle in warns[0]
     s, warns = load_settings_with_warnings(tmp_path / "missing.json", env={})
@@ -204,7 +204,7 @@ def test_every_option_can_come_from_the_environment_and_bad_env_is_ignored(tmp_p
     s, warns = load_settings_with_warnings(tmp_path / "x.json", env={"ZINC_THEME": "pink", "ZINC_VT_KEY": "abc"})
     assert s.theme == "auto" and s.vt_key == "abc" and len(warns) == 1 and "ZINC_THEME" in warns[0]
     p = tmp_path / "y.json"
-    p.write_text(json.dumps({"theme": "light"}))
+    p.write_text(json.dumps({"theme": "light"}), encoding="utf-8")
     assert load_settings(p, env={"ZINC_THEME": "dark"}).theme == "dark"       # env beats file
     assert load_settings(p, env={"ZINC_THEME": ""}).theme == "light"           # empty env var is not an override
 

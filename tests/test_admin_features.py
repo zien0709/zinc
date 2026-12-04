@@ -165,7 +165,7 @@ def test_export_of_a_link_with_no_visitors_is_still_valid(tmp_path):
     link = store.create_link(LinkSpec(mode="plain", variants=[Variant("A", A)]), None, None, now=NOW)
     csv_path, json_path = export_link(store, store.get_link(link.id), tmp_path, NOW)
     assert csv_path.read_text(encoding="utf-8-sig").strip() == ",".join(COLUMNS)
-    assert json.loads(json_path.read_text())["stats"]["opens"] == 0 and json.loads(json_path.read_text())["expires_utc"] is None
+    assert json.loads(json_path.read_text(encoding="utf-8"))["stats"]["opens"] == 0 and json.loads(json_path.read_text(encoding="utf-8"))["expires_utc"] is None
 
 
 def test_exporting_twice_overwrites_instead_of_piling_up(tmp_path):
@@ -191,7 +191,7 @@ def test_export_key_uses_the_export_dir_setting_and_falls_back_to_the_working_fo
         assert (tmp_path / "custom" / "exports" / f"zinc-{link.id}-summary.json").exists()
         assert any("已匯出" in m and "custom" in m for m in notes(app))
         blocker = tmp_path / "not-a-folder"                                       # a file where a folder is needed: unwritable on every OS
-        blocker.write_text("x")
+        blocker.write_text("x", encoding="utf-8")
         s.export_dir = str(blocker / "exports")
         await pilot.press("x")
         await pilot.pause(0.3)

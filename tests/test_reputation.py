@@ -383,9 +383,9 @@ def test_settings_file_is_private_roundtrips_and_env_overrides(tmp_path):
     got = load_settings(p, env={})
     assert (got.vt_key, got.blocklist, got.vt_malicious_block) == (KEY, ["evil.example"], 5)
     assert load_settings(p, env={"ZINC_VT_KEY": "from-env"}).vt_key == "from-env"
-    p.write_text('{"vt_key": "x", "bogus": 1}')
+    p.write_text('{"vt_key": "x", "bogus": 1}', encoding="utf-8")
     assert load_settings(p, env={}).vt_key == "x"
-    p.write_text("not json")
+    p.write_text("not json", encoding="utf-8")
     assert load_settings(p, env={}).vt_key == ""
 
 

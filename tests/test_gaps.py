@@ -303,7 +303,7 @@ def test_list_and_map_settings_round_trip_through_their_text_form():
 def run_cli(*args, env=None):
     e = {**os.environ, "PYTHONPATH": str(ROOT), **(env or {})}
     return subprocess.run([sys.executable, "-m", "zinc", *args], cwd=ROOT, env=e, capture_output=True, text=True,
-                          timeout=60)
+                          timeout=60, encoding="utf-8")
 
 
 def test_cli_prints_the_version_the_config_path_and_the_settings_help(tmp_path):
@@ -367,7 +367,7 @@ def test_copy_rescan_and_a_failed_qr_save_each_tell_the_user(tmp_path):
         await pilot.pause(0.3)
         assert seen == [link.id]
         blocker = tmp_path / "not-a-folder"
-        blocker.write_text("x")
+        blocker.write_text("x", encoding="utf-8")
         s.apply({"qr_export_dir": str(blocker / "sub")})            # cannot mkdir under a regular file
         await pilot.press("s")
         await pilot.pause()

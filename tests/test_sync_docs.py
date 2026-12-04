@@ -54,14 +54,14 @@ def test_every_copy_in_the_repository_is_in_step():
 
 
 def test_the_command_line_check_passes_and_a_stale_copy_makes_it_fail(repo):
-    ok = subprocess.run([sys.executable, str(ROOT / "tools" / "sync_docs.py"), "--check"], capture_output=True, text=True, timeout=60)
+    ok = subprocess.run([sys.executable, str(ROOT / "tools" / "sync_docs.py"), "--check"], capture_output=True, text=True, timeout=60, encoding="utf-8")
     assert ok.returncode == 0, ok.stderr
     edit(repo, "README.md", lambda t: t.replace("| language |", "| LANGUAGE |", 1))
-    bad = subprocess.run([sys.executable, str(ROOT / "tools" / "sync_docs.py"), "--check", "--root", str(repo)], capture_output=True, text=True, timeout=60)
+    bad = subprocess.run([sys.executable, str(ROOT / "tools" / "sync_docs.py"), "--check", "--root", str(repo)], capture_output=True, text=True, timeout=60, encoding="utf-8")
     assert bad.returncode == 1 and "out of date: README.md" in bad.stdout and "sync_docs.py" in bad.stderr
-    fixed = subprocess.run([sys.executable, str(ROOT / "tools" / "sync_docs.py"), "--root", str(repo)], capture_output=True, text=True, timeout=60)
+    fixed = subprocess.run([sys.executable, str(ROOT / "tools" / "sync_docs.py"), "--root", str(repo)], capture_output=True, text=True, timeout=60, encoding="utf-8")
     assert fixed.returncode == 0 and "updated: README.md" in fixed.stdout
-    again = subprocess.run([sys.executable, str(ROOT / "tools" / "sync_docs.py"), "--check", "--root", str(repo)], capture_output=True, text=True, timeout=60)
+    again = subprocess.run([sys.executable, str(ROOT / "tools" / "sync_docs.py"), "--check", "--root", str(repo)], capture_output=True, text=True, timeout=60, encoding="utf-8")
     assert again.returncode == 0
 
 

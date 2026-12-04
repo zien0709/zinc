@@ -460,13 +460,13 @@ def test_script_fetches_only_its_own_data_file_and_validates_what_it_renders():
 # ------------------------------------------------------------------ script.js itself
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 def test_script_is_valid_javascript():
-    r = subprocess.run(["node", "--check", str(DOCS / "script.js")], capture_output=True, text=True, timeout=30)
+    r = subprocess.run(["node", "--check", str(DOCS / "script.js")], capture_output=True, text=True, timeout=30, encoding="utf-8")
     assert r.returncode == 0, r.stderr
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 def test_the_pure_helpers_in_script_js_behave():
-    r = subprocess.run(["node", str(ROOT / "tests" / "site_pure.js")], capture_output=True, text=True, timeout=60)
+    r = subprocess.run(["node", str(ROOT / "tests" / "site_pure.js")], capture_output=True, text=True, timeout=60, encoding="utf-8")
     assert r.returncode == 0, (r.stdout + r.stderr)[-1500:]
     assert "all assertions passed" in r.stdout
 
@@ -571,7 +571,7 @@ def test_the_page_and_the_report_tool_agree_on_the_words_of_the_release_summary(
     """script.js says verdicts, overall words and area ids; tools/site_data.py and tools/report.py write them. All three must match."""
     import report
     r = subprocess.run(["node", "-e", "const z=require(process.argv[1]);console.log(JSON.stringify({o:Object.keys(z.CI_OVERALL),v:Object.keys(z.CI_VERDICTS),a:z.CI_ORDER}))",
-                        str(DOCS / "script.js")], capture_output=True, text=True, timeout=30)
+                        str(DOCS / "script.js")], capture_output=True, text=True, timeout=30, encoding="utf-8")
     js = json.loads(r.stdout)
     assert js["o"] == list(site_data.CI_OVERALL) and js["v"] == list(site_data.CI_VERDICTS)
     assert js["a"] == list(report.AREA_ID.values()) and set(js["v"]) == set(report.VERDICT_WORD.values())

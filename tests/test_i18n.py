@@ -137,7 +137,7 @@ def test_the_key_made_in_python_and_the_key_made_by_the_page_are_the_same():
                "x<!-- sync:tests -->728<!-- /sync:tests -->y", "<b>What is real:</b> the keys", "  lead and trail  ", "<br/>", "a b"]
     script = ("const z=require(process.argv[1]);const s=JSON.parse(process.argv[2]);"
               "console.log(JSON.stringify(s.map(x=>{const b=z.i18nBare(x);return [b,z.i18nKey(b)]})))")
-    out = subprocess.run([node, "-e", script, str(ROOT / "docs" / "script.js"), json.dumps(samples)], capture_output=True, text=True, timeout=30)
+    out = subprocess.run([node, "-e", script, str(ROOT / "docs" / "script.js"), json.dumps(samples)], capture_output=True, text=True, timeout=30, encoding="utf-8")
     assert out.returncode == 0, out.stderr
     got = json.loads(out.stdout)
     for x, (b, k) in zip(samples, got):
@@ -149,7 +149,7 @@ def test_the_key_made_in_python_and_the_key_made_by_the_page_are_the_same():
 def test_the_page_only_accepts_tags_that_look_like_language_tags_and_are_not_built_in():
     script = ("const z=require(process.argv[1]);console.log(JSON.stringify(JSON.parse(process.argv[2]).map(t=>[z.validTag(t),z.pickOverlay(t)])))")
     tags = ["ja", "ko", "de", "pt-BR", "fr-CA", "qps-ploc", "en", "zh-Hant", "EN", "j", "../x", "ja/../en", "a b", "", "ja-", "ja\n", "javascript:alert(1)", "xx-<b>"]
-    out = subprocess.run([node, "-e", script, str(ROOT / "docs" / "script.js"), json.dumps(tags)], capture_output=True, text=True, timeout=30)
+    out = subprocess.run([node, "-e", script, str(ROOT / "docs" / "script.js"), json.dumps(tags)], capture_output=True, text=True, timeout=30, encoding="utf-8")
     got = dict(zip(tags, json.loads(out.stdout)))
     for ok in ("ja", "ko", "de", "pt-BR", "fr-CA", "qps-ploc"):
         assert got[ok] == [True, ok], ok
@@ -365,9 +365,9 @@ def test_the_real_page_translates_what_people_read_and_not_what_script_rewrites(
 
 def test_the_command_line_has_all_the_commands_the_contributing_guide_names():
     for cmd in ("new", "update", "check", "list", "pseudo"):
-        r = subprocess.run([sys.executable, str(ROOT / "tools" / "i18n.py"), cmd, "--help"], capture_output=True, text=True, timeout=30)
+        r = subprocess.run([sys.executable, str(ROOT / "tools" / "i18n.py"), cmd, "--help"], capture_output=True, text=True, timeout=30, encoding="utf-8")
         assert r.returncode == 0, cmd
-    r = subprocess.run([sys.executable, str(ROOT / "tools" / "i18n.py"), "check"], capture_output=True, text=True, timeout=60)
+    r = subprocess.run([sys.executable, str(ROOT / "tools" / "i18n.py"), "check"], capture_output=True, text=True, timeout=60, encoding="utf-8")
     assert r.returncode == 0, r.stderr
 
 
@@ -436,7 +436,7 @@ def test_the_page_refuses_a_tag_with_an_attribute_however_it_is_spelled_and_acce
                 "<code>zinc</code>、<a>倉庫</a>", "<span>x</span>"]
     script = "const z=require(process.argv[1]);console.log(JSON.stringify(JSON.parse(process.argv[2]).map(t=>z.hasAttrs(t))))"
     for group, expected in ((refused, True), (accepted, False)):
-        out = subprocess.run([node, "-e", script, str(ROOT / "docs" / "script.js"), json.dumps(group)], capture_output=True, text=True, timeout=30)
+        out = subprocess.run([node, "-e", script, str(ROOT / "docs" / "script.js"), json.dumps(group)], capture_output=True, text=True, timeout=30, encoding="utf-8")
         assert out.returncode == 0, out.stderr
         assert dict(zip(group, json.loads(out.stdout))) == {t: expected for t in group}
         for t in group:                                                             # the tool's own check says the same about every one of them

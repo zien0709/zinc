@@ -132,7 +132,7 @@ def test_the_flags_the_workflow_passes_exist_in_the_tool():
         m = re.match(r"python (tools/\w+\.py)(.*)", line.strip())
         if not m:
             continue
-        helptext = subprocess.run([sys.executable, str(ROOT / m.group(1)), "--help"], capture_output=True, text=True, timeout=60).stdout
+        helptext = subprocess.run([sys.executable, str(ROOT / m.group(1)), "--help"], capture_output=True, text=True, timeout=60, encoding="utf-8").stdout
         for flag in re.findall(r"(--[a-z][a-z-]*)", m.group(2)):
             assert flag in helptext, f"{flag} is not an option of {m.group(1)}"
             seen += 1

@@ -223,7 +223,7 @@ def test_every_tool_the_workflow_calls_exists_and_understands_every_flag_given_t
             flags |= set(re.findall(r"(--[a-z][a-z-]*)", e))
         if not flags:
             continue
-        helptext = subprocess.run([sys.executable, str(path), "--help"], capture_output=True, text=True, timeout=60).stdout
+        helptext = subprocess.run([sys.executable, str(path), "--help"], capture_output=True, text=True, timeout=60, encoding="utf-8").stdout
         for flag in flags:
             assert flag in helptext, f"{job}: {tool}.py has no {flag}"
     assert seen == {"ci_plan", "floor_requirements", "mutate", "live_check", "smoke", "build_binary", "assemble", "report"}

@@ -34,7 +34,7 @@ def py(fn, *args, **kw):
 def run_js(tmp_path, cases):
     f = tmp_path / "cases.json"
     f.write_text(json.dumps([[c[0], c[1]] for c in cases], ensure_ascii=False), encoding="utf-8")
-    r = subprocess.run(["node", str(ROOT / "tests" / "sim_parity.js"), str(f)], capture_output=True, text=True, timeout=120)
+    r = subprocess.run(["node", str(ROOT / "tests" / "sim_parity.js"), str(f)], capture_output=True, text=True, timeout=120, encoding="utf-8")
     assert r.returncode == 0, r.stderr[-1500:]
     return json.loads(r.stdout)
 

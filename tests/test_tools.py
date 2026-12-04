@@ -80,9 +80,9 @@ def test_the_plan_can_also_be_written_as_json_for_the_final_report(tmp_path, mon
     assert not (tmp_path / "plan.json").exists()
     monkeypatch.setenv("PLAN_JSON", str(tmp_path / "plan.json"))
     ci_plan.main()
-    saved = json.loads((tmp_path / "plan.json").read_text())
+    saved = json.loads((tmp_path / "plan.json").read_text(encoding="utf-8"))
     assert saved["run_release"] is True and saved["test_matrix"] == plan(event="push", ref="refs/tags/v2.0.0")["test_matrix"]
-    assert "run_release=true" in (tmp_path / "out.txt").read_text()
+    assert "run_release=true" in (tmp_path / "out.txt").read_text(encoding="utf-8")
 
 
 def test_skip_leaves_things_out_even_on_a_release_and_a_typo_is_an_error():
@@ -144,7 +144,7 @@ def test_every_planned_build_is_something_build_binary_accepts():
 def test_outputs_are_written_as_key_value_lines_with_compact_json(tmp_path):
     out = tmp_path / "gh_output"
     ci_plan.write_outputs(plan(event="push", ref="refs/tags/v1.0.0"), str(out))
-    kv = dict(line.split("=", 1) for line in out.read_text().splitlines())
+    kv = dict(line.split("=", 1) for line in out.read_text(encoding="utf-8").splitlines())
     assert kv["run_release"] == "true" and kv["mode"] == "release"
     assert json.loads(kv["test_matrix"])[0]["python"] == "3.10" and " " not in kv["test_matrix"]
 
@@ -161,9 +161,9 @@ def test_pyinstaller_recipe_is_the_verified_one():
 
 
 def test_the_launcher_imports_zinc_as_a_package_so_relative_imports_work():
-    text = (ROOT / "packaging" / "entry.py").read_text()
+    text = (ROOT / "packaging" / "entry.py").read_text(encoding="utf-8")
     assert "from zinc.__main__ import main" in text
-    assert "from ." in (ROOT / "zinc" / "__main__.py").read_text()          # that is WHY the launcher exists
+    assert "from ." in (ROOT / "zinc" / "__main__.py").read_text(encoding="utf-8")          # that is WHY the launcher exists
 
 
 def test_nuitka_recipe_uses_the_current_flag_style_and_includes_the_ui_toolkit():
@@ -179,7 +179,7 @@ def test_folder_builds_are_zipped_under_one_folder_keeping_the_executable_bit(tm
     folder = tmp_path / "dist"
     (folder / "lib").mkdir(parents=True)
     exe = folder / "zinc"
-    exe.write_text("#!/bin/sh\n")
+    exe.write_text("#!/bin/sh\n", encoding="utf-8")
     exe.chmod(0o755)
     (folder / "lib" / "x.bin").write_bytes(b"1")
     build_binary.zip_folder(folder, tmp_path / "out" / "zinc.zip")
@@ -283,7 +283,7 @@ def test_a_crashing_step_is_a_failing_step_not_a_crash():
 def test_the_real_zinc_passes_its_own_smoke_test():
     env = {**os.environ, "PYTHONPATH": str(ROOT)}
     r = subprocess.run([sys.executable, str(ROOT / "tools" / "smoke.py"), "--", sys.executable, "-m", "zinc"],
-                       cwd=ROOT, env=env, capture_output=True, text=True, timeout=120)
+                       cwd=ROOT, env=env, capture_output=True, text=True, timeout=120, encoding="utf-8")
     assert r.returncode == 0, r.stdout + r.stderr
     assert r.stdout.count("✅") == 5
 
@@ -306,25 +306,25 @@ def test_a_crashing_check_and_a_leaked_secret_are_both_contained():
 @pytest.mark.skipif(sys.platform == "win32", reason="uses a shell-script stand-in for cloudflared")
 def test_live_check_survives_a_cloudflared_whose_tunnels_never_answer_and_never_leaks_keys(tmp_path):
     wrapper = tmp_path / "cloudflared"
-    wrapper.write_text(f'#!/bin/sh\nexec {sys.executable} {FAKE_CF} "$@"\n')
+    wrapper.write_text(f'#!/bin/sh\nexec {sys.executable} {FAKE_CF} "$@"\n', encoding="utf-8")
     wrapper.chmod(0o755)
     out = tmp_path / "live.json"
     env = {**os.environ, "ZINC_VT_KEY": "vt-secret-key-123", "ZINC_PROVIDER_TIMEOUT_S": "3",
            "ZINC_WEBHOOK_URL": "https://hooks.example/very-secret-path"}
     r = subprocess.run([sys.executable, str(ROOT / "tools" / "live_check.py"), "--cloudflared", str(wrapper),
                         "--reach-within", "3", "--links", "2", "--json", str(out)],
-                       env=env, capture_output=True, text=True, timeout=120)
+                       env=env, capture_output=True, text=True, timeout=120, encoding="utf-8")
     assert r.returncode == 0, r.stdout + r.stderr                            # never fails the build unless --strict
-    data = json.loads(out.read_text())
+    data = json.loads(out.read_text(encoding="utf-8"))
     status = {s["name"]: s["status"] for s in data["steps"]}
     assert status["cloudflared-installed"] == "passed" and status["tunnel-starts"] == "passed"
     assert status["public-redirect"] == "failed"                             # the fake hostname does not exist
     assert status["hard-destroy-stops-answering"] == "skipped"               # nothing to compare when it never answered
     assert status["provider-safe-browsing"] == "skipped" and status["provider-urlhaus"] == "skipped"
-    blob = r.stdout + r.stderr + out.read_text()
+    blob = r.stdout + r.stderr + out.read_text(encoding="utf-8")
     assert "vt-secret-key-123" not in blob and "very-secret-path" not in blob
     strict = subprocess.run([sys.executable, str(ROOT / "tools" / "live_check.py"), "--skip-tunnel",
-                             "--skip-providers", "--strict"], env=env, capture_output=True, text=True, timeout=60)
+                             "--skip-providers", "--strict"], env=env, capture_output=True, text=True, timeout=60, encoding="utf-8")
     assert strict.returncode == 0                                            # nothing ran, nothing failed
 
 
@@ -336,35 +336,35 @@ def fixture_run(tmp_path, *, test_fail=False, drop_windows=False, nuitka_ok=Fals
 
     def junit(name, tests, failures=0, skipped=0):
         (reports / name).write_text(f'<?xml version="1.0"?><testsuites><testsuite name="pytest" tests="{tests}" '
-                                    f'failures="{failures}" errors="0" skipped="{skipped}"/></testsuites>')
+                                    f'failures="{failures}" errors="0" skipped="{skipped}"/></testsuites>', encoding="utf-8")
     junit("junit-ubuntu-latest-3.13.xml", 584, failures=2 if test_fail else 0, skipped=1)
     if not drop_windows:
         junit("junit-windows-latest-3.12.xml", 580)
-    (reports / "coverage.json").write_text(json.dumps({"totals": {"percent_covered": 96.4}}))
+    (reports / "coverage.json").write_text(json.dumps({"totals": {"percent_covered": 96.4}}), encoding="utf-8")
     plan_ = {"test_matrix": [{"os": "ubuntu-latest", "python": "3.13"}, {"os": "windows-latest", "python": "3.12"}],
              "expected_assets": ["zinc-linux-x64", "zinc-nuitka-linux-x64"],
              "build_matrix": [{"name": "zinc-linux-x64", "experimental": False}, {"name": "zinc-nuitka-linux-x64", "experimental": True}],
              "run_mutation": True, "run_live": True}
     (assets / "zinc-linux-x64").write_bytes(b"binary" * 1000)
-    (reports / "build-zinc-linux-x64.json").write_text(json.dumps({"tool": "pyinstaller", "tool_version": "6.1", "seconds": 61}))
+    (reports / "build-zinc-linux-x64.json").write_text(json.dumps({"tool": "pyinstaller", "tool_version": "6.1", "seconds": 61}), encoding="utf-8")
     good = {"ok": True, "steps": [{"name": "version", "status": "passed", "detail": "", "seconds": 1}]}
-    (reports / "smoke-zinc-linux-x64.json").write_text(json.dumps(good))
+    (reports / "smoke-zinc-linux-x64.json").write_text(json.dumps(good), encoding="utf-8")
     if nuitka_ok:
         (assets / "zinc-nuitka-linux-x64").write_bytes(b"n" * 10)
-        (reports / "smoke-zinc-nuitka-linux-x64.json").write_text(json.dumps(good))
+        (reports / "smoke-zinc-nuitka-linux-x64.json").write_text(json.dumps(good), encoding="utf-8")
     res = [{"id": "S1", "status": "killed", "info": "", "file": "zinc/server.py", "bug": "wrong suffix works"}]
     if survivors:
         res.append({"id": "L7", "status": "SURVIVED", "info": "", "file": "zinc/locale.py", "bug": "a | b order"})
-    (reports / "mutation.json").write_text(json.dumps({"total": len(res), "caught": 1, "needs_attention": len(res) - 1, "results": res}))
+    (reports / "mutation.json").write_text(json.dumps({"total": len(res), "caught": 1, "needs_attention": len(res) - 1, "results": res}), encoding="utf-8")
     steps = [{"name": "tunnel-starts", "status": "passed", "detail": "ok", "seconds": 5},
              {"name": "country-header", "status": "info", "detail": "none", "seconds": 0}]
     if live_fail:
         steps.append({"name": "public-redirect", "status": "failed", "detail": "never answered", "seconds": 90})
-    (reports / "live-check.json").write_text(json.dumps({"steps": steps, "facts": {"tunnel_start_s": 4.2}}))
+    (reports / "live-check.json").write_text(json.dumps({"steps": steps, "facts": {"tunnel_start_s": 4.2}}), encoding="utf-8")
     (reports / "bandit.json").write_text(json.dumps({"results": [
-        {"issue_severity": "MEDIUM", "filename": "zinc/x.py", "line_number": 3, "test_id": "B108", "issue_text": "tmp"}]}))
-    (reports / "pip-audit.json").write_text(json.dumps({"dependencies": [{"name": "aiohttp", "version": "3.9", "vulns": []}]}))
-    (reports / "vermin.txt").write_text("Minimum required versions: 3.8\n")
+        {"issue_severity": "MEDIUM", "filename": "zinc/x.py", "line_number": 3, "test_id": "B108", "issue_text": "tmp"}]}), encoding="utf-8")
+    (reports / "pip-audit.json").write_text(json.dumps({"dependencies": [{"name": "aiohttp", "version": "3.9", "vulns": []}]}), encoding="utf-8")
+    (reports / "vermin.txt").write_text("Minimum required versions: 3.8\n", encoding="utf-8")
     return reports, assets, plan_
 
 
@@ -373,7 +373,7 @@ def test_a_job_is_recognised_by_its_label_not_by_its_runner(tmp_path):
     plan_["test_matrix"].append({"os": "ubuntu-latest", "python": "3.13", "label": "ubuntu-floor", "floor": True})
     text, info = report.build_report(reports, assets, plan_, {})
     assert info["verdicts"]["Tests"] == "❌" and "| ubuntu-floor | 3.13 | – |" in text and "no report (job did not finish)" in text
-    (reports / "junit-ubuntu-floor-3.13.xml").write_text('<testsuites><testsuite tests="580" failures="0" errors="0" skipped="0"/></testsuites>')
+    (reports / "junit-ubuntu-floor-3.13.xml").write_text('<testsuites><testsuite tests="580" failures="0" errors="0" skipped="0"/></testsuites>', encoding="utf-8")
     text, info = report.build_report(reports, assets, plan_, {})
     assert info["verdicts"]["Tests"] == "✅" and "| ubuntu-floor | 3.13 | 580 |" in text and "no report" not in text
 
@@ -388,12 +388,12 @@ def test_the_python_package_is_checked_when_it_was_requested(tmp_path):
     (assets / "zinc_link-0.1.0-py3-none-any.whl").write_bytes(b"w")
     (assets / "zinc_link-0.1.0.tar.gz").write_bytes(b"s")
     (reports / "smoke-wheel.json").write_text(json.dumps({"ok": False, "steps": [
-        {"name": "tui-start-and-quit", "status": "failed", "detail": "", "seconds": 1}]}))
+        {"name": "tui-start-and-quit", "status": "failed", "detail": "", "seconds": 1}]}), encoding="utf-8")
     text, info = report.build_report(reports, assets, plan_, {})
     assert info["verdicts"]["Python package"] == "❌" and "failed its smoke test: tui-start-and-quit" in text
     assert "no wheel" not in text and "zinc_link-0.1.0-py3-none-any.whl" in text
     (reports / "smoke-wheel.json").write_text(json.dumps({"ok": True, "steps": [
-        {"name": "version", "status": "passed", "detail": "", "seconds": 1}]}))
+        {"name": "version", "status": "passed", "detail": "", "seconds": 1}]}), encoding="utf-8")
     text, info = report.build_report(reports, assets, plan_, {})
     assert info["verdicts"]["Python package"] == "✅" and "Problems" not in text
 
@@ -402,7 +402,7 @@ def test_a_vulnerable_old_dependency_floor_is_reported_by_name(tmp_path):
     reports, assets, plan_ = fixture_run(tmp_path)
     (reports / "pip-audit-floor.json").write_text(json.dumps({"dependencies": [
         {"name": "aiohttp", "version": "3.10.11", "vulns": [{"id": f"PYSEC-{i}"} for i in range(9)]},
-        {"name": "rich", "version": "13.9.4", "vulns": []}]}))
+        {"name": "rich", "version": "13.9.4", "vulns": []}]}), encoding="utf-8")
     text, _ = report.build_report(reports, assets, plan_, {})
     assert "OLDEST dependency versions" in text and "1 affected package(s) out of 2" in text
     assert "aiohttp 3.10.11: PYSEC-0, PYSEC-1, PYSEC-2, PYSEC-3, PYSEC-4, PYSEC-5 …" in text
@@ -419,7 +419,7 @@ def test_the_report_tells_github_whether_the_release_is_ready(tmp_path, monkeypa
     for broken, expect in ((True, "ready=false"), (False, "ready=true")):
         d = sub(tmp_path, f"run-{broken}")
         reports, assets, plan_ = fixture_run(d, test_fail=broken)
-        (reports / "plan.json").write_text(json.dumps(plan_))
+        (reports / "plan.json").write_text(json.dumps(plan_), encoding="utf-8")
         out = d / "gh-output"
         monkeypatch.setenv("GITHUB_OUTPUT", str(out))
         assert report.main(["--reports", str(reports), "--assets", str(assets), "--plan", str(reports / "plan.json"),
@@ -464,7 +464,7 @@ def test_an_executable_that_is_not_experimental_must_exist_and_pass_its_smoke_te
     assert report.build_report(reports, assets, plan_, {})[1]["verdicts"]["Executables"] == "❌"
     (assets / "zinc-linux-x64").write_bytes(b"x")
     (reports / "smoke-zinc-linux-x64.json").write_text(json.dumps({"ok": False, "steps": [
-        {"name": "tui-start-and-quit", "status": "failed", "detail": "", "seconds": 1}]}))
+        {"name": "tui-start-and-quit", "status": "failed", "detail": "", "seconds": 1}]}), encoding="utf-8")
     text, info = report.build_report(reports, assets, plan_, {})
     assert info["verdicts"]["Executables"] == "❌" and "tui-start-and-quit" in text
 
@@ -490,7 +490,7 @@ def test_checksums_cover_every_asset_and_match(tmp_path):
     (assets / "b.zip").write_bytes(b"hello")
     sums = tmp_path / "SHA256SUMS.txt"
     report.write_sums(assets, sums)
-    lines = dict(reversed(l.split("  ")) for l in sums.read_text().splitlines())
+    lines = dict(reversed(l.split("  ")) for l in sums.read_text(encoding="utf-8").splitlines())
     assert lines["b.zip"] == hashlib.sha256(b"hello").hexdigest() and set(lines) == {"b.zip", "zinc-linux-x64"}
     assert lines["b.zip"] in report.build_report(reports, assets, plan_, {})[0]
     assert report.main(["--reports", str(reports), "--assets", str(assets), "--plan", str(tmp_path / "none.json"),
@@ -568,7 +568,7 @@ def test_the_report_says_when_some_mutants_needed_a_browser_and_were_not_run(tmp
     for skipped, shown in ((0, False), (3, True)):
         reports = tmp_path / f"r{skipped}"
         reports.mkdir()
-        (reports / "mutation.json").write_text(json.dumps({"total": 5, "caught": 5, "needs_attention": 0, "skipped": skipped, "results": []}))
+        (reports / "mutation.json").write_text(json.dumps({"total": 5, "caught": 5, "needs_attention": 0, "skipped": skipped, "results": []}), encoding="utf-8")
         status, summary, body = report.section_mutation(reports, {"run_mutation": True})
         assert ("3 more need a browser and were not run" in summary) is shown, summary
         assert summary.startswith("5/5 deliberate bugs were caught")
@@ -576,7 +576,7 @@ def test_the_report_says_when_some_mutants_needed_a_browser_and_were_not_run(tmp
 
 # ======================================== ci-summary.json (what the website reads) ========================================
 def run_main(d, reports, assets, plan_, **extra):
-    (reports / "plan.json").write_text(json.dumps(plan_))
+    (reports / "plan.json").write_text(json.dumps(plan_), encoding="utf-8")
     args = ["--reports", str(reports), "--assets", str(assets), "--plan", str(reports / "plan.json"),
             "--out", str(d / "REPORT.md"), "--sums", str(d / "SHA256SUMS.txt"), "--tag", "v0.1.0", "--sha", "abcdef1234567890",
             "--repo", "me/zinc", "--run-url", "https://github.com/me/zinc/actions/runs/99"]
@@ -626,8 +626,8 @@ def test_the_overall_word_is_blocked_warnings_ready_or_unchecked(tmp_path):
     assert summary_of(assets)["overall"] == "blocked"
     d = sub(tmp_path, "clean")
     reports, assets, plan_ = fixture_run(d, nuitka_ok=True, live_fail=False)
-    (reports / "bandit.json").write_text(json.dumps({"results": []}))
-    (reports / "vermin.txt").write_text("Minimum required versions: 3.10\n")
+    (reports / "bandit.json").write_text(json.dumps({"results": []}), encoding="utf-8")
+    (reports / "vermin.txt").write_text("Minimum required versions: 3.10\n", encoding="utf-8")
     run_main(d, reports, assets, plan_)
     assert summary_of(assets)["overall"] == "ready"
     d = sub(tmp_path, "empty")
@@ -642,8 +642,8 @@ def test_the_summary_is_covered_by_the_checksums_and_listed_in_the_report(tmp_pa
     reports, assets, plan_ = fixture_run(tmp_path)
     run_main(tmp_path, reports, assets, plan_)
     digest = hashlib.sha256((assets / report.SUMMARY_NAME).read_bytes()).hexdigest()
-    assert f"{digest}  {report.SUMMARY_NAME}" in (tmp_path / "SHA256SUMS.txt").read_text().splitlines()
-    assert digest in (tmp_path / "REPORT.md").read_text()
+    assert f"{digest}  {report.SUMMARY_NAME}" in (tmp_path / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines()
+    assert digest in (tmp_path / "REPORT.md").read_text(encoding="utf-8")
 
 
 def test_the_summary_is_never_mistaken_for_an_executable_even_on_a_second_run(tmp_path):
@@ -653,20 +653,20 @@ def test_the_summary_is_never_mistaken_for_an_executable_even_on_a_second_run(tm
     for _ in range(2):                                           # the second run finds the first run's ci-summary.json
         run_main(tmp_path, reports, assets, plan_)
         assert summary_of(assets)["areas"][2]["facts"]["expected"] == 1
-    assert report.SUMMARY_NAME not in (tmp_path / "REPORT.md").read_text().split("## Executables")[1].split("## Mutation")[0]
+    assert report.SUMMARY_NAME not in (tmp_path / "REPORT.md").read_text(encoding="utf-8").split("## Executables")[1].split("## Mutation")[0]
 
 
 def test_no_sentence_from_a_tool_can_reach_the_summary(tmp_path):
     reports, assets, plan_ = fixture_run(tmp_path, survivors=True)
     evil = "<script>alert(1)</script>"
     (reports / "mutation.json").write_text(json.dumps({"total": 2, "caught": 1, "results": [
-        {"id": "L7", "status": "SURVIVED", "info": evil, "file": evil, "bug": evil}]}))
+        {"id": "L7", "status": "SURVIVED", "info": evil, "file": evil, "bug": evil}]}), encoding="utf-8")
     (reports / "bandit.json").write_text(json.dumps({"results": [{"issue_severity": "HIGH", "filename": evil, "line_number": 1,
-                                                                     "test_id": evil, "issue_text": evil}]}))
+                                                                     "test_id": evil, "issue_text": evil}]}), encoding="utf-8")
     (reports / "live-check.json").write_text(json.dumps({"steps": [{"name": evil, "status": "failed", "detail": evil, "seconds": 1}],
-                                                        "facts": {evil: evil}}))
+                                                        "facts": {evil: evil}}), encoding="utf-8")
     run_main(tmp_path, reports, assets, plan_)
-    text = (assets / report.SUMMARY_NAME).read_text()
+    text = (assets / report.SUMMARY_NAME).read_text(encoding="utf-8")
     assert "script" not in text and "alert" not in text
     words = set()
 

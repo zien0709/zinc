@@ -66,7 +66,7 @@ def test_edits_are_staged_until_save_then_applied_in_place_and_written_privately
         assert (s.vt_key, s.blocklist) == ("VT-KEY-1234567890", ["evil.example", "bad.example"])
         assert mgr.settings is s and mgr.reputation.s is s                   # providers see it without a restart
         cfg = tmp_path / "cfg.json"
-        saved = json.loads(cfg.read_text())
+        saved = json.loads(cfg.read_text(encoding="utf-8"))
         assert saved["vt_key"] == "VT-KEY-1234567890" and saved["blocklist"] == ["evil.example", "bad.example"]
         if sys.platform != "win32":
             assert stat.S_IMODE(os.stat(cfg).st_mode) == 0o600
@@ -154,7 +154,7 @@ def test_reset_puts_the_default_back_and_the_file_forgets_it(tmp_path):
         await click(pilot, "#reset")
         await click(pilot, "#ok")
         assert s.token_length == 12
-        assert "token_length" not in json.loads((tmp_path / "cfg.json").read_text())
+        assert "token_length" not in json.loads((tmp_path / "cfg.json").read_text(encoding="utf-8"))
     drive(t, tmp_path)
 
 

@@ -69,7 +69,7 @@ def test_preflight_flags_config_yaml(tmp_path, monkeypatch):
     monkeypatch.setenv("ZINC_CLOUDFLARED", FAKE)
     assert preflight(tmp_path) == []
     (tmp_path / ".cloudflared").mkdir()
-    (tmp_path / ".cloudflared" / "config.yaml").write_text("x")
+    (tmp_path / ".cloudflared" / "config.yaml").write_text("x", encoding="utf-8")
     assert any("config.yaml" in p for p in preflight(tmp_path))
 
 

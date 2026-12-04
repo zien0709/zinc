@@ -447,7 +447,7 @@ def test_default_cmd_uses_the_configured_path_and_appends_extra_args():
 def test_configured_path_and_extra_args_really_reach_the_process(tmp_path, monkeypatch):
     log = tmp_path / "args.txt"
     wrapper = tmp_path / "my-cloudflared"
-    wrapper.write_text(f'#!/bin/sh\necho "$@" > "{log}"\nexec "{sys.executable}" "{FAKE}" "$@"\n')
+    wrapper.write_text(f'#!/bin/sh\necho "$@" > "{log}"\nexec "{sys.executable}" "{FAKE}" "$@"\n', encoding="utf-8")
     wrapper.chmod(wrapper.stat().st_mode | stat.S_IEXEC)
     monkeypatch.setenv("ZINC_CLOUDFLARED", "/definitely/not/here")          # the setting must win over the env var
     s = Settings(cloudflared_path=str(wrapper), tunnel_extra_args=["--protocol", "http2"])
@@ -458,7 +458,7 @@ def test_configured_path_and_extra_args_really_reach_the_process(tmp_path, monke
         assert link.status == "live"
         await m.shutdown()
     run(go())
-    args = log.read_text().split()
+    args = log.read_text(encoding="utf-8").split()
     assert args[:2] == ["tunnel", "--no-autoupdate"] and args[-2:] == ["--protocol", "http2"]
 
 

@@ -55,7 +55,7 @@ def test_export_is_print_ready(tmp_path, ext):
         assert decode(img) == URL
         assert img.getpixel((0, 0)) == 255  # white quiet zone, not transparent or dark
     else:
-        svg = open(out).read()
+        svg = open(out, encoding="utf-8").read()
         # segno shortens colours to #fff/#000. Need an opaque white full-size background and black modules.
         assert 'fill="#fff"' in svg and 'stroke="#000"' in svg
         assert svg.index('fill="#fff"') < svg.index('stroke="#000"')  # background is painted first
