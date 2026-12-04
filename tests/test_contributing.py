@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import importlib.util
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -133,7 +134,10 @@ def test_the_checker_notices_a_mutant_environment_variable_that_the_tool_stopped
     for name in ("sync_docs.py", "site_data.py", "make_screens.py", "mutate.py"):
         (fake / name).write_text((ROOT / "tools" / name).read_text(encoding="utf-8").replace("MUTATE_JOBS", "OTHER_NAME"), encoding="utf-8")
     for rel in ("tests", "docs", "zinc"):
-        (tmp_path / rel).symlink_to(ROOT / rel, target_is_directory=True)
+        try:
+            (tmp_path / rel).symlink_to(ROOT / rel, target_is_directory=True)
+        except OSError:                           # Windows without Developer Mode may not make links: a copy is just as good here
+            shutil.copytree(ROOT / rel, tmp_path / rel, ignore=shutil.ignore_patterns("__pycache__"))
     assert any("MUTATE_JOBS" in p for p in problems(md, tmp_path))
 
 
