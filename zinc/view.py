@@ -37,7 +37,7 @@ def bars(data: dict[str, int], width: int = 12, top: int = 5) -> list[str]:
 
 
 def fmt_remaining(seconds: Optional[float]) -> str:
-    if seconds is None:
+    if seconds is None or not math.isfinite(seconds):         # no limit; or a link an older version saved with an infinite one
         return "∞"
     s = int(max(0, seconds))
     return f"{s // 3600}h{s % 3600 // 60:02d}m" if s >= 3600 else f"{s // 60:02d}:{s % 60:02d}"

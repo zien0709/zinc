@@ -1,6 +1,7 @@
 """SQLite persistence: links and hits. Only country codes and salted hashes are stored, never IPs."""
 from __future__ import annotations
 
+import math
 import secrets
 import sqlite3
 import threading
@@ -42,6 +43,12 @@ class Link:
         return None if self.expires_at is None else max(0.0, self.expires_at - now)
 
 
+def _need_finite(value: Optional[float], name: str) -> None:
+    """None means "no limit"; anything else has to be a real number. float() also reads "inf" and "nan"."""
+    if value is not None and not math.isfinite(value):
+        raise ValueError(f"{name} must be a finite number of seconds, got {value!r}")
+
+
 class Store:
     def __init__(self, path: str = ":memory:"):
         self._db = sqlite3.connect(path, check_same_thread=False)
@@ -59,6 +66,7 @@ class Store:
                     max_opens: Optional[int] = None, now: Optional[float] = None,
                     token_length: int = 12) -> Link:
         validate_spec(spec)
+        _need_finite(ttl_s, "ttl_s")
         now = time.time() if now is None else now
         link_id = secrets.token_hex(4)
         # the path secret; "/" is a decoy. A vanity token trades secrecy for a memorable link.
@@ -84,8 +92,11 @@ class Store:
 
     @staticmethod
     def _link(r: sqlite3.Row) -> Link:
+        expires = r["expires_at"]
+        if expires is not None and not math.isfinite(expires):   # saved by a version that took "inf": it never ends, so say so
+            expires = None
         return Link(r["id"], r["token"], LinkSpec.from_json(r["spec"]), r["status"],
-                    r["created_at"], r["expires_at"], r["max_opens"], r["hostname"], r["port"],
+                    r["created_at"], expires, r["max_opens"], r["hostname"], r["port"],
                     r["salt"], r["scan"], r["grace_until"], r["verdict"])
 
     # The only columns the setters below may touch. Column names cannot be bound as SQL parameters, so they are
@@ -116,9 +127,11 @@ class Store:
         self._update(link_id, verdict=verdict_json)
 
     def set_expiry(self, link_id: str, expires_at: Optional[float]) -> None:
+        _need_finite(expires_at, "expires_at")
         self._update(link_id, expires_at=expires_at)
 
     def extend(self, link_id: str, seconds: float, now: Optional[float] = None) -> None:
+        _need_finite(seconds, "seconds")
         link = self.get_link(link_id)
         if link is None:
             raise KeyError(link_id)

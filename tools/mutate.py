@@ -406,6 +406,13 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ("IF1", "zinc/view.py", "        if not math.isfinite(ttl_s):", "        if False:", "the form takes 'nan' as a lifetime, so the link is saved with no expiry date at all", ["tests/test_infinite_lifetime.py"]),
     ("IF2", "zinc/view.py", "        if ttl_s > MAX_TTL_DAYS * 86400:", "        if False:", "the form takes a lifetime of a million years, which later code cannot turn into a date", ["tests/test_infinite_lifetime.py"]),
     ("IF3", "zinc/view.py", "        if ttl_s > MAX_TTL_DAYS * 86400:", "        if ttl_s >= MAX_TTL_DAYS * 86400:", "a lifetime of exactly ten years is refused: the limit is off by one", ["tests/test_infinite_lifetime.py"]),
+    # ---- a link may not have an infinite lifetime, and one already saved is read as never ending (tests/test_infinite_lifetime.py) ----
+    ("IF4", "zinc/view.py", "    if seconds is None or not math.isfinite(seconds):", "    if seconds is None:", "the time left is shown with int(inf), and the table crashes on every refresh (issue #3)", ["tests/test_infinite_lifetime.py"]),
+    ("IF5", "zinc/store.py", "        if expires is not None and not math.isfinite(expires):", "        if False:", "a link saved with an infinite lifetime is read back as infinite, and visitors get an error page", ["tests/test_infinite_lifetime.py"]),
+    ("IF6", "zinc/store.py", "        _need_finite(ttl_s, \"ttl_s\")", "        pass", "a new link can be created with an infinite lifetime", ["tests/test_infinite_lifetime.py"]),
+    ("IF7", "zinc/store.py", "        _need_finite(expires_at, \"expires_at\")", "        pass", "an expiry can be moved to an infinite time", ["tests/test_infinite_lifetime.py"]),
+    ("IF8", "zinc/store.py", "        _need_finite(seconds, \"seconds\")", "        pass", "a link can be extended by an infinite number of seconds", ["tests/test_infinite_lifetime.py"]),
+    ("IF9", "zinc/store.py", "    if value is not None and not math.isfinite(value):", "    if False:", "the store's check for a finite number never refuses anything", ["tests/test_infinite_lifetime.py"]),
 ]
 
 
