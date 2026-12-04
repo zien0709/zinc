@@ -413,6 +413,11 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ("IF7", "zinc/store.py", "        _need_finite(expires_at, \"expires_at\")", "        pass", "an expiry can be moved to an infinite time", ["tests/test_infinite_lifetime.py"]),
     ("IF8", "zinc/store.py", "        _need_finite(seconds, \"seconds\")", "        pass", "a link can be extended by an infinite number of seconds", ["tests/test_infinite_lifetime.py"]),
     ("IF9", "zinc/store.py", "    if value is not None and not math.isfinite(value):", "    if False:", "the store's check for a finite number never refuses anything", ["tests/test_infinite_lifetime.py"]),
+    # ---- the mutation runner must see a user-installed pytest and must not call a missing one a catch (tests/test_tools.py) ----
+    ("RP1", "tools/mutate.py", "[sys.executable, \"-m\", \"pytest\", \"-x\", \"-q\"", "[sys.executable, \"-I\", \"-m\", \"pytest\", \"-x\", \"-q\"", "the runner starts its pytest in isolated mode again, so a pytest installed with pip install --user is invisible and every mutant looks killed", ["tests/test_tools.py::test_the_child_python_is_not_isolated_so_it_can_see_packages_installed_with_pip_install_user"]),
+    ("RP2", "tools/mutate.py", "if \"No module named pytest\" in out and not re.search(r\"\\b\\d+ (passed|failed|errors?|skipped)\\b\", out):", "if False:", "a Python without pytest makes every mutant look killed", ["tests/test_tools.py::test_a_python_without_pytest_gives_broken_never_killed"]),
+    # ---- (continued) a failing test that only mentions a missing pytest is not mistaken for one ----
+    ("RP3", "tools/mutate.py", "if \"No module named pytest\" in out and not re.search(r\"\\b\\d+ (passed|failed|errors?|skipped)\\b\", out):", "if \"No module named pytest\" in out:", "any test output that mentions a missing pytest turns the mutant into BROKEN, e.g. the runner's own tests", ["tests/test_tools.py::test_a_failing_test_that_merely_mentions_a_missing_pytest_is_still_just_killed"]),
 ]
 
 
@@ -433,7 +438,7 @@ def run_one(item) -> tuple[str, str, str]:
                 shutil.copy2(ROOT / extra, work / extra)
         (work / rel).write_text(src.replace(old, new), encoding="utf-8")
         try:
-            r = subprocess.run([sys.executable, "-I", "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", *tests],
+            r = subprocess.run([sys.executable, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", *tests],
                                cwd=work, capture_output=True, text=True, timeout=240, encoding="utf-8", errors="replace")
         except subprocess.TimeoutExpired:
             return mid, "killed", "timeout (a hang counts as caught)"
@@ -442,6 +447,8 @@ def run_one(item) -> tuple[str, str, str]:
             if re.search(r"\b\d+ skipped\b", out):                                   # (no browser, no node): nothing was checked
                 return mid, "SKIPPED", "its tests need a browser or node, which are not here"
             return mid, "BROKEN", "no test ran: the test list matches nothing"
+        if "No module named pytest" in out and not re.search(r"\b\d+ (passed|failed|errors?|skipped)\b", out):   # exit status 1 would read as "killed", and every mutant would be
+            return mid, "BROKEN", "this Python cannot import pytest, so nothing was tested"
         if r.returncode == 0:
             return mid, "SURVIVED", what
         first = next((ln for ln in out.splitlines() if ln.startswith("FAILED") or ln.startswith("ERROR")), "failed")

@@ -549,7 +549,45 @@ def mini_project(tmp_path):
                                            ("tests/test_empty.py", "BROKEN")])
 def test_a_mutant_is_killed_survives_is_skipped_or_has_no_tests_and_skipped_is_never_a_survivor(tmp_path, monkeypatch, tests, verdict):
     monkeypatch.setattr(mutate, "ROOT", mini_project(tmp_path))
-    assert mutate.run_one(("T1", "zinc/a.py", "X = 1", "X = 2", "x is wrong", [tests]))[1] == verdict
+    got = mutate.run_one(("T1", "zinc/a.py", "X = 1", "X = 2", "x is wrong", [tests]))
+    assert got[1] == verdict
+    if verdict == "killed":
+        assert "test_checks.py::test_x" in got[2], got[2]       # caught by the assertion failing, not by an import that broke on the way
+
+
+def _fake_pytest_child(monkeypatch, returncode, stdout="", stderr=""):
+    """Replace the child process the runner starts with one that has already finished; returns what the runner asked to start."""
+    asked = []
+
+    def fake(cmd, **kwargs):
+        asked.append(cmd)
+        return subprocess.CompletedProcess(cmd, returncode, stdout, stderr)
+    monkeypatch.setattr(mutate.subprocess, "run", fake)
+    return asked
+
+
+def test_the_child_python_is_not_isolated_so_it_can_see_packages_installed_with_pip_install_user(tmp_path, monkeypatch):
+    """python -I (and -s) hide the user's own site-packages. The Microsoft Store Python puts pytest exactly there, so on
+    such a PC the child could not find pytest, exited with status 1 and every mutant was reported as killed."""
+    monkeypatch.setattr(mutate, "ROOT", mini_project(tmp_path))
+    asked = _fake_pytest_child(monkeypatch, 1, stdout="FAILED tests/test_checks.py::test_x - assert 2 == 1\n1 failed in 0.01s\n")
+    assert mutate.run_one(("T1", "zinc/a.py", "X = 1", "X = 2", "x is wrong", ["tests/test_checks.py"]))[1] == "killed"
+    assert len(asked) == 1 and asked[0][1:3] == ["-m", "pytest"]
+    assert not {"-I", "-s", "-S"} & set(asked[0]), asked[0]
+
+
+def test_a_python_without_pytest_gives_broken_never_killed(tmp_path, monkeypatch):
+    monkeypatch.setattr(mutate, "ROOT", mini_project(tmp_path))
+    _fake_pytest_child(monkeypatch, 1, stderr="C:\\Python312\\python.exe: No module named pytest\n")
+    mid, status, detail = mutate.run_one(("T1", "zinc/a.py", "X = 1", "X = 2", "x is wrong", ["tests/test_checks.py"]))
+    assert (mid, status) == ("T1", "BROKEN") and "pytest" in detail
+
+
+def test_a_failing_test_that_merely_mentions_a_missing_pytest_is_still_just_killed(tmp_path, monkeypatch):
+    """The runner's own tests print that sentence when they check this very case, so it cannot be taken at face value."""
+    monkeypatch.setattr(mutate, "ROOT", mini_project(tmp_path))
+    _fake_pytest_child(monkeypatch, 1, stdout="FAILED tests/test_x.py::test_a - assert 'No module named pytest' in ''\n1 failed in 0.02s\n")
+    assert mutate.run_one(("T1", "zinc/a.py", "X = 1", "X = 2", "x is wrong", ["tests/test_checks.py"]))[1] == "killed"
 
 
 def test_a_run_that_skipped_some_mutants_says_how_many_and_does_not_count_them_as_caught(tmp_path, monkeypatch, capsys):
