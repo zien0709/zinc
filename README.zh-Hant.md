@@ -172,7 +172,7 @@ zinc 每條連結各開一個 tunnel 程序，幾十條沒問題，上百條未�
 | Linux、Python <!-- sync:pythons-slash -->3.10／3.11／3.12／3.13<!-- /sync:pythons-slash --> | 整套自動測試（<!-- sync:tests -->806<!-- /sync:tests --> 個測試函式，並做過突變檢查）在每個版本都通過；用宣告的最低相依版本（<!-- sync:deps-min -->aiohttp 3.14.4、Textual 4.0.0、Rich 13.9.4、segno 1.6.1<!-- /sync:deps-min -->）在 <!-- sync:python-floor-job -->3.13<!-- /sync:python-floor-job --> 也通過 |
 | Windows、macOS | 純 Python 程式碼，除了設定路徑與檔案權限外無 OS 特定呼叫。**已在 CI 驗證**：測試套件（<!-- sync:tests -->806<!-- /sync:tests --> 個測試函式）在 windows-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）與 macos-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）上每個 tag release 都會跑。各平台也會建置並 smoke-test 自己的執行檔。 |
 | 真實 `cloudflared` | 隧道處理只用擬真的假程式測過；Quick Tunnel 上是否真有 `CF-IPCountry` 等行為，第一次使用請確認 |
-| VirusTotal／Safe Browsing／URLhaus | 請求與回應格式已對照公開文件／範例；整合只對假伺服器測過，尚未用真實 API 金鑰測試 |
+| VirusTotal／Safe Browsing／URLhaus | 我用 GPT6Luna 對照了 [VirusTotal](https://docs.virustotal.com/reference/url-info)、[Google Safe Browsing](https://developers.google.com/safe-browsing/reference/rest/v4/threatMatches/find) 與 [URLhaus API 範例](https://github.com/abusech/URLhaus/blob/master/lookup_url_bulk.py)。只有文件核對：假伺服器能測程式如何送出與處理資料，不能證明線上 API 相容 |
 | 語系規則表（google／youtube／microsoft／wikipedia／apple） | 憑記憶寫的，標為 `UNVERIFIED_RULES`；永遠先試目標自己的 `hreflang` |
 
 ## 打包成單一執行檔
