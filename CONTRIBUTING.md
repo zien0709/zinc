@@ -47,6 +47,7 @@ Put it next to the tests for the same area:
 | the website (`docs/`) | `tests/test_site.py`; anything a person clicks goes in `tests/test_site_browser.py`; another language, `tests/test_i18n.py` and `tests/test_i18n_browser.py` |
 | the numbers and sentences that appear in several places | `tests/test_sync_docs.py` |
 | the workflows (`.github/workflows/`) | `tests/test_workflows.py`, `tests/test_pages_workflow.py` |
+| any line that reads or writes text (`open`, `read_text`, `write_text`, a subprocess with `text=True`) | say `encoding="utf-8"`. On a Windows PC set up for Chinese the default is cp950, not UTF-8, and `tests/test_encoding.py` fails the build for any call that leaves it out |
 
 Run just that file until it fails for the right reason: `pytest tests/test_options.py -q`.
 

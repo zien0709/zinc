@@ -390,6 +390,18 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ("PG4", ".github/workflows/pages.yml", "    if: ${{ github.event_name != 'release' }}\n", "    if: ${{ true }}\n", "a published release builds and deploys from its own tag", ["tests/test_pages_workflow.py", "tests/test_contributing.py"]),
     ("PG5", ".github/workflows/pages.yml", "        run: python tools/sync_docs.py --check\n", "        run: 'true'\n", "the Pages build no longer checks that the copied numbers are in step", ["tests/test_pages_workflow.py", "tests/test_contributing.py"]),
     ("PG6", ".github/workflows/pages.yml", "        if: ${{ github.event_name != 'schedule' }}\n", "", "the weekly refresh also spends minutes on the browser tests", ["tests/test_pages_workflow.py", "tests/test_contributing.py"]),
+    # ---- nothing may depend on the computer's own text encoding (tests/test_encoding.py) ----
+    ('EN1', 'tests/test_encoding.py', '(bare and attr == "open") or (owner == "io" and attr == "open")', '(bare and attr == "open")', 'io.open() without an encoding goes unnoticed', ["tests/test_encoding.py"]),
+    ('EN2', 'tests/test_encoding.py', 'if not _says_encoding(node, 0):', 'if not _says_encoding(node, 1):', 'an encoding given as the first argument of read_text() is not recognised, so a correct call is reported', ["tests/test_encoding.py"]),
+    ('EN3', 'tests/test_encoding.py', 'if not _says_encoding(node, 1):\n                found.append((node, "write_text()', 'if not _says_encoding(node, 0):\n                found.append((node, "write_text()', 'write_text() is accepted as soon as it has any text to write, encoding or not', ["tests/test_encoding.py"]),
+    ('EN4', 'tests/test_encoding.py', 'for n in ("text", "universal_newlines"))', 'for n in ("text",))', 'a subprocess asking for text by its old name (universal_newlines) goes unnoticed', ["tests/test_encoding.py"]),
+    ('EN5', 'tests/test_encoding.py', 'return text is not None and "b" in text', 'return text is not None', "every file mode spelled out counts as binary, so open(path, 'r') goes unnoticed", ["tests/test_encoding.py"]),
+    ('EN6', 'tests/test_encoding.py', 'SCANNED_DIRS = ("zinc", "tools", "tests", "packaging")', 'SCANNED_DIRS = ("tools", "tests", "packaging")', 'the product code is no longer scanned', ["tests/test_encoding.py"]),
+    ('EN7', 'tests/test_encoding.py', 'and set(text) <= MODE_LETTERS', 'and True', "webbrowser.open('http://...') is mistaken for a file being opened", ["tests/test_encoding.py"]),
+    ('EN8', 'tests/test_encoding.py', 'looks_like_path_open = first is None or (', 'looks_like_path_open = False or (', 'Path.open() with no mode at all goes unnoticed', ["tests/test_encoding.py"]),
+    ('EN9', 'tests/test_encoding.py', 'if mode is not None and not _is_binary(mode) and _kw(node, "encoding") is None:', 'if mode is not None and _is_binary(mode) and _kw(node, "encoding") is None:', 'a text-mode temporary file goes unnoticed (and a binary one is reported)', ["tests/test_encoding.py"]),
+    ('EN10', 'tests/test_encoding.py', 'elif owner == "os" and attr == "fdopen":', 'elif owner == "os" and attr == "fdopen_":', 'os.fdopen() in text mode goes unnoticed', ["tests/test_encoding.py"]),
+    ('EN11', 'tests/conftest.py', 'os.environ.setdefault("PYTHONIOENCODING", "utf-8")', 'os.environ.setdefault("PYTHONIOENCODING", "ascii")', 'the programs the tests start write to their pipes in the system encoding again, and a Windows PC reads Chinese as garbage', ["tests/test_encoding.py"]),
 ]
 
 
