@@ -262,6 +262,7 @@ def test_sb_errors_are_skips(status):
 @pytest.mark.parametrize("resp,level", [({"query_status": "no_results"}, "ok"),
                                         ({"query_status": "ok", "url_status": "online", "threat": "malware_download"}, "block"),
                                         ({"query_status": "ok", "url_status": "offline"}, "warn"),
+                                        ({"query_status": "ok", "url_status": "unknown"}, "warn"),
                                         ({"query_status": "invalid_url"}, "skip")])
 def test_urlhaus_statuses_and_auth_header(resp, level):
     fake = Fake()
@@ -271,6 +272,19 @@ def test_urlhaus_statuses_and_auth_header(resp, level):
         return await URLhaus(Settings(urlhaus_key=KEY), base + "/v1").check(URL, s)
     assert run(with_fake(fake, go)).level == level
     assert fake.calls[0][2]["Auth-Key"] == KEY and fake.calls[0][4]["url"] == URL
+
+
+def test_urlhaus_unknown_url_status_is_not_reported_as_offline():
+    fake = Fake()
+    fake.routes[("POST", "/v1/url/")] = (
+        200, {"query_status": "ok", "url_status": "unknown", "threat": "malware_download"})
+
+    async def go(base, s):
+        return await URLhaus(Settings(urlhaus_key=KEY), base + "/v1").check(URL, s)
+
+    finding = run(with_fake(fake, go))
+    assert finding.level == "warn"
+    assert "狀態未知" in finding.text and "離線" not in finding.text
 
 
 # ---- orchestration ---------------------------------------------------------------------------
