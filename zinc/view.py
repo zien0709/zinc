@@ -141,6 +141,7 @@ def form_values(spec) -> dict:
             "starts": "", "ovr": format_overrides(spec.options), "has_password": bool(spec.pw_hash)}
 
 
+MAX_TTL_DAYS = 3650                                             # a lifetime longer than ten years is a typo; "never" is written by leaving the box empty
 MAX_START_DAYS = 3650                                           # a link that opens in more than ten years is a typo, and later code turns it into a date
 
 
@@ -358,8 +359,12 @@ def build_from_form(*, mode: str, targets: str, message: str = "", geo: str = ""
             ttl_s = float(ttl_min) * 60
         except ValueError:
             raise ValueError("存活分鐘要是數字") from None
+        if not math.isfinite(ttl_s):                              # float() takes "inf", "nan" and "1e999", none of which is a number of minutes
+            raise ValueError("存活分鐘要是確切的數字（要不限時，欄位留空就好）")
         if ttl_s <= 0:
             raise ValueError("存活分鐘要大於 0（留空 = 不限時）")
+        if ttl_s > MAX_TTL_DAYS * 86400:
+            raise ValueError(f"存活分鐘太大了（最多 {MAX_TTL_DAYS * 1440} 分鐘，約 {MAX_TTL_DAYS // 365} 年；要不限時，欄位留空就好）")
     cap: Optional[int] = None
     if max_opens.strip():
         if not max_opens.strip().isdigit() or int(max_opens) < 1:

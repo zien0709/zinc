@@ -402,6 +402,10 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ('EN9', 'tests/test_encoding.py', 'if mode is not None and not _is_binary(mode) and _kw(node, "encoding") is None:', 'if mode is not None and _is_binary(mode) and _kw(node, "encoding") is None:', 'a text-mode temporary file goes unnoticed (and a binary one is reported)', ["tests/test_encoding.py"]),
     ('EN10', 'tests/test_encoding.py', 'elif owner == "os" and attr == "fdopen":', 'elif owner == "os" and attr == "fdopen_":', 'os.fdopen() in text mode goes unnoticed', ["tests/test_encoding.py"]),
     ('EN11', 'tests/conftest.py', 'os.environ.setdefault("PYTHONIOENCODING", "utf-8")', 'os.environ.setdefault("PYTHONIOENCODING", "ascii")', 'the programs the tests start write to their pipes in the system encoding again, and a Windows PC reads Chinese as garbage', ["tests/test_encoding.py"]),
+    # ---- an infinite or absurdly long lifetime is refused by the form (tests/test_infinite_lifetime.py) ----
+    ("IF1", "zinc/view.py", "        if not math.isfinite(ttl_s):", "        if False:", "the form takes 'nan' as a lifetime, so the link is saved with no expiry date at all", ["tests/test_infinite_lifetime.py"]),
+    ("IF2", "zinc/view.py", "        if ttl_s > MAX_TTL_DAYS * 86400:", "        if False:", "the form takes a lifetime of a million years, which later code cannot turn into a date", ["tests/test_infinite_lifetime.py"]),
+    ("IF3", "zinc/view.py", "        if ttl_s > MAX_TTL_DAYS * 86400:", "        if ttl_s >= MAX_TTL_DAYS * 86400:", "a lifetime of exactly ten years is refused: the limit is off by one", ["tests/test_infinite_lifetime.py"]),
 ]
 
 
