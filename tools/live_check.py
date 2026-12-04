@@ -208,7 +208,7 @@ async def cloudflared_check(rep: Report, settings) -> bool:
         path = find_cloudflared(settings.cloudflared_path)
         if not path:
             return "failed", "cloudflared not found (install it, or set ZINC_CLOUDFLARED)"
-        out = subprocess.run([path, "--version"], capture_output=True, text=True, timeout=20)
+        out = subprocess.run([path, "--version"], capture_output=True, text=True, timeout=20, encoding="utf-8", errors="replace")
         rep.facts["cloudflared_version"] = (out.stdout or out.stderr).strip().splitlines()[0][:120]
         return ("passed" if out.returncode == 0 else "failed"), rep.facts["cloudflared_version"]
     return await rep.step("cloudflared-installed", version)

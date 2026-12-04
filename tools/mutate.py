@@ -411,7 +411,7 @@ def run_one(item) -> tuple[str, str, str]:
         (work / rel).write_text(src.replace(old, new), encoding="utf-8")
         try:
             r = subprocess.run([sys.executable, "-I", "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", *tests],
-                               cwd=work, capture_output=True, text=True, timeout=240)
+                               cwd=work, capture_output=True, text=True, timeout=240, encoding="utf-8", errors="replace")
         except subprocess.TimeoutExpired:
             return mid, "killed", "timeout (a hang counts as caught)"
         out = r.stdout + r.stderr

@@ -83,9 +83,9 @@ def tool_version(tool: str, python: str) -> str:
     try:
         if tool == "pyinstaller":
             return subprocess.run([python, "-c", "import PyInstaller; print(PyInstaller.__version__)"],
-                                  capture_output=True, text=True, timeout=60).stdout.strip()
+                                  capture_output=True, text=True, timeout=60, encoding="utf-8", errors="replace").stdout.strip()
         return subprocess.run([python, "-m", "nuitka", "--version"], capture_output=True, text=True,
-                              timeout=120).stdout.splitlines()[0].strip()
+                              timeout=120, encoding="utf-8", errors="replace").stdout.splitlines()[0].strip()
     except Exception:                                                         # a version string is a nicety
         return "unknown"
 
