@@ -169,10 +169,10 @@ zinc 每條連結各開一個 tunnel 程序，幾十條沒問題，上百條未�
 
 | | 狀態 |
 |---|---|
-| Linux、Python <!-- sync:pythons-slash -->3.10／3.11／3.12／3.13<!-- /sync:pythons-slash --> | 整套自動測試（<!-- sync:tests -->805<!-- /sync:tests --> 個測試函式，並做過突變檢查）在每個版本都通過；用宣告的最低相依版本（<!-- sync:deps-min -->aiohttp 3.14.4、Textual 4.0.0、Rich 13.9.4、segno 1.6.1<!-- /sync:deps-min -->）在 <!-- sync:python-floor-job -->3.13<!-- /sync:python-floor-job --> 也通過 |
-| Windows、macOS | 純 Python 程式碼，除了設定路徑與檔案權限外無 OS 特定呼叫。**已在 CI 驗證**：測試套件（<!-- sync:tests -->805<!-- /sync:tests --> 個測試函式）在 windows-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）與 macos-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）上每個 tag release 都會跑。各平台也會建置並 smoke-test 自己的執行檔。 |
+| Linux、Python <!-- sync:pythons-slash -->3.10／3.11／3.12／3.13<!-- /sync:pythons-slash --> | 整套自動測試（<!-- sync:tests -->806<!-- /sync:tests --> 個測試函式，並做過突變檢查）在每個版本都通過；用宣告的最低相依版本（<!-- sync:deps-min -->aiohttp 3.14.4、Textual 4.0.0、Rich 13.9.4、segno 1.6.1<!-- /sync:deps-min -->）在 <!-- sync:python-floor-job -->3.13<!-- /sync:python-floor-job --> 也通過 |
+| Windows、macOS | 純 Python 程式碼，除了設定路徑與檔案權限外無 OS 特定呼叫。**已在 CI 驗證**：測試套件（<!-- sync:tests -->806<!-- /sync:tests --> 個測試函式）在 windows-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）與 macos-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）上每個 tag release 都會跑。各平台也會建置並 smoke-test 自己的執行檔。 |
 | 真實 `cloudflared` | 隧道處理只用擬真的假程式測過；Quick Tunnel 上是否真有 `CF-IPCountry` 等行為，第一次使用請確認 |
-| VirusTotal／Safe Browsing／URLhaus | 只對假伺服器測過；URLhaus 的端點與欄位名稱是憑記憶寫的，程式碼內標了 `UNVERIFIED` |
+| VirusTotal／Safe Browsing／URLhaus | 我用 GPT6Luna 對照了 [VirusTotal](https://docs.virustotal.com/reference/url-info)、[Google Safe Browsing](https://developers.google.com/safe-browsing/reference/rest/v4/threatMatches/find) 與 [URLhaus API 範例](https://github.com/abusech/URLhaus/blob/master/lookup_url_bulk.py)。只有文件核對：假伺服器能測程式如何送出與處理資料，不能證明線上 API 相容 |
 | 語系規則表（google／youtube／microsoft／wikipedia／apple） | 憑記憶寫的，標為 `UNVERIFIED_RULES`；永遠先試目標自己的 `hreflang` |
 
 ## 打包成單一執行檔
@@ -243,7 +243,7 @@ workflow 以 actionlint + shellcheck 檢查，並在本機演練過。
 
 ```bash
 pip install -e ".[dev]"
-pytest -q                       # <!-- sync:tests -->805<!-- /sync:tests --> 個測試函式
+pytest -q                       # <!-- sync:tests -->806<!-- /sync:tests --> 個測試函式
 python tools/mutate.py          # 故意弄壞程式、一次一處；每個「突變」都必須被測試抓到
 python tools/mutate.py --list
 ```
@@ -263,7 +263,7 @@ zinc 是拿來把自己的作品分享給認識的人：原型、檔案、對朋
 
 zinc 是作者和 Claude 一起做的：限制（免費、免帳號、可自架、不需要瀏覽器去相信什麼）、品味和最後決定由作者來，程式由 Claude 寫。
 
-讓這件事站得住腳的是驗收，不是誰的保證：<!-- sync:tests -->805<!-- /sync:tests --> 個測試函式，加上 `tools/mutate.py` 一次埋一個、共 <!-- sync:mutants -->303<!-- /sync:mutants --> 個故意的 bug，看測試會不會報錯。變異活下來代表測試太鬆，所以每一個都要補上更好的測試，或在程式裡註明它為什麼改了也無妨再移除。對 AI 寫的程式，這裡是更不信任，不是更信任：沒辦法實際跑過的東西，標成 `UNVERIFIED`，不假設它是對的。
+讓這件事站得住腳的是驗收，不是誰的保證：<!-- sync:tests -->806<!-- /sync:tests --> 個測試函式，加上 `tools/mutate.py` 一次埋一個、共 <!-- sync:mutants -->303<!-- /sync:mutants --> 個故意的 bug，看測試會不會報錯。變異活下來代表測試太鬆，所以每一個都要補上更好的測試，或在程式裡註明它為什麼改了也無妨再移除。對 AI 寫的程式，這裡是更不信任，不是更信任：沒辦法實際跑過的東西，標成 `UNVERIFIED`，不假設它是對的。
 
 ## 授權
 

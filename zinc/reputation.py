@@ -6,8 +6,9 @@ Results are aggregated into ok / info / warn / block. "ok" means *nothing found*
 
 Privacy: provider lookups send the target URL to a third party. URLs that carry token-like
 parameters are not sent unless the user opted in, and VirusTotal submission is off by default.
-Provider response shapes follow each vendor's public docs; the URLhaus endpoint could not be
-confirmed against its official page (robots-blocked) and is marked UNVERIFIED.
+Provider request and response shapes follow each vendor's public docs. URLhaus's endpoint,
+authentication, and response fields were checked against its published API examples; live
+integration is still tested only against a fake server.
 """
 from __future__ import annotations
 
@@ -284,7 +285,7 @@ class SafeBrowsing(Provider):
 
 
 class URLhaus(Provider):
-    """UNVERIFIED: endpoint and field names are from memory; the official page blocks fetching."""
+    """URLhaus API v1 URL lookup."""
     name = "urlhaus"
 
     def __init__(self, settings: Settings, base_url: str = "https://urlhaus-api.abuse.ch/v1"):
@@ -305,9 +306,14 @@ class URLhaus(Provider):
             return Finding(self.name, "ok", "URLhaus 沒有紀錄")
         if status == "ok":
             threat = data.get("threat") or "malware_download"
-            if data.get("url_status") == "online":
+            url_status = data.get("url_status")
+            if url_status == "online":
                 return Finding(self.name, "block", f"URLhaus 標記為仍在線上的惡意網址（{threat}）")
-            return Finding(self.name, "warn", f"URLhaus 曾標記為惡意（{threat}），目前離線")
+            if url_status == "offline":
+                return Finding(self.name, "warn", f"URLhaus 曾標記為惡意（{threat}），目前離線")
+            if url_status == "unknown":
+                return Finding(self.name, "warn", f"URLhaus 標記為惡意（{threat}），目前狀態未知")
+            return self.skip(f"URLhaus 回應包含未知的網址狀態：{url_status}")
         return self.skip(f"URLhaus 回應無法解讀：{status}")
 
 

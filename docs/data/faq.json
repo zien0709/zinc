@@ -469,15 +469,15 @@
         "zh": "你們有 {tests} 個測試函式和 {mutants} 個故意弄壞程式的變異測試，但有些規則卻標註 `UNVERIFIED`，為什麼？"
       },
       "a": {
-        "en": "Because tests can only check what we can run. VirusTotal, Safe Browsing and URLhaus need real API keys, so they are tested against fakes, and a few details (URLhaus's field names, for one) are written from memory and flagged `UNVERIFIED` in the code. Also, writing a test framework is more fun than filling in forms for API keys. If you have a key and a spare minute, a real-world test and a pull request would be very welcome.",
-        "zh": "因為測試只能檢查我們跑得起來的東西。VirusTotal、Safe Browsing 和 URLhaus 都需要真的 API 金鑰，所以只對著假的伺服器測過；少數細節（例如 URLhaus 的欄位名稱）是憑記憶寫的，在程式碼裡標了 `UNVERIFIED`。而且寫測試框架本來就比去申請 API 金鑰好玩。如果你有金鑰又剛好有空，幫忙實測並發個 PR，我們會非常感激。"
+        "en": "I used GPT6Luna to check the API formats against the providers' published docs and examples. That's a docs check, not a live API test: fakes check that zinc sends and handles the expected fields, not that a real service accepts them today. The built-in locale rules are still unverified against the live sites; I try the page's own hreflang first instead of guessing. This is a free side project, so I'd rather say plainly what I haven't tested than dress it up as certainty. (Also, writing fakes is more fun than filling out API-key forms.) Got a key and a minute? A real test and a PR would be very welcome.",
+        "zh": "API 格式是我用 GPT6Luna 對照服務商公開文件與範例核過的；這是查文件，不是拿真實金鑰呼叫 API。假伺服器能檢查 zinc 有沒有照預期送欄位、處理回應，不能證明服務商線上端點現在真的接受。內建語系規則仍未對照各網站實測；所以我會先讀目標頁自己宣告的 hreflang，不亂猜路徑。這只是免費 side project，與其把沒測過的事包裝成很有把握，不如老實說清楚。（而且，寫假伺服器真的比填 API 金鑰申請表有趣。）有金鑰又剛好有空？歡迎實測並提 PR。"
       },
       "see": [
         {
           "ref": "readme-platforms",
           "quote": {
-            "en": "UNVERIFIED",
-            "zh": "UNVERIFIED"
+            "en": "UNVERIFIED_RULES",
+            "zh": "UNVERIFIED_RULES"
           }
         }
       ]
