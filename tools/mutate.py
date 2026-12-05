@@ -422,6 +422,11 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ("EN12", "tests/conftest.py", "os.environ.setdefault(\"PYTHONUSERBASE\", site.getuserbase())", "pass", "a test that moves the home directory leaves its child unable to find aiohttp, on a PC that installed packages for the user only", ["tests/test_child_environment.py"]),
     # ---- an installed zinc must not hide the mini project the runner tests are about (tests/test_tools.py) ----
     ("MP1", "tests/test_tools.py", "(tmp_path / \"zinc\" / \"__init__.py\").write_text(\"\", encoding=\"utf-8\")", "pass", "the mini project's zinc is a plain folder again, so an installed zinc is imported instead of it", ["tests/test_tools.py::test_an_installed_copy_of_the_package_does_not_hide_the_project_under_test"]),
+    # ---- two tunnels of one test run never share a name (tests/fake_cloudflared.py, tests/conftest.py, tests/test_fake_cloudflared.py) ----
+    ("FK1", "tests/fake_cloudflared.py", "n % 11880", "0", "every fake takes the same name, whatever number it holds", ["tests/test_fake_cloudflared.py"]),
+    ("FK2", "tests/fake_cloudflared.py", "os.O_CREAT | os.O_EXCL | os.O_WRONLY", "os.O_CREAT | os.O_WRONLY", "a number already taken is taken again, so two fakes can hold number 0", ["tests/test_fake_cloudflared.py"]),
+    ("FK3", "tests/fake_cloudflared.py", "    if not folder:", "    if True:", "the names folder is ignored and the name is drawn at random, so two tunnels can meet again", ["tests/test_fake_cloudflared.py"]),
+    ("FK4", "tests/conftest.py", "os.environ[\"FAKE_CF_NAMES\"] = str(tmp_path_factory.mktemp(\"fake-tunnel-names\"))", "tmp_path_factory.mktemp(\"fake-tunnel-names\")", "the test run never tells the fakes where to number their names", ["tests/test_fake_cloudflared.py"]),
 ]
 
 
