@@ -536,6 +536,7 @@ def test_the_mutation_runner_refuses_nonsense_instead_of_reporting_a_green_zero(
 def mini_project(tmp_path):
     """A project of one module and three tests, small enough to mutate in a second: X = 1 and what each test makes of it."""
     (tmp_path / "zinc").mkdir()
+    (tmp_path / "zinc" / "__init__.py").write_text("", encoding="utf-8")      # a regular package: without this file Python prefers any installed `zinc` over it (see the test below)
     (tmp_path / "zinc" / "a.py").write_text("X = 1\n", encoding="utf-8")
     (tmp_path / "tests").mkdir()
     (tmp_path / "tests" / "test_checks.py").write_text("from zinc.a import X\n\n\ndef test_x():\n    assert X == 1\n", encoding="utf-8")
@@ -553,6 +554,23 @@ def test_a_mutant_is_killed_survives_is_skipped_or_has_no_tests_and_skipped_is_n
     assert got[1] == verdict
     if verdict == "killed":
         assert "test_checks.py::test_x" in got[2], got[2]       # caught by the assertion failing, not by an import that broke on the way
+
+
+def test_an_installed_copy_of_the_package_does_not_hide_the_project_under_test(tmp_path, monkeypatch):
+    """A PC where `pip install zinc-link` was run (not -e) has a regular package `zinc` in its site-packages. The mini project's own
+    `zinc` folder used to have no __init__.py, and Python prefers a regular package anywhere on the path to a folder without one, so the
+    child pytest imported the installed zinc, found no a.py in it, and stopped on a collection error instead of on the failing assertion.
+    The runner called that "killed" all the same, so only the check on the reason (the failing test's own name) showed it, on one PC."""
+    installed = tmp_path / "site-packages"
+    (installed / "zinc").mkdir(parents=True)
+    (installed / "zinc" / "__init__.py").write_text("", encoding="utf-8")        # an installed zinc: a regular package with no a.py in it
+    monkeypatch.setenv("PYTHONPATH", str(installed))
+    project = tmp_path / "project"
+    project.mkdir()
+    monkeypatch.setattr(mutate, "ROOT", mini_project(project))
+    got = mutate.run_one(("T1", "zinc/a.py", "X = 1", "X = 2", "x is wrong", ["tests/test_checks.py"]))
+    assert got[1] == "killed"
+    assert "test_checks.py::test_x" in got[2], got[2]
 
 
 def _fake_pytest_child(monkeypatch, returncode, stdout="", stderr=""):

@@ -420,6 +420,8 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ("RP3", "tools/mutate.py", "if \"No module named pytest\" in out and not re.search(r\"\\b\\d+ (passed|failed|errors?|skipped)\\b\", out):", "if \"No module named pytest\" in out:", "any test output that mentions a missing pytest turns the mutant into BROKEN, e.g. the runner's own tests", ["tests/test_tools.py::test_a_failing_test_that_merely_mentions_a_missing_pytest_is_still_just_killed"]),
     # ---- the programs the tests start find the packages the tests do (tests/conftest.py, tests/test_child_environment.py) ----
     ("EN12", "tests/conftest.py", "os.environ.setdefault(\"PYTHONUSERBASE\", site.getuserbase())", "pass", "a test that moves the home directory leaves its child unable to find aiohttp, on a PC that installed packages for the user only", ["tests/test_child_environment.py"]),
+    # ---- an installed zinc must not hide the mini project the runner tests are about (tests/test_tools.py) ----
+    ("MP1", "tests/test_tools.py", "(tmp_path / \"zinc\" / \"__init__.py\").write_text(\"\", encoding=\"utf-8\")", "pass", "the mini project's zinc is a plain folder again, so an installed zinc is imported instead of it", ["tests/test_tools.py::test_an_installed_copy_of_the_package_does_not_hide_the_project_under_test"]),
 ]
 
 
