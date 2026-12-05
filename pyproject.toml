@@ -27,7 +27,7 @@ dependencies = [
 
 [project.optional-dependencies]
 geo = ["maxminddb>=2.0"]                    # offline country lookup (DB-IP / GeoLite2 .mmdb) when Cloudflare's header is missing
-dev = ["pytest>=8", "pillow>=10", "zxing-cpp>=2,<3.2", "coverage>=7", "pyyaml>=6"]  # 3.2.0 has no cp310 wheel and its sdist is missing zxing.cmake
+dev = ["pytest>=8", "pillow>=10", "zxing-cpp>=2,<3.2", "coverage>=7", "pyyaml>=6", "fonttools>=4.40", "brotli>=1.0"]  # 3.2.0 has no cp310 wheel and its sdist is missing zxing.cmake; fonttools + brotli: the website font checks
 
 [project.scripts]
 zinc = "zinc.__main__:main"

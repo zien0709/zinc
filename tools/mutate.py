@@ -427,6 +427,9 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ("FK2", "tests/fake_cloudflared.py", "os.O_CREAT | os.O_EXCL | os.O_WRONLY", "os.O_CREAT | os.O_WRONLY", "a number already taken is taken again, so two fakes can hold number 0", ["tests/test_fake_cloudflared.py"]),
     ("FK3", "tests/fake_cloudflared.py", "    if not folder:", "    if True:", "the names folder is ignored and the name is drawn at random, so two tunnels can meet again", ["tests/test_fake_cloudflared.py"]),
     ("FK4", "tests/conftest.py", "os.environ[\"FAKE_CF_NAMES\"] = str(tmp_path_factory.mktemp(\"fake-tunnel-names\"))", "tmp_path_factory.mktemp(\"fake-tunnel-names\")", "the test run never tells the fakes where to number their names", ["tests/test_fake_cloudflared.py"]),
+    # ---- a test may not skip on a package the dev extras do not install (pyproject.toml, tests/test_optional_modules.py) ----
+    ("OM1", "pyproject.toml", ", \"brotli>=1.0\"]", "]", "brotli leaves the dev extras, so the font tests skip themselves on GitHub again", ["tests/test_optional_modules.py"]),
+    ("OM2", "pyproject.toml", "\"fonttools>=4.40\", ", "", "fonttools leaves the dev extras, so the font tests skip themselves on GitHub again", ["tests/test_optional_modules.py"]),
 ]
 
 
