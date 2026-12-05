@@ -170,8 +170,8 @@ zinc 每條連結各開一個 tunnel 程序，幾十條沒問題，上百條未�
 | | 狀態 |
 |---|---|
 | Linux、Python <!-- sync:pythons-slash -->3.10／3.11／3.12／3.13<!-- /sync:pythons-slash --> | 整套自動測試（<!-- sync:tests -->839<!-- /sync:tests --> 個測試函式，並做過突變檢查）在每個版本都通過；用宣告的最低相依版本（<!-- sync:deps-min -->aiohttp 3.14.4、Textual 4.0.0、Rich 13.9.4、segno 1.6.1<!-- /sync:deps-min -->）在 <!-- sync:python-floor-job -->3.13<!-- /sync:python-floor-job --> 也通過 |
-| Windows、macOS | 純 Python 程式碼，除了設定路徑與檔案權限外無 OS 特定呼叫。**已在 CI 驗證**：測試套件（<!-- sync:tests -->839<!-- /sync:tests --> 個測試函式）在 windows-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）與 macos-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）上每個 tag release 都會跑。各平台也會建置並 smoke-test 自己的執行檔。 |
-| 真實 `cloudflared` | 隧道處理只用擬真的假程式測過；Quick Tunnel 上是否真有 `CF-IPCountry` 等行為，第一次使用請確認 |
+| Windows、macOS | 純 Python 程式碼，除了設定路徑與檔案權限外無 OS 特定呼叫。作者在 Windows 電腦上手動跑過 zinc 與完整測試套件。**還沒有人回報在 Mac 上跑過，所以徵求 macOS 開發者與測試者：**跑跑看並告訴我們結果，或直接發 PR。CI 設定為跑測試套件（<!-- sync:tests -->839<!-- /sync:tests --> 個測試函式）在 windows-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）與 macos-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）上每個 tag release 都會跑，並建置各平台自己的執行檔、做 smoke test。 |
+| 真實 `cloudflared` | 隧道處理對擬真的假程式測過；作者也手動確認過，真的 Quick Tunnel 會傳訪客的國家（`CF-IPCountry`）。還沒對真的東西驗證的：上面 Protected Quick Tunnels 的做法，以及一次開上百條隧道。 |
 | VirusTotal／Safe Browsing／URLhaus | 只對假伺服器測過；URLhaus 的端點與欄位名稱是憑記憶寫的，程式碼內標了 `UNVERIFIED` |
 | 語系規則表（google／youtube／microsoft／wikipedia／apple） | 憑記憶寫的，標為 `UNVERIFIED_RULES`；永遠先試目標自己的 `hreflang` |
 

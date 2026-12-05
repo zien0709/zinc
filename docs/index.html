@@ -129,8 +129,8 @@
       <span lang="zh-Hant"><b>還要裝 cloudflared，</b>那是另外一個免費程式，負責打開隧道，zinc 不附帶它。<a href="#install">各系統的安裝步驟</a>就在下面。</span>
     </p>
     <p class="fine">
-      <span lang="en">Python <!-- sync:python-floor -->3.10<!-- /sync:python-floor --> or newer, unless you grab a <a href="#download">single file</a>.</span>
-      <span lang="zh-Hant">需要 Python <!-- sync:python-floor -->3.10<!-- /sync:python-floor --> 以上；沒有 Python 的話，可以<a href="#download">下載單一執行檔</a>。</span>
+      <span lang="en">Python <!-- sync:python-floor -->3.10<!-- /sync:python-floor --> or newer, unless a release has a <a href="#download">single-file build</a> for your system.</span>
+      <span lang="zh-Hant">需要 Python <!-- sync:python-floor -->3.10<!-- /sync:python-floor --> 以上；如果已發布的版本有適合你系統的<a href="#download">單一執行檔</a>，就不用。</span>
     </p>
   </div>
 </section>
@@ -406,8 +406,8 @@
   <div class="wrap">
     <h2 id="h-install"><span lang="en">Install it</span><span lang="zh-Hant">裝起來</span></h2>
     <p class="lead">
-      <span lang="en">You need two things, in this order: cloudflared (the tunnel), then zinc. Python <!-- sync:python-floor -->3.10<!-- /sync:python-floor --> or newer, unless you use the single file.</span>
-      <span lang="zh-Hant">要裝兩樣東西，照這個順序：先裝 cloudflared（隧道），再裝 zinc。除非用單一執行檔，否則需要 Python <!-- sync:python-floor -->3.10<!-- /sync:python-floor --> 以上。</span>
+      <span lang="en">You need two things, in this order: cloudflared (the tunnel), then zinc. Python <!-- sync:python-floor -->3.10<!-- /sync:python-floor --> or newer, unless a release has a single-file build for your system.</span>
+      <span lang="zh-Hant">要裝兩樣東西，照這個順序：先裝 cloudflared（隧道），再裝 zinc。除非已發布的版本有適合你系統的單一執行檔，否則需要 Python <!-- sync:python-floor -->3.10<!-- /sync:python-floor --> 以上。</span>
     </p>
 
     <div class="os" role="radiogroup" aria-labelledby="os-label">
@@ -559,8 +559,8 @@ sudo apt-get update &amp;&amp; sudo apt-get install cloudflared</code>
             <div class="cmd" data-cmd><code id="f-mac">xattr -d com.apple.quarantine ./zinc-macos-arm64 &amp;&amp; chmod +x ./zinc-macos-arm64 &amp;&amp; ./zinc-macos-arm64</code>
               <button type="button" class="copy" data-copy="#f-mac"><span class="idle"><span lang="en">Copy</span><span lang="zh-Hant">複製</span></span><span class="done" aria-hidden="true"><span lang="en">Copied</span><span lang="zh-Hant">已複製</span></span></button></div>
             <p class="fine">
-              <span lang="en">The build is for Apple-silicon Macs. On an Intel Mac, use pipx. The first line removes the quarantine flag macOS puts on unsigned downloads.</span>
-              <span lang="zh-Hant">這個版本是給 Apple 晶片的 Mac。Intel Mac 請用 pipx。第一段指令是把 macOS 對未簽章下載檔加上的隔離標記拿掉。</span>
+              <span lang="en">The build is for Apple-silicon Macs. On an Intel Mac, use pipx. The first line removes the quarantine flag macOS puts on unsigned downloads. Nobody has reported running this build on a real Mac yet; if you are the first, <a href="https://github.com/zien0709/zinc/issues" rel="noopener">please tell us how it went</a>.</span>
+              <span lang="zh-Hant">這個版本是給 Apple 晶片的 Mac。Intel Mac 請用 pipx。第一段指令是把 macOS 對未簽章下載檔加上的隔離標記拿掉。還沒有人回報在真的 Mac 上跑過這個版本；如果你是第一個，<a href="https://github.com/zien0709/zinc/issues" rel="noopener">請告訴我們結果</a>。</span>
             </p>
           </div>
           <div data-os-panel="windows">
@@ -574,8 +574,8 @@ sudo apt-get update &amp;&amp; sudo apt-get install cloudflared</code>
               <button type="button" class="copy" data-copy="#f-lin"><span class="idle"><span lang="en">Copy</span><span lang="zh-Hant">複製</span></span><span class="done" aria-hidden="true"><span lang="en">Copied</span><span lang="zh-Hant">已複製</span></span></button></div>
           </div>
           <p class="fine">
-            <span lang="en">Get the file in <a href="#download">Download</a>. You still need cloudflared. The programs are unsigned.</span>
-            <span lang="zh-Hant">檔案在<a href="#download">下載</a>那一節。仍然需要 cloudflared。這些執行檔沒有簽章。</span>
+            <span lang="en">Get the file in <a href="#download">Download</a>; if no release is published yet, use pipx. You still need cloudflared. The programs are unsigned.</span>
+            <span lang="zh-Hant">檔案在<a href="#download">下載</a>那一節；如果還沒有發布的版本，請改用 pipx。仍然需要 cloudflared。這些執行檔沒有簽章。</span>
           </p>
         </div>
 
@@ -1098,11 +1098,11 @@ python -m zinc</code>
         <summary><span lang="en">You say you never store visitor IPs. How do you know who is "unique", and which country they're from?</span><span lang="zh-Hant">你說「不記錄訪客 IP」，那你們是怎麼知道他是「不重複訪客」跟「來自哪個國家」的？</span></summary>
         <div class="qa-body">
           <div lang="en">
-            <p>The country comes from a header Cloudflare attaches at its edge (<code>CF-IPCountry</code>), or from an optional offline database, so zinc sees a country, not a street address. For "unique" it hashes the IP and browser string together with a random salt that is different for every link, keeps the hash and forgets the IP. That stops casual snooping and stops anyone from matching visitors across links. It is not magic, though: the salt lives in the same database, and there are only about four billion IPv4 addresses, so someone who gets hold of your database <em>and</em> wants to can simply try them all. Keep that database private. (And since Cloudflare carries the traffic, Cloudflare itself can see your visitors' IPs. That's how a tunnel works.)</p>
+            <p>The country comes from a header Cloudflare attaches at its edge (<code>CF-IPCountry</code>; the author has checked that real quick tunnels pass it), or from an optional offline database, so zinc sees a country, not a street address. For "unique" it hashes the IP and browser string together with a random salt that is different for every link, keeps the hash and forgets the IP. That stops casual snooping and stops anyone from matching visitors across links. It is not magic, though: the salt lives in the same database, and there are only about four billion IPv4 addresses, so someone who gets hold of your database <em>and</em> wants to can simply try them all. Keep that database private. (And since Cloudflare carries the traffic, Cloudflare itself can see your visitors' IPs. That's how a tunnel works.)</p>
             <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#how-it-stays-safe" rel="noopener">README.md: How it stays safe</a></p>
           </div>
           <div lang="zh-Hant">
-            <p>國家是 Cloudflare 邊緣節點順手貼在標頭裡的（<code>CF-IPCountry</code>），或是用選用的離線資料庫查，所以 zinc 只看得到國家，看不到門牌號碼。「不重複」則是把 IP 和瀏覽器字串，加上每條連結各自的隨機鹽值做雜湊，只存雜湊、忘掉 IP。這能擋住隨手偷看，也讓人無法跨連結對上同一個訪客。但它不是魔法：鹽值就存在同一個資料庫裡，而 IPv4 只有大約 43 億種，所以拿到你資料庫、又真的想還原的人，可以一個一個試。請把那個資料庫當成私人檔案。（另外，流量是 Cloudflare 在傳的，所以 Cloudflare 本身看得到訪客的 IP，隧道本來就是這樣運作的。）</p>
+            <p>國家是 Cloudflare 邊緣節點順手貼在標頭裡的（<code>CF-IPCountry</code>；作者已確認真的 quick tunnel 會傳），或是用選用的離線資料庫查，所以 zinc 只看得到國家，看不到門牌號碼。「不重複」則是把 IP 和瀏覽器字串，加上每條連結各自的隨機鹽值做雜湊，只存雜湊、忘掉 IP。這能擋住隨手偷看，也讓人無法跨連結對上同一個訪客。但它不是魔法：鹽值就存在同一個資料庫裡，而 IPv4 只有大約 43 億種，所以拿到你資料庫、又真的想還原的人，可以一個一個試。請把那個資料庫當成私人檔案。（另外，流量是 Cloudflare 在傳的，所以 Cloudflare 本身看得到訪客的 IP，隧道本來就是這樣運作的。）</p>
             <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E5%AE%89%E5%85%A8%E6%89%BF%E8%AB%BE%E4%BB%A5%E5%8F%8A%E4%B8%8D%E5%8F%AF%E8%AA%BF%E7%9A%84%E5%BA%95%E7%B7%9A" rel="noopener">README.zh-Hant.md: 安全承諾（以及不可調的底線）</a></p>
           </div>
         </div>
@@ -1208,6 +1208,19 @@ python -m zinc</code>
           <div lang="zh-Hant">
             <p>沒有。要讓那些警告消失的簽章憑證都要花錢（蘋果的還是年費），而這是一個免費開源的小玩具，作者不想為了發個小工具去買憑證。怕的話，每個版本都附了 SHA-256 雜湊讓你比對，或是直接 <code>pip install zinc-link</code> 自己跑，這樣最安心。</p>
             <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E5%AE%89%E8%A3%9D" rel="noopener">README.zh-Hant.md: 安裝</a></p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="fqa-mac">
+        <summary><span lang="en">Does it run on a Mac?</span><span lang="zh-Hant">可以在 Mac 上跑嗎？</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>It should: the code has no Mac-specific parts, and CI tests it and builds the program on a Mac runner. But the author has run it on Linux and Windows only, and no one has told us they ran it on a real Mac. So the honest answer is "probably, and we would love to hear". If you have a Mac, try it, then open an issue with what happened (it can be one line), or send a pull request. macOS developers and testers are wanted.</p>
+            <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#platforms-and-what-has-been-verified" rel="noopener">README.md: Platforms and what has been verified</a></p>
+          </div>
+          <div lang="zh-Hant">
+            <p>應該可以：程式碼裡沒有 Mac 專屬的部分，CI 也會在 Mac 的機器上跑測試、建置執行檔。但作者只在 Linux 和 Windows 上跑過，也還沒有人告訴我們他在真的 Mac 上跑過。所以誠實的答案是「大概可以，很想聽聽結果」。如果你有 Mac，跑跑看，再開個 issue 說說發生了什麼（一行也行），或直接發 PR。我們徵求 macOS 開發者與測試者。</p>
+            <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E5%B9%B3%E5%8F%B0%E8%88%87%E9%A9%97%E8%AD%89%E7%8B%80%E6%B3%81" rel="noopener">README.zh-Hant.md: 平台與驗證狀況</a></p>
           </div>
         </div>
       </details>
@@ -1334,8 +1347,8 @@ python -m zinc</code>
         <span lang="zh-Hant"><b>單一執行檔沒有簽章，</b>所以 Windows 和 macOS 在執行前都會警告你。</span>
       </li>
       <li>
-        <span lang="en"><b>Only tried by hand on Linux.</b> Windows and macOS are tested and built by CI, not by the author. How real quick tunnels behave (for example, whether visitor country detection works on them) hasn't been confirmed yet.</span>
-        <span lang="zh-Hant"><b>只有在 Linux 上手動試過。</b>Windows 和 macOS 是由 CI 測試與建置，作者沒有親手跑過。真正的 quick tunnel 的行為（例如能不能偵測訪客國家）也還沒確認。</span>
+        <span lang="en"><b>Tried by hand on Linux and Windows. Nobody has reported macOS yet.</b> The author has run zinc, and its test suite, on a Linux machine and on a Windows PC. On macOS it is only tested and built by CI, and no one has told us they ran it on a real Mac, so macOS developers and testers are wanted: try it and tell us what happened, or send a pull request. The author has also confirmed that real quick tunnels pass the visitor's country (<code>CF-IPCountry</code>). Still unchecked against the real services: VirusTotal, Safe Browsing and URLhaus (tested against fakes), and hundreds of tunnels at once.</span>
+        <span lang="zh-Hant"><b>在 Linux 和 Windows 上手動試過，macOS 還沒有人回報。</b>作者在一台 Linux 機器和一台 Windows 電腦上跑過 zinc 和它的測試套件。macOS 只有 CI 測試與建置，還沒有人告訴我們他在真的 Mac 上跑過，所以徵求 macOS 開發者與測試者：跑跑看並告訴我們結果，或直接發 PR。作者也確認過，真的 quick tunnel 會傳訪客的國家（<code>CF-IPCountry</code>）。還沒對真服務驗證的有：VirusTotal、Safe Browsing、URLhaus（只對假伺服器測過），以及一次開上百條隧道。</span>
       </li>
       <li>
         <span lang="en"><b>The terminal interface is in Traditional Chinese only.</b> Visitor pages are in English and Traditional Chinese.</span>

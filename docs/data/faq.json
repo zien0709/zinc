@@ -288,8 +288,8 @@
         "zh": "你說「不記錄訪客 IP」，那你們是怎麼知道他是「不重複訪客」跟「來自哪個國家」的？"
       },
       "a": {
-        "en": "The country comes from a header Cloudflare attaches at its edge (`CF-IPCountry`), or from an optional offline database, so zinc sees a country, not a street address. For \"unique\" it hashes the IP and browser string together with a random salt that is different for every link, keeps the hash and forgets the IP. That stops casual snooping and stops anyone from matching visitors across links. It is not magic, though: the salt lives in the same database, and there are only about four billion IPv4 addresses, so someone who gets hold of your database *and* wants to can simply try them all. Keep that database private. (And since Cloudflare carries the traffic, Cloudflare itself can see your visitors' IPs. That's how a tunnel works.)",
-        "zh": "國家是 Cloudflare 邊緣節點順手貼在標頭裡的（`CF-IPCountry`），或是用選用的離線資料庫查，所以 zinc 只看得到國家，看不到門牌號碼。「不重複」則是把 IP 和瀏覽器字串，加上每條連結各自的隨機鹽值做雜湊，只存雜湊、忘掉 IP。這能擋住隨手偷看，也讓人無法跨連結對上同一個訪客。但它不是魔法：鹽值就存在同一個資料庫裡，而 IPv4 只有大約 43 億種，所以拿到你資料庫、又真的想還原的人，可以一個一個試。請把那個資料庫當成私人檔案。（另外，流量是 Cloudflare 在傳的，所以 Cloudflare 本身看得到訪客的 IP，隧道本來就是這樣運作的。）"
+        "en": "The country comes from a header Cloudflare attaches at its edge (`CF-IPCountry`; the author has checked that real quick tunnels pass it), or from an optional offline database, so zinc sees a country, not a street address. For \"unique\" it hashes the IP and browser string together with a random salt that is different for every link, keeps the hash and forgets the IP. That stops casual snooping and stops anyone from matching visitors across links. It is not magic, though: the salt lives in the same database, and there are only about four billion IPv4 addresses, so someone who gets hold of your database *and* wants to can simply try them all. Keep that database private. (And since Cloudflare carries the traffic, Cloudflare itself can see your visitors' IPs. That's how a tunnel works.)",
+        "zh": "國家是 Cloudflare 邊緣節點順手貼在標頭裡的（`CF-IPCountry`；作者已確認真的 quick tunnel 會傳），或是用選用的離線資料庫查，所以 zinc 只看得到國家，看不到門牌號碼。「不重複」則是把 IP 和瀏覽器字串，加上每條連結各自的隨機鹽值做雜湊，只存雜湊、忘掉 IP。這能擋住隨手偷看，也讓人無法跨連結對上同一個訪客。但它不是魔法：鹽值就存在同一個資料庫裡，而 IPv4 只有大約 43 億種，所以拿到你資料庫、又真的想還原的人，可以一個一個試。請把那個資料庫當成私人檔案。（另外，流量是 Cloudflare 在傳的，所以 Cloudflare 本身看得到訪客的 IP，隧道本來就是這樣運作的。）"
       },
       "see": [
         {
@@ -458,6 +458,26 @@
           "quote": {
             "en": "The executables are unsigned",
             "zh": "執行檔沒有簽章"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mac",
+      "q": {
+        "en": "Does it run on a Mac?",
+        "zh": "可以在 Mac 上跑嗎？"
+      },
+      "a": {
+        "en": "It should: the code has no Mac-specific parts, and CI tests it and builds the program on a Mac runner. But the author has run it on Linux and Windows only, and no one has told us they ran it on a real Mac. So the honest answer is \"probably, and we would love to hear\". If you have a Mac, try it, then open an issue with what happened (it can be one line), or send a pull request. macOS developers and testers are wanted.",
+        "zh": "應該可以：程式碼裡沒有 Mac 專屬的部分，CI 也會在 Mac 的機器上跑測試、建置執行檔。但作者只在 Linux 和 Windows 上跑過，也還沒有人告訴我們他在真的 Mac 上跑過。所以誠實的答案是「大概可以，很想聽聽結果」。如果你有 Mac，跑跑看，再開個 issue 說說發生了什麼（一行也行），或直接發 PR。我們徵求 macOS 開發者與測試者。"
+      },
+      "see": [
+        {
+          "ref": "readme-platforms",
+          "quote": {
+            "en": "macOS developers and testers are wanted",
+            "zh": "徵求 macOS 開發者與測試者"
           }
         }
       ]
