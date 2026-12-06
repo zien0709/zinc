@@ -298,13 +298,12 @@ def test_the_bilingual_pairs_the_generator_writes_are_pairs():
     ("docs/index.html", ["capabilities", "stack", "python-floor", "settings"] + [f"highlight-{h['id']}" for h in PROJECT["highlights"]]),
 ])
 def test_deleting_a_region_is_an_error_not_a_silent_skip(repo, rel, names):
-    for name in names:
-        fresh = repo / "scratch"
-        shutil.rmtree(fresh, ignore_errors=True)
-        shutil.copytree(repo, fresh, ignore=shutil.ignore_patterns("scratch"))
-        edit(fresh, rel, lambda t, n=name: re.sub(rf"<!-- /?sync:{n} -->", "", t))
+    original = (repo / rel).read_bytes()                       # `repo` is already a throw-away copy: put this one file back between the names
+    for name in names:                                         # (copying the whole project for every name took 22 s on Windows, and proved nothing more)
+        (repo / rel).write_bytes(original)
+        edit(repo, rel, lambda t, n=name: re.sub(rf"<!-- /?sync:{n} -->", "", t))
         with pytest.raises(sync_docs.SyncError, match=re.escape(name)):
-            sync_docs.run(fresh, check=True, say=lambda *_: None)
+            sync_docs.run(repo, check=True, say=lambda *_: None)
 
 
 def test_a_region_in_the_wrong_file_or_with_a_wrong_name_is_an_error(repo):
