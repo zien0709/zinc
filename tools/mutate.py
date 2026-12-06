@@ -430,7 +430,19 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     # ---- a test may not skip on a package the dev extras do not install (pyproject.toml, tests/test_optional_modules.py) ----
     ("OM1", "pyproject.toml", ", \"brotli>=1.0\"]", "]", "brotli leaves the dev extras, so the font tests skip themselves on GitHub again", ["tests/test_optional_modules.py"]),
     ("OM2", "pyproject.toml", "\"fonttools>=4.40\", ", "", "fonttools leaves the dev extras, so the font tests skip themselves on GitHub again", ["tests/test_optional_modules.py"]),
+    # ---- code spans in the website text are never emphasis (tools/sync_docs.py, tests/test_sync_docs.py) ----
+    ("SI1", "tools/sync_docs.py", "        spans.append(f\"<code{tag}>{m.group(1)}</code>\")", "        return f\"<code{tag}>{m.group(1)}</code>\"", "code goes into the text at once, so the emphasis rule runs over it again: <code><em>3</code>", ["tests/test_sync_docs.py::test_a_star_or_a_tilde_inside_backticks_is_code_not_emphasis", "tests/test_sync_docs.py::test_a_broken_data_file_is_refused_with_a_sentence_that_says_why", "tests/test_sync_docs.py::test_asterisks_and_tildes_inside_backticks_are_accepted"]),
+    ("SI2", "tools/sync_docs.py", "return re.sub(r\"\\x00(\\d+)\\x00\", lambda m: spans[int(m.group(1))], out)", "return out", "the set-aside code is never put back: the page shows the bookmarks instead", ["tests/test_sync_docs.py::test_a_star_or_a_tilde_inside_backticks_is_code_not_emphasis", "tests/test_sync_docs.py::test_a_broken_data_file_is_refused_with_a_sentence_that_says_why", "tests/test_sync_docs.py::test_asterisks_and_tildes_inside_backticks_are_accepted"]),
+    ("SI3", "tools/sync_docs.py", "outside = re.sub(r\"`[^`]*`\", \"\", text)", "outside = text", "a lone * inside backticks makes the text count as unbalanced emphasis again, so nobody can write a weight", ["tests/test_sync_docs.py::test_a_star_or_a_tilde_inside_backticks_is_code_not_emphasis", "tests/test_sync_docs.py::test_a_broken_data_file_is_refused_with_a_sentence_that_says_why", "tests/test_sync_docs.py::test_asterisks_and_tildes_inside_backticks_are_accepted"]),
+    ("SI4", "tools/sync_docs.py", "if outside.count(\"~~\") % 2:", "if text.count(\"~~\") % 2:", "a ~~ inside backticks is counted as an open strike-through", ["tests/test_sync_docs.py::test_a_star_or_a_tilde_inside_backticks_is_code_not_emphasis", "tests/test_sync_docs.py::test_a_broken_data_file_is_refused_with_a_sentence_that_says_why", "tests/test_sync_docs.py::test_asterisks_and_tildes_inside_backticks_are_accepted"]),
+    ("SI5", "tools/sync_docs.py", "UNSAFE_IN_TEXT = re.compile(r\"[<>|\\n\\r\\x00]\")", "UNSAFE_IN_TEXT = re.compile(r\"[<>|\\n\\r]\")", "a text may contain the renderer's own bookmark character and come out with code in the wrong place", ["tests/test_sync_docs.py::test_a_star_or_a_tilde_inside_backticks_is_code_not_emphasis", "tests/test_sync_docs.py::test_a_broken_data_file_is_refused_with_a_sentence_that_says_why", "tests/test_sync_docs.py::test_asterisks_and_tildes_inside_backticks_are_accepted"]),
+    # ---- the mutation runner's copy has what the sync tests need (tools/mutate.py) ----
+    ("SI6", "tools/mutate.py", "COPIED_FILES = (\"pyproject.toml\", \"README.md\", \"README.zh-Hant.md\", \"CONTRIBUTING.md\", \"LICENSE\")", "COPIED_FILES = (\"pyproject.toml\", \"README.md\", \"README.zh-Hant.md\", \"LICENSE\")", "CONTRIBUTING.md is missing from every mutant's copy, so the sync tests fail in their setup and every mutant looks killed", ["tests/test_sync_docs.py::test_the_mutation_runner_copies_every_file_the_sync_tests_need"]),
 ]
+
+
+COPIED_DIRS = ("tools", "packaging", ".github", "docs")                       # what each mutant's throw-away copy gets besides zinc/ and tests/
+COPIED_FILES = ("pyproject.toml", "README.md", "README.zh-Hant.md", "CONTRIBUTING.md", "LICENSE")
 
 
 def run_one(item) -> tuple[str, str, str]:
@@ -442,10 +454,10 @@ def run_one(item) -> tuple[str, str, str]:
         work = Path(tmp)
         shutil.copytree(ROOT / "zinc", work / "zinc", ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(ROOT / "tests", work / "tests", ignore=shutil.ignore_patterns("__pycache__"))
-        for extra in ("tools", "packaging", ".github", "docs"):
+        for extra in COPIED_DIRS:
             if (ROOT / extra).exists():
                 shutil.copytree(ROOT / extra, work / extra, ignore=shutil.ignore_patterns("__pycache__"))
-        for extra in ("pyproject.toml", "README.md", "README.zh-Hant.md", "LICENSE"):
+        for extra in COPIED_FILES:
             if (ROOT / extra).exists():
                 shutil.copy2(ROOT / extra, work / extra)
         (work / rel).write_text(src.replace(old, new), encoding="utf-8")

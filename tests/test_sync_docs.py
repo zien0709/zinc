@@ -16,6 +16,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import ci_plan  # noqa: E402
+import mutate  # noqa: E402
 import sync_docs  # noqa: E402
 
 COPIED = ["README.md", "README.zh-Hant.md", "CONTRIBUTING.md", "docs/index.html", "docs/data/project.json", "docs/data/faq.json", "docs/data/tui.json",
@@ -238,6 +239,28 @@ def test_html_is_escaped_and_markdown_is_left_alone(repo):
     assert 'Fish & chips, "quoted", `code & more`, *stress*' in (repo / "README.md").read_text(encoding="utf-8")
 
 
+def test_the_mutation_runner_copies_every_file_the_sync_tests_need():
+    """Each mutant runs in a copy of the project. CONTRIBUTING.md was not in that copy, so every test that uses the `repo` fixture
+    failed in its setup there, and a setup error looks exactly like "the tests noticed the bug": the mutants of this file were
+    all reported killed, for the wrong reason."""
+    in_every_copy = {"zinc", "tests", *mutate.COPIED_DIRS, *mutate.COPIED_FILES}
+    for rel in COPIED:
+        assert rel.split("/")[0] in in_every_copy, f"{rel} is not in the mutation runner's copy"
+
+
+def test_a_star_or_a_tilde_inside_backticks_is_code_not_emphasis(repo):
+    """A weight is written `url*3`. The renderer used to run the emphasis rule over the finished <code> tags, so two weights in one
+    sentence came out as <code><em>3</code>, <code></em>5</code>: broken markup, and the website's own translation check noticed."""
+    def go(data):
+        data["capabilities"][0]["text"]["en"] = "Weights (`*3`, `*5`), a `a~~b~~c`, and *stress `x` here*, ~~gone~~"
+    edit_project(repo, go)
+    sync_docs.run(repo, check=False, say=lambda *_: None)
+    page = (repo / "docs/index.html").read_text(encoding="utf-8")
+    assert "Weights (<code>*3</code>, <code>*5</code>), a <code>a~~b~~c</code>, and <em>stress <code>x</code> here</em>, <s>gone</s>" in page
+    assert "<code><em>" not in page and "</em>5</code>" not in page
+    assert "Weights (`*3`, `*5`), a `a~~b~~c`, and *stress `x` here*, ~~gone~~" in (repo / "README.md").read_text(encoding="utf-8")
+
+
 def test_the_page_block_is_indented_like_the_marker_so_the_file_stays_readable(repo):
     page = (repo / "docs/index.html").read_text(encoding="utf-8").splitlines()
     start = next(i for i, l in enumerate(page) if "<!-- sync:capabilities -->" in l)
@@ -322,6 +345,9 @@ def bad(mutate):
     ("unbalanced code", lambda d: d["capabilities"][0]["text"].update(en="a `b c"), "unbalanced"),
     ("unbalanced emphasis", lambda d: d["capabilities"][0]["text"].update(en="a *b c"), "unbalanced"),
     ("bold is not supported", lambda d: d["capabilities"][0]["text"].update(en="a **b** c"), "bold"),
+    ("an asterisk outside the code is still unbalanced", lambda d: d["capabilities"][0]["text"].update(en="a *b `c*d` e"), "unbalanced"),
+    ("strike-through left open outside the code", lambda d: d["capabilities"][0]["text"].update(en="a ~~b `c~~d` e"), "strike"),
+    ("NUL is the renderer's bookmark", lambda d: d["capabilities"][0]["text"].update(en="a\x000\x00 b"), "one of < > |"),
     ("duplicate id", lambda d: d["capabilities"][1].update(id=d["capabilities"][0]["id"]), "appears twice"),
     ("odd id", lambda d: d["capabilities"][1].update(id="Has Space"), "id must be"),
     ("unknown kind", lambda d: d["stack"][1].update(kind="magic"), "kind"),
@@ -340,6 +366,11 @@ def test_a_broken_data_file_is_refused_with_a_sentence_that_says_why(name, mutat
     problems = bad(mutate)
     assert problems, f"{name}: accepted"
     assert any(expect in p for p in problems), (name, problems)
+
+
+def test_asterisks_and_tildes_inside_backticks_are_accepted():
+    for en in ("weights `*3` and `*5`", "a `**` b", "`~~` alone", "*stress* and `*3`"):
+        assert not bad(lambda d: d["capabilities"][0]["text"].update(en=en)), en
 
 
 def test_a_wrong_schema_is_refused():

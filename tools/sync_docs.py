@@ -54,7 +54,7 @@ KNOWN_PLACEHOLDERS = ("settings", "python", "pythons", "mutants", "tests", "pbkd
 BRANCH_URL = "https://github.com/zien0709/zinc/blob/main/"          # where the FQA links to the project's own documents
 REGION = re.compile(r"<!-- (/?)sync:([a-z][a-z0-9-]*) -->")
 KINDS_ORDER = ("runtime", "library", "optional", "external", "tooling")
-UNSAFE_IN_TEXT = re.compile(r"[<>|\n\r]")           # '|' would break a Markdown table cell; the rest would be read as markup
+UNSAFE_IN_TEXT = re.compile(r"[<>|\n\r\x00]")       # '|' would break a Markdown table cell; the rest would be read as markup (NUL is the renderer's own bookmark)
 
 
 class SyncError(Exception):
@@ -165,9 +165,10 @@ def _pair(where: str, value: Any, errors: list[str], *, optional: bool = False, 
             errors.append(f"{where}.{lang}: contains one of < > | or a line break")
         if text.count("`") % 2 or re.search(r"``", text):
             errors.append(f"{where}.{lang}: unbalanced or empty `code`")
-        if text.count("~~") % 2:
+        outside = re.sub(r"`[^`]*`", "", text)                 # what is inside `backticks` is shown as it is: `*3` is a weight, not an emphasis
+        if outside.count("~~") % 2:
             errors.append(f"{where}.{lang}: unbalanced ~~strike-through~~")
-        if text.replace("**", "").count("*") % 2 or "**" in text:
+        if outside.replace("**", "").count("*") % 2 or "**" in outside:
             errors.append(f"{where}.{lang}: unbalanced *emphasis* (bold is not supported)")
         plain = PLACEHOLDER.sub("", re.sub(r"`[^`]*`", "", text))
         if lang == "en" and CJK.search(plain):
@@ -294,13 +295,16 @@ def fill(text: str, lang: str, ctx: dict[str, Any], html_mode: bool = False) -> 
 
 def to_html_inline(text: str, lang: str = "zh") -> str:
     out = html.escape(text, quote=False)
+    spans: list[str] = []
 
     def code(m: re.Match) -> str:                         # Chinese inside English text is a label from the Chinese-only terminal screen
         tag = ' lang="zh-TW"' if lang == "en" and CJK.search(m.group(1)) else ""
-        return f"<code{tag}>{m.group(1)}</code>"
+        spans.append(f"<code{tag}>{m.group(1)}</code>")
+        return f"\x00{len(spans) - 1}\x00"                # set aside until the end: `*3` must not become <code><em>3</code>
     out = re.sub(r"`([^`]+)`", code, out)
     out = re.sub(r"~~(.+?)~~", r"<s>\1</s>", out)
-    return re.sub(r"\*([^*]+)\*", r"<em>\1</em>", out)
+    out = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", out)
+    return re.sub(r"\x00(\d+)\x00", lambda m: spans[int(m.group(1))], out)
 
 
 def pair_html(pair: dict[str, str], ctx: dict[str, Any], tag: str = "span") -> str:
