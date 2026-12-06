@@ -9,7 +9,7 @@ import re
 import shutil
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import pytest
 
@@ -239,13 +239,24 @@ def test_html_is_escaped_and_markdown_is_left_alone(repo):
     assert 'Fish & chips, "quoted", `code & more`, *stress*' in (repo / "README.md").read_text(encoding="utf-8")
 
 
+def top_folder(rel: str) -> str:
+    """The first part of a path as the OS wrote it: COPIED is built with str(Path), so on Windows it holds `tests\\test_x.py`, not `tests/test_x.py`.
+    PureWindowsPath reads both separators on every OS, which is what lets Linux catch a split("/") here."""
+    return PureWindowsPath(rel).parts[0]
+
+
+def test_the_first_part_of_a_path_is_found_with_either_separator():
+    assert top_folder("tests/test_x.py") == "tests" and top_folder("tests\\test_x.py") == "tests"
+    assert top_folder("README.md") == "README.md" and top_folder("docs\\data/faq.json") == "docs"
+
+
 def test_the_mutation_runner_copies_every_file_the_sync_tests_need():
     """Each mutant runs in a copy of the project. CONTRIBUTING.md was not in that copy, so every test that uses the `repo` fixture
     failed in its setup there, and a setup error looks exactly like "the tests noticed the bug": the mutants of this file were
     all reported killed, for the wrong reason."""
     in_every_copy = {"zinc", "tests", *mutate.COPIED_DIRS, *mutate.COPIED_FILES}
-    for rel in COPIED:
-        assert rel.split("/")[0] in in_every_copy, f"{rel} is not in the mutation runner's copy"
+    for rel in (*COPIED, *(r.replace("/", "\\") for r in COPIED)):          # as Linux spells it, and as the Windows run spells it
+        assert top_folder(rel) in in_every_copy, f"{rel} is not in the mutation runner's copy"
 
 
 def test_a_star_or_a_tilde_inside_backticks_is_code_not_emphasis(repo):
