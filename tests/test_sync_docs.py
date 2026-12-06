@@ -546,6 +546,12 @@ def test_changing_one_answer_makes_the_page_stale_and_the_sync_fixes_it(repo):
     assert sync_docs.run(repo, check=True, say=lambda *_: None) == []
 
 
+def plain(text: str) -> str:
+    """The text as a reader sees it: no backticks, and no emphasis or strike-through marks, except the `*3` inside code, which is the text."""
+    parts = re.split(r"(`[^`]*`)", text)
+    return "".join(part[1:-1] if i % 2 else re.sub(r"[*~]", "", part) for i, part in enumerate(parts))
+
+
 def test_every_question_reaches_the_page_in_both_languages_with_its_own_anchor():
     import html as html_lib
     page = (ROOT / "docs/index.html").read_text(encoding="utf-8")
@@ -554,9 +560,9 @@ def test_every_question_reaches_the_page_in_both_languages_with_its_own_anchor()
     for it in FAQ["items"]:
         assert f'<details class="qa" id="fqa-{it["id"]}">' in page
         for lang in ("en", "zh"):
-            assert re.sub(r"[`*~]", "", sync_docs.fill(it["q"][lang], lang, ctx)) in seen_text, (it["id"], lang)
+            assert plain(sync_docs.fill(it["q"][lang], lang, ctx)) in seen_text, (it["id"], lang)
             answer = sync_docs.fill(it["a"][lang].replace("{stars}", ""), lang, ctx)
-            assert re.sub(r"[`*~]", "", answer) in seen_text, (it["id"], lang, "the answer on the page is not the answer in faq.json")
+            assert plain(answer) in seen_text, (it["id"], lang, "the answer on the page is not the answer in faq.json")
 
 
 def fqa_region(page: str) -> str:

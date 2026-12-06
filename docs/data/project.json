@@ -92,12 +92,12 @@
     "zh": "分流"
    },
    "hint": {
-    "en": "stackable",
-    "zh": "可疊加"
+    "en": "first match wins",
+    "zh": "先命中的算"
    },
    "text": {
-    "en": "A/B splits with weights (sticky per visitor), by country or continent, by browser language, by device (iOS / Android / mobile / desktop). The order the rules are tried in is a setting.",
-    "zh": "A/B 加權（同一個人永遠分到同一邊）、依國家／洲、依瀏覽器語言、依裝置（iOS／Android／手機／電腦）；規則比對的先後順序可調"
+    "en": "A/B splits with weights (sticky per visitor), by country or continent, by browser language, by device (iOS / Android / mobile / desktop). Rules don't combine: the first kind that matches decides (the order is a setting), and weights only split visitors among that rule's own targets.",
+    "zh": "A/B 加權（同一個人永遠分到同一邊）、依國家／洲、依瀏覽器語言、依裝置（iOS／Android／手機／電腦）。規則不會疊加：先命中的那一種就定案（先後順序可調），權重只在那條規則自己的目標之間分配"
    }
   },
   {

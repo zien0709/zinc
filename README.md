@@ -26,7 +26,7 @@ gets a plain 404, exactly as if nothing lived there.
 | | |
 |---|---|
 | **Gates** (what a visitor sees before being redirected) | `plain` (straight through), `note` (a typed message first), `count` ("you are visitor #N"), `box` (a gift to open), `door` (pick a door; add `!` trap doors) |
-| **Routing** (stackable) | A/B splits with weights (sticky per visitor), by country or continent, by browser language, by device (iOS / Android / mobile / desktop). The order the rules are tried in is a setting. |
+| **Routing** (first match wins) | A/B splits with weights (sticky per visitor), by country or continent, by browser language, by device (iOS / Android / mobile / desktop). Rules don't combine: the first kind that matches decides (the order is a setting), and weights only split visitors among that rule's own targets. |
 | **Adaptive locale** | Optionally send a visitor to the target's *own* localized page (via the page's declared `hreflang`, then a small rule table). Never a guessed `/zh-tw`. |
 | **Limits** | Lifetime, max visitors, max passes (one-time links), a start time ("opens tomorrow 09:00"), a password. |
 | **Dashboard** | Opens / unique / passes / bots, a sparkline, per-country and per-continent counts, A/B results. Export to CSV + JSON. QR code in the terminal, or saved as PNG/SVG. |
@@ -148,7 +148,7 @@ environment variable, so they stay in the file afterwards.
 
 Cloudflare's [Protected Quick Tunnels](https://blog.cloudflare.com/protected-quick-tunnels/) put a one-time email PIN in
 front of a tunnel, with no Cloudflare account. zinc passes extra arguments straight to `cloudflared`, so it works
-without any zinc change. You need cloudflared 2026.9.3 or newer.
+without any zinc change. You need cloudflared 2026.9.3 or newer (Cloudflare's blog says 2026.9.3 and its docs page says 2026.9.2; take the newer).
 
 1. `k`, switch to *Expert*, search `tunnel_extra_args`, and enter the flags (repeat the flag for each address; wildcards
    work; do not add quotes):

@@ -167,6 +167,18 @@
       ]
     },
     {
+      "id": "tui-language",
+      "q": {
+        "en": "Why is the terminal screen only in Traditional Chinese? Can I get it in English?",
+        "zh": "為什麼終端機畫面只有繁體中文？可以有英文版嗎？"
+      },
+      "a": {
+        "en": "There are no plans to translate it, and that is a choice, not an oversight. The terminal screen is the author's own tool, so it speaks the author's language, and one language keeps every screen, every help text and every test in step. This website and the pages your visitors see do come in English and Traditional Chinese, and the \"Every key\" table on this site explains each key in English. If something was unclear, open an issue and say what: we would rather explain it better than keep two screens in step, so a pull request that translates the screen will most likely be declined.",
+        "zh": "沒有翻譯的計畫，這是選擇，不是疏忽。終端機畫面是作者自己用的工具，所以講作者的語言，而且只有一種語言，每個畫面、每段說明、每個測試才不會各走各的。這個網站和你的訪客看到的頁面都有英文和繁體中文，網站上的「每個按鍵」表也用英文解釋了每個按鍵。如果哪裡看不懂，請開個 issue 告訴我們是哪裡：我們寧可把說明寫得更清楚，也不想同時維護兩套畫面，所以翻譯整個畫面的 PR 多半會被婉拒。"
+      },
+      "see": []
+    },
+    {
       "id": "settings",
       "q": {
         "en": "It's only a redirect tool. Why {settings} settings?",
@@ -240,6 +252,38 @@
           }
         }
       ]
+    },
+    {
+      "id": "rules-combine",
+      "q": {
+        "en": "Can I route by country first and then split by iOS and Android, or put weights on top of a rule?",
+        "zh": "可以先看國家、再依 iOS／Android 分流，或在規則上再加倍數嗎？"
+      },
+      "a": {
+        "en": "Weights, yes; stacking kinds of rules, no. Rules of different kinds don't combine: zinc tries country, then browser language, then device (the order is the `rule_order` setting), and the first kind that has a match decides. Nothing is applied on top of it, so \"Taiwan, then iOS or Android\" is not possible today. Weights (`*3`, `*5`) split visitors among the targets of the one rule that matched. Combining conditions (country and device together) is on the list, with no date; if you have a use for it, an issue with your case helps.",
+        "zh": "倍數可以，疊規則不行。不同種類的規則不會疊加：zinc 依序試國家、瀏覽器語言、裝置（順序是 `rule_order` 設定），先有命中的那一種就定案，後面的不會再套上去，所以「台灣的人再分 iOS 和 Android」目前做不到。倍數（`*3`、`*5` 這種）只在「命中的那條規則」自己的目標之間分配訪客。條件合併（國家和裝置一起看）在規劃清單上，還沒有日期；如果你有用得上的情境，開個 issue 說說看會很有幫助。"
+      },
+      "see": [
+        {
+          "ref": "readme-can",
+          "quote": {
+            "en": "the first kind that matches decides",
+            "zh": "先命中的那一種就定案"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zinc-in-zinc",
+      "q": {
+        "en": "Can a link point at another zinc link?",
+        "zh": "可以把一條 zinc 連結指到另一條 zinc 連結嗎？"
+      },
+      "a": {
+        "en": "Not by default. A target that is itself a `trycloudflare.com` address is blocked by the built-in `tunnel_loop` check: chained tunnels can loop, every extra tunnel is one more thing that can drop (Quick Tunnels have no uptime guarantee), and the address shown to the visitor would be another tunnel instead of where they are really going. It is one of the built-in checks, so you can switch it off with the `l0_off` setting, but we have never tested a chain, so you would be on your own. For one link with several destinations, use routing or the `door` gate instead.",
+        "zh": "預設不行。目標本身如果是 `trycloudflare.com` 網址，會被內建的 `tunnel_loop` 檢查擋下來：疊起來的隧道可能繞圈、每多一條隧道就多一個隨時會斷的環節（Quick Tunnel 不保證可用時間），而且訪客看到的會是另一個隧道網址，不是他真正要去的地方。它是內建檢查之一，可以用 `l0_off` 設定關掉，但我們從沒測過串起來的情況，後果自負。想要一條連結去很多地方，請用分流或 `door` 玩法。"
+      },
+      "see": []
     },
     {
       "id": "redirect",
@@ -357,6 +401,26 @@
           "quote": {
             "en": "no uptime guarantee",
             "zh": "不保證可用時間"
+          }
+        }
+      ]
+    },
+    {
+      "id": "allowed-mail",
+      "q": {
+        "en": "Can I limit a link to certain people, for example by email address?",
+        "zh": "可以只讓特定的人（例如用 Email）打開某條連結嗎？"
+      },
+      "a": {
+        "en": "Partly, with Cloudflare's help. Cloudflare's Protected Quick Tunnels put a one-time email PIN in front of a tunnel, and zinc passes extra arguments straight to `cloudflared` (the `tunnel_extra_args` setting), so `--allowed-mail alice@example.com` works without any zinc change. The catches: it applies to every link made with that setting, not to one link; link-preview bots and other programs meet Cloudflare's sign-in page instead of zinc's; a sign-in lasts at most four hours; changing the list means a new tunnel; and it needs a recent cloudflared (2026.9.3 or newer is safe). We have not run it against a real cloudflared yet, so treat it as a recipe, not a promise. A different list for each link would need a new setting, which does not exist yet.",
+        "zh": "部分可以，靠 Cloudflare 幫忙。Cloudflare 的 Protected Quick Tunnels 會在隧道前面加一道 Email 一次性驗證碼，而 zinc 會把額外的參數原封不動交給 `cloudflared`（`tunnel_extra_args` 設定），所以 `--allowed-mail alice@example.com` 不用改 zinc 就能用。要注意：它對「用這個設定建立的每一條連結」都有效，不是單一連結；連結預覽機器人和其他程式看到的是 Cloudflare 的登入頁，不是 zinc 的；登入最多維持四小時；要改名單就得換一條新隧道；而且需要比較新的 cloudflared（2026.9.3 或更新版比較保險）。我們還沒拿真的 cloudflared 實測過，所以請把它當成食譜，不是保證。想要每條連結不同名單，需要新增一個設定，目前還沒有。"
+      },
+      "see": [
+        {
+          "ref": "readme-settings",
+          "quote": {
+            "en": "a recipe, not a promise",
+            "zh": "食譜，不是保證"
           }
         }
       ]
