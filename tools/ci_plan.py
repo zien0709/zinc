@@ -11,13 +11,18 @@ Reads environment variables, writes `key=value` lines to $GITHUB_OUTPUT (or stdo
                mutation, live, nuitka, pyinstaller, security, floor, windows, macos        (e.g. "mutation,macos")
     PLAN_JSON  optional path: also write the whole plan there as JSON (the final report reads it)
 
+A release run also checks that the tag names the version the package says it is (zinc/__init__.py): see check_tag().
+By hand, before you push a tag:   python tools/ci_plan.py --check-tag v0.2.0
+
 Keeping this logic in a script (not in YAML expressions) means it can be unit-tested and read like normal code.
 """
 from __future__ import annotations
 
 import json
 import os
+import re
 import sys
+from pathlib import Path
 
 PLATFORM_OS = {            # platform id -> (runner label, asset suffix, exe extension)
     "linux": ("ubuntu-latest", "linux-x64", ""),
@@ -31,6 +36,46 @@ CHEAP_PYTHONS = [TEST_PYTHONS[0], TEST_PYTHONS[-1]]       # push / pull request:
 FLOOR_PYTHON = TEST_PYTHONS[-1]                            # the job that installs the oldest dependency versions runs on the newest Python
 OS_PYTHON = "3.12"                                         # the Windows and macOS test jobs (one Python each: they are slow and expensive)
 SKIPPABLE = ("mutation", "live", "nuitka", "pyinstaller", "security", "floor", "windows", "macos")
+ROOT = Path(__file__).resolve().parent.parent
+RELEASE_TAG = re.compile(r"v(?P<base>\d+\.\d+\.\d+)(?:-(?P<kind>alpha|beta|rc)\.(?P<n>\d+))?")
+PRE_RELEASE_LETTERS = {"alpha": "a", "beta": "b", "rc": "rc"}      # how Python writes a pre-release version: 0.2.0-rc.1 is 0.2.0rc1
+
+
+def read_version(root: Path = ROOT) -> str:
+    """The version the package says it is. Read as text, not imported: the planner runs before anything is installed."""
+    found = re.search(r'^__version__\s*=\s*"([^"]+)"', (root / "zinc" / "__init__.py").read_text(encoding="utf-8"), flags=re.M)
+    if not found:
+        raise SystemExit("zinc/__init__.py has no __version__ = \"...\" line, so a release tag cannot be checked against it")
+    return found.group(1)
+
+
+def check_tag(tag: str, version: str) -> str | None:
+    """None when the tag names `version`; otherwise a sentence that says what is wrong.
+
+    The wheel and the PyPI upload take their version from __version__, never from the tag, so a tag that disagrees would publish
+    files named for one version under a release called another. The dash form (v0.2.0-rc.1) is the only pre-release spelling,
+    because the release workflow marks a release as a pre-release when the tag contains a dash."""
+    found = RELEASE_TAG.fullmatch(tag)
+    if not found:
+        return (f"{tag!r} is not a release tag: write v1.2.3, or v1.2.3-rc.1 (also -beta.1, -alpha.1) for a pre-release. "
+                "The dash is what marks the GitHub release as a pre-release, so v1.2.3rc1 would be published as a final one.")
+    kind = found.group("kind")
+    named = found.group("base") + (PRE_RELEASE_LETTERS[kind] + found.group("n") if kind else "")
+    if named != version:
+        right = tag_for(version)
+        return (f"the tag {tag} means version {named}, but zinc/__init__.py says __version__ = {version!r}"
+                + (f" (the tag for that is {right})" if right else "") + ". "
+                "Make them agree before tagging: the wheel and PyPI take the version from __version__, not from the tag.")
+    return None
+
+
+def tag_for(version: str) -> str | None:
+    """The tag that names `version` ("0.2.0rc1" -> "v0.2.0-rc.1"), or None for a version this scheme has no tag for (.dev, .post)."""
+    found = re.fullmatch(r"(\d+\.\d+\.\d+)(?:(a|b|rc)(\d+))?", version)
+    if not found:
+        return None
+    kinds = {letters: kind for kind, letters in PRE_RELEASE_LETTERS.items()}
+    return "v" + found.group(1) + (f"-{kinds[found.group(2)]}.{found.group(3)}" if found.group(2) else "")
 
 
 def parse_skip(text: str | None) -> list[str]:
@@ -54,10 +99,15 @@ def _job(os_name: str, python: str, cov: bool = False, floor: bool = False) -> d
             "label": "ubuntu-floor" if floor else os_name}
 
 
-def plan(env: dict[str, str]) -> dict[str, object]:
+def plan(env: dict[str, str], version: str | None = None) -> dict[str, object]:
+    """`version`: what zinc/__init__.py says. Given, a release tag that does not name it stops the run before anything is built."""
     ref, event = env.get("REF", ""), env.get("EVENT", "")
     release = ref.startswith("refs/tags/v")
     manual = event == "workflow_dispatch"
+    if release and version is not None:
+        problem = check_tag(ref.removeprefix("refs/tags/"), version)
+        if problem:
+            raise SystemExit(problem)
 
     if release:
         platforms, tests = "all", "full"
@@ -136,8 +186,19 @@ def write_outputs(result: dict[str, object], path: str | None) -> None:
         sys.stdout.write(out)
 
 
-def main() -> None:
-    result = plan(dict(os.environ))
+def main(argv: list[str] | None = None) -> None:
+    argv = argv or []
+    if argv[:1] == ["--check-tag"]:                                   # by hand, before pushing a tag
+        if len(argv) != 2:
+            raise SystemExit("usage: python tools/ci_plan.py --check-tag v1.2.3")
+        problem = check_tag(argv[1], read_version())
+        if problem:
+            raise SystemExit(problem)
+        print(f"ok: {argv[1]} matches __version__ {read_version()}")
+        return
+    env = dict(os.environ)
+    release = env.get("REF", "").startswith("refs/tags/v")
+    result = plan(env, version=read_version() if release else None)
     write_outputs(result, os.environ.get("GITHUB_OUTPUT"))
     if os.environ.get("PLAN_JSON"):
         with open(os.environ["PLAN_JSON"], "w", encoding="utf-8") as f:
@@ -145,4 +206,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

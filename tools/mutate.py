@@ -438,6 +438,18 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ("SI5", "tools/sync_docs.py", "UNSAFE_IN_TEXT = re.compile(r\"[<>|\\n\\r\\x00]\")", "UNSAFE_IN_TEXT = re.compile(r\"[<>|\\n\\r]\")", "a text may contain the renderer's own bookmark character and come out with code in the wrong place", ["tests/test_sync_docs.py::test_a_star_or_a_tilde_inside_backticks_is_code_not_emphasis", "tests/test_sync_docs.py::test_a_broken_data_file_is_refused_with_a_sentence_that_says_why", "tests/test_sync_docs.py::test_asterisks_and_tildes_inside_backticks_are_accepted"]),
     # ---- the mutation runner's copy has what the sync tests need (tools/mutate.py) ----
     ("SI6", "tools/mutate.py", "COPIED_FILES = (\"pyproject.toml\", \"README.md\", \"README.zh-Hant.md\", \"CONTRIBUTING.md\", \"LICENSE\")", "COPIED_FILES = (\"pyproject.toml\", \"README.md\", \"README.zh-Hant.md\", \"LICENSE\")", "CONTRIBUTING.md is missing from every mutant's copy, so the sync tests fail in their setup and every mutant looks killed", ["tests/test_sync_docs.py::test_the_mutation_runner_copies_every_file_the_sync_tests_need"]),
+    # ---- a release tag names the version the package says it is (tools/ci_plan.py, tests/test_release_tag.py) ----
+    ("RT1", "tools/ci_plan.py", "    if named != version:", "    if named == version:", "the check is upside down: a matching tag is refused and a wrong one is accepted", ["tests/test_release_tag.py"]),
+    ("RT2", "tools/ci_plan.py", "\"rc\": \"rc\"}", "\"rc\": \"c\"}", "a release candidate tag is turned into the wrong Python version (0.2.0c1)", ["tests/test_release_tag.py"]),
+    ("RT3", "tools/ci_plan.py", "(?:-(?P<kind>alpha|beta|rc)\\.(?P<n>\\d+))?", "(?:-?(?P<kind>alpha|beta|rc)\\.?(?P<n>\\d+))?", "v0.2.0rc1 is accepted as a tag, so GitHub would publish a release candidate as a final release", ["tests/test_release_tag.py"]),
+    ("RT4", "tools/ci_plan.py", "    if release and version is not None:", "    if False and version is not None:", "the planner never compares the tag with the version", ["tests/test_release_tag.py"]),
+    ("RT5", "tools/ci_plan.py", "version=read_version() if release else None", "version=None", "main() forgets to pass the package version, so the check is skipped on a real run", ["tests/test_release_tag.py"]),
+    ("RT6", "tools/ci_plan.py", "if argv[:1] == [\"--check-tag\"]:", "if argv[:1] != [\"--check-tag\"]:", "the by-hand check runs a whole plan instead, and a plan run ignores --check-tag", ["tests/test_release_tag.py"]),
+    ("RT7", "tools/ci_plan.py", "main(sys.argv[1:])", "main()", "python tools/ci_plan.py --check-tag does nothing special: the arguments never reach main()", ["tests/test_release_tag.py::test_the_check_can_be_run_by_hand_before_pushing_a_tag"]),
+    ("RT8", "tools/ci_plan.py", "removeprefix(\"refs/tags/\")", "removeprefix(\"refs/heads/\")", "the tag keeps its refs/tags/ prefix, so no real tag ever matches", ["tests/test_release_tag.py"]),
+    ("RT9", "tools/ci_plan.py", "f\"-{kinds[found.group(2)]}.{found.group(3)}\"", "f\"{kinds[found.group(2)]}.{found.group(3)}\"", "tag_for forgets the dash of a pre-release tag", ["tests/test_release_tag.py"]),
+    ("RT10", "tools/ci_plan.py", "(f\" (the tag for that is {right})\" if right else \"\")", "\"\"", "the message no longer says which tag the version wants", ["tests/test_release_tag.py"]),
+    ("RT11", "tools/ci_plan.py", "flags=re.M)", "flags=0)", "__version__ is only found when it is the very first line of the file", ["tests/test_release_tag.py"]),
 ]
 
 

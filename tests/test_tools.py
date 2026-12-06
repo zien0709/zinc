@@ -74,14 +74,15 @@ def test_the_plan_can_also_be_written_as_json_for_the_final_report(tmp_path, mon
     for k in ("PLAN_JSON", "GITHUB_OUTPUT"):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setenv("EVENT", "push")
-    monkeypatch.setenv("REF", "refs/tags/v2.0.0")
+    tag = ci_plan.tag_for(ci_plan.read_version())              # a release run must name the package's own version (tests/test_release_tag.py)
+    monkeypatch.setenv("REF", f"refs/tags/{tag}")
     monkeypatch.setenv("GITHUB_OUTPUT", str(tmp_path / "out.txt"))
     ci_plan.main()
     assert not (tmp_path / "plan.json").exists()
     monkeypatch.setenv("PLAN_JSON", str(tmp_path / "plan.json"))
     ci_plan.main()
     saved = json.loads((tmp_path / "plan.json").read_text(encoding="utf-8"))
-    assert saved["run_release"] is True and saved["test_matrix"] == plan(event="push", ref="refs/tags/v2.0.0")["test_matrix"]
+    assert saved["run_release"] is True and saved["test_matrix"] == plan(event="push", ref=f"refs/tags/{tag}")["test_matrix"]
     assert "run_release=true" in (tmp_path / "out.txt").read_text(encoding="utf-8")
 
 

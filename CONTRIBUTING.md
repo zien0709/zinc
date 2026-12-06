@@ -213,6 +213,15 @@ Pushing a tag `vX.Y.Z` runs the release workflow: tests on every Python and syst
 and a report. Everything is attached to a **draft** release; publishing it by hand is what makes it public and refreshes the
 website.
 
+The tag must name the version the package says it is. Change `__version__` in `zinc/__init__.py` first, then check the tag you
+are about to push:
+
+    python tools/ci_plan.py --check-tag v0.2.0
+
+The release workflow runs the same check before it builds anything and stops with a message when they disagree, because the
+wheel and the PyPI upload take their version from `__version__`, not from the tag. A pre-release is tagged `v0.2.0-rc.1` (also
+`-beta.1`, `-alpha.1`; Python writes that version `0.2.0rc1`). Keep the dash: it is what makes the GitHub release a pre-release.
+
 ## Licence
 
 By contributing you agree your work is released under the MIT licence (see `LICENSE`).
