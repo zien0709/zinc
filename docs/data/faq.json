@@ -608,15 +608,15 @@
         "zh": "你們有 {tests} 個測試函式和 {mutants} 個故意弄壞程式的變異測試，但有些規則卻標註 `UNVERIFIED`，為什麼？"
       },
       "a": {
-        "en": "Because tests can only check what we can run. VirusTotal, Safe Browsing and URLhaus need real API keys, so they are tested against fakes, and a few details (URLhaus's field names, for one) are written from memory and flagged `UNVERIFIED` in the code. Also, writing a test framework is more fun than filling in forms for API keys. If you have a key and a spare minute, a real-world test and a pull request would be very welcome.",
-        "zh": "因為測試只能檢查我們跑得起來的東西。VirusTotal、Safe Browsing 和 URLhaus 都需要真的 API 金鑰，所以只對著假的伺服器測過；少數細節（例如 URLhaus 的欄位名稱）是憑記憶寫的，在程式碼裡標了 `UNVERIFIED`。而且寫測試框架本來就比去申請 API 金鑰好玩。如果你有金鑰又剛好有空，幫忙實測並發個 PR，我們會非常感激。"
+        "en": "The public API docs and examples are what I have to go on. URLhaus's official example confirms the endpoint, Auth-Key, url form field and query_status; it says nothing about url_status or threat, so those details stay UNVERIFIED. Fakes let us test the requests zinc builds and how it reads responses, but not whether a live provider accepts them. This is a free side project, not a promise of perfect coverage: I would rather say what is still unknown. (Also, writing fakes is more fun than filling out API-key forms.) Got a key and a minute? Real-world checks, corrections and PRs are welcome.",
+        "zh": "我只能依公開 API 文件與範例說明目前查到的內容。URLhaus 官方範例只列出端點、`Auth-Key`、`url` 表單欄位和 `query_status`，沒有提到 `url_status` 或 `threat`，所以這些項目與狀態值仍標 `UNVERIFIED`。假伺服器可測 zinc 組出的請求和讀取回應的方式，無法證明線上服務會接受。這是免費 side project，不必假裝所有細節都已確認；我寧可直說還不知道的地方。有金鑰、剛好有空，也歡迎實際測試、指出錯誤或提 PR。"
       },
       "see": [
         {
           "ref": "readme-platforms",
           "quote": {
-            "en": "UNVERIFIED",
-            "zh": "UNVERIFIED"
+            "en": "UNVERIFIED_RULES",
+            "zh": "UNVERIFIED_RULES"
           }
         }
       ]
