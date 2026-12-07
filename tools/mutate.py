@@ -486,6 +486,8 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ("RW44", "zinc/pages.py", "escape(proof, quote=True)", "proof", "the proof is written into the page unescaped", ["tests/test_review_page.py"]),
     ("RW45", "zinc/pages.py", "mode=\"review\", o=o,", "mode=\"note\", o=o,", "the confirmation page runs the note page's script and forwards by itself", ["tests/test_review_page.py"]),
     ("RW46", "zinc/pages.py", "(f\"&amp;d={door}\" if door is not None else \"\")", "(\"\")", "door mode loses the chosen door on the way through the page", ["tests/test_review_page.py"]),
+    # ---- the Linux kernel console, no SSH (task 28) ----
+    ("QD1", "zinc/tui.py", "    .qrbox Static{width:auto;height:auto}\n", "", "the QR dialog is an empty white square on the screen (Textual 8) while its text is fine", ["tests/test_qr_dialog.py"]),
 ]
 
 

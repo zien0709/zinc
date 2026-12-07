@@ -353,6 +353,7 @@ class ZincApp(App):
     .row2{height:1}.row2 Select{width:1fr}#level{width:14}#search{width:1fr}#value{width:1fr}#reset{width:14;margin-left:1}
     #opts{height:8}#help{height:4;margin-top:1}#msg{height:1}
     .qrbox{width:auto;height:auto;background:white;color:black;padding:1 2}
+    .qrbox Static{width:auto;height:auto}
     #qrurl{color:black}
     """
     BINDINGS = [Binding("n", "new", "新增"), Binding("d", "soft", "銷毀"), Binding("D", "hard", "硬銷毀"),
