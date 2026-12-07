@@ -486,6 +486,20 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ("RW44", "zinc/pages.py", "escape(proof, quote=True)", "proof", "the proof is written into the page unescaped", ["tests/test_review_page.py"]),
     ("RW45", "zinc/pages.py", "mode=\"review\", o=o,", "mode=\"note\", o=o,", "the confirmation page runs the note page's script and forwards by itself", ["tests/test_review_page.py"]),
     ("RW46", "zinc/pages.py", "(f\"&amp;d={door}\" if door is not None else \"\")", "(\"\")", "door mode loses the chosen door on the way through the page", ["tests/test_review_page.py"]),
+    # ---- the host is told about the confirmation page (task 27) ----
+    ("RN1", "zinc/view.py", "            if why:\n                out.append(", "            if False:\n                out.append(", "the host is never told which targets a visitor will be stopped at", ["tests/test_review_notice.py"]),
+    ("RN2", "zinc/view.py", "if not v.url or v.url in seen:", "if v.url in seen:", "a trap door (empty target) is reported as a flagged target", ["tests/test_review_notice.py"]),
+    ("RN3", "zinc/view.py", "            seen.add(v.url)\n", "            pass\n", "the same target is listed once per place it appears", ["tests/test_review_notice.py"]),
+    ("RN4", "zinc/view.py", "for group in link.spec.groups():", "for group in [link.spec.variants]:", "targets inside geo and route rules are not looked at", ["tests/test_review_notice.py"]),
+    ("RN5", "zinc/view.py", "    reviewed = review_notice(link, blocklist)", "    reviewed = []", "the detail pane never shows the confirmation-page line", ["tests/test_review_notice.py"]),
+    ("RN6", "zinc/view.py", "這是固定的安全設計，沒有開關可以關掉。", "", "the host is not told there is no switch for it", ["tests/test_review_notice.py"]),
+    ("RN7", "zinc/view.py", "more = f\"（還有 {len(items) - 1} 個目標也是）\" if len(items) > 1 else \"\"", "more = \"\"", "the toast hides that more targets are flagged", ["tests/test_review_notice.py"]),
+    ("RN8", "zinc/view.py", "shown = url if len(url) <= 60 else url[:57] + \"…\"", "shown = url", "a 2000-character address fills the screen", ["tests/test_review_notice.py"]),
+    ("RN9", "zinc/tui.py", "        if items:\n            self.notify(review_notice_text(items)", "        if False:\n            self.notify(review_notice_text(items)", "the TUI never tells the host", ["tests/test_review_notice.py"]),
+    ("RN10", "zinc/tui.py", "            self.notify(f\"已建立：{url}（按 c 複製）\", timeout=8)\n        self._explain_review(link)", "            self.notify(f\"已建立：{url}（按 c 複製）\", timeout=8)\n        pass", "creating a link says nothing about the confirmation page", ["tests/test_review_notice.py"]),
+    ("RN11", "zinc/tui.py", "        self.notify(\"已更新，網址、暗號和統計都沒變\", timeout=6)\n        self._explain_review(link)", "        self.notify(\"已更新，網址、暗號和統計都沒變\", timeout=6)\n        pass", "editing a link to a flagged target says nothing", ["tests/test_review_notice.py"]),
+    ("RN12", "zinc/tui.py", "items = review_notice(link, self.settings.for_link(link.spec.options).blocklist)", "items = review_notice(link)", "the toast forgets the host's own blacklist", ["tests/test_review_notice.py"]),
+    ("RN13", "zinc/tui.py", "url, now, self.manager.errors.get(lk.id),\n                                    self.settings.for_link(lk.spec.options).blocklist)", "url, now, self.manager.errors.get(lk.id))", "the detail pane forgets the host's own blacklist", ["tests/test_review_notice.py"]),
     # ---- the Linux kernel console, no SSH (task 28) ----
     ("QD1", "zinc/tui.py", "    .qrbox Static{width:auto;height:auto}\n", "", "the QR dialog is an empty white square on the screen (Textual 8) while its text is fine", ["tests/test_qr_dialog.py"]),
 ]

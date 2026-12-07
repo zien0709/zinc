@@ -22,7 +22,7 @@ from .qr import export_qr, qr_size, qr_text
 from .store import Store
 from .tunnel import TunnelError, preflight
 from .view import (build_from_form, detail_text, fmt_remaining, form_values, opt_display, opt_from_text, opt_help,
-                   opt_text, short_host, state_label)
+                   opt_text, review_notice, review_notice_text, short_host, state_label)
 
 MODES = [("plain　直接跳轉", "plain"), ("note　紙條（打字機）", "note"), ("count　第 N 位發現者", "count"),
          ("box　盲盒（隨機抽目標）", "box"), ("door　選一扇門", "door")]
@@ -448,7 +448,8 @@ class ZincApp(App):
             qr.update("")
             return
         url = self.manager.public_url(lk)
-        detail.update(detail_text(lk, self.store.stats(lk.id, now), url, now, self.manager.errors.get(lk.id)))
+        detail.update(detail_text(lk, self.store.stats(lk.id, now), url, now, self.manager.errors.get(lk.id),
+                                    self.settings.for_link(lk.spec.options).blocklist))
         qr.update(Text(qr_text(url, self.settings.qr_terminal_border, self.settings.qr_error_level),
                        style="black on white", no_wrap=True) if url and lk.status in ("live", "paused") else "")
 
@@ -478,7 +479,14 @@ class ZincApp(App):
             self.notify(f"已建立並複製：{url}", timeout=8)
         else:
             self.notify(f"已建立：{url}（按 c 複製）", timeout=8)
+        self._explain_review(link)
         self.refresh_all()
+
+    def _explain_review(self, link) -> None:
+        """Tell the host, in words, that a visitor will meet a confirmation page (pre-flight found something about a target)."""
+        items = review_notice(link, self.settings.for_link(link.spec.options).blocklist)
+        if items:
+            self.notify(review_notice_text(items), title="🛑 訪客會先看到確認頁", severity="warning", timeout=20)
 
     def action_clone(self) -> None:
         if lk := self.selected():
@@ -498,7 +506,7 @@ class ZincApp(App):
     async def _edit(self, link_id: str, form: dict, force: bool) -> None:
         self.notify("更新中：掃描新目標、安全檢查…", timeout=4)
         try:
-            await self.manager.update_spec(link_id, form["spec"], force=force)
+            link = await self.manager.update_spec(link_id, form["spec"], force=force)
         except BlockedError as e:
             self.push_screen(Confirm("⛔ 安全檢查擋下了新的目標：\n\n" + "\n".join(
                 f"{u}\n  " + "\n  ".join(v.reasons("block")) for u, v in e.verdicts.items()
@@ -509,6 +517,7 @@ class ZincApp(App):
             self.notify(str(e), severity="error", timeout=12)
             return
         self.notify("已更新，網址、暗號和統計都沒變", timeout=6)
+        self._explain_review(link)
         self.refresh_all()
 
     def action_export(self) -> None:

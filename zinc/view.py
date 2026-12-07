@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import math
-from typing import Optional
+from typing import Optional, Sequence
 
 from rich.text import Text
 
@@ -11,7 +11,7 @@ from datetime import datetime
 
 from .models import GeoRule, RouteRule, Variant
 from .options import LEVEL_LABELS, OPTIONS, Opt, validate_overrides
-from .reputation import ORDER, load_verdicts
+from .reputation import ORDER, load_verdicts, review_reasons
 from .scan import load_scans
 from .store import Link
 
@@ -181,8 +181,39 @@ def parse_start(text: str, now: float) -> float:
 
 
 # ---- detail panel -----------------------------------------------------------------------------
+REVIEW_EXPLAIN = "訪客打開時不會被直接轉走：會先看到一頁確認頁，要自己按「繼續前往」才會過去。這是固定的安全設計，沒有開關可以關掉。"
+
+
+def review_notice(link: Link, blocklist: Sequence[str] = ()) -> list[tuple[str, list[str]]]:
+    """The targets of `link` that a visitor will have to confirm before being sent on, each with the reasons in words.
+
+    Judged the way the server judges when a visitor arrives (the address itself, the stored scan and the stored third-party
+    verdict, never the host's own l0_off / l0_levels). What the server can also see and this cannot is the visitor's language,
+    which may swap the address when auto_locale is on, so this is what the host can know in advance."""
+    scans, verdicts = load_scans(link.scan), load_verdicts(link.verdict)
+    seen: set[str] = set()
+    out: list[tuple[str, list[str]]] = []
+    for group in link.spec.groups():
+        for v in group:
+            if not v.url or v.url in seen:
+                continue
+            seen.add(v.url)
+            why = review_reasons(v.url, scans.get(v.url), blocklist, verdicts.get(v.url))
+            if why:
+                out.append((v.url, [text for _cid, text in why]))
+    return out
+
+
+def review_notice_text(items: list[tuple[str, list[str]]]) -> str:
+    """The message shown to the host right after a link was made or changed, when `review_notice` found something."""
+    url, reasons = items[0]
+    shown = url if len(url) <= 60 else url[:57] + "…"
+    more = f"（還有 {len(items) - 1} 個目標也是）" if len(items) > 1 else ""
+    return f"{shown}{more}\n{'；'.join(reasons)}\n{REVIEW_EXPLAIN}"
+
+
 def detail_text(link: Link, stats: dict, public_url: Optional[str], now: float,
-                error: Optional[str] = None) -> Text:
+                error: Optional[str] = None, blocklist: Sequence[str] = ()) -> Text:
     t = Text()
     h = lambda s: t.append(s + "\n", style="bold")  # noqa: E731
     h(public_url or "（沒有公開網址）")
@@ -243,6 +274,11 @@ def detail_text(link: Link, stats: dict, public_url: Optional[str], now: float,
     for u, f in flagged:
         t.append(f"  {'⛔' if f.level == 'block' else '⚠️'} {f.source}: {f.text}\n"
                  f"     {u}\n", style="red" if f.level == "block" else "yellow")
+    reviewed = review_notice(link, blocklist)
+    if reviewed:
+        t.append("  🛑 訪客不會被直接轉走：打開時先看到確認頁，自己按了才會過去（沒有開關可以關掉）\n", style="yellow")
+        for u, reasons in reviewed:
+            t.append(f"     {u}\n       {'；'.join(reasons)}\n", style="yellow")
     scans = load_scans(link.scan)
     if scans:
         t.append("\n")
