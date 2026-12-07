@@ -110,9 +110,9 @@
   {
    "id": "urlhaus-names-from-memory",
    "kind": "unverified",
-   "title": {"en": "URLhaus's endpoint and field names are from memory", "zh": "URLhaus 的端點與欄位名稱是憑記憶寫的"},
-   "text": {"en": "The code marks them `UNVERIFIED`: the official page blocks fetching, so they could not be confirmed.", "zh": "程式碼裡標了 `UNVERIFIED`：官方頁面擋掉了抓取，所以沒辦法確認。"},
-   "proof": {"file": "zinc/reputation.py", "text": "UNVERIFIED: endpoint and field names are from memory"}
+   "title": {"en": "URLhaus's url_status and threat fields are unverified", "zh": "URLhaus 的 url_status 與 threat 欄位尚未驗證"},
+   "text": {"en": "The published example confirms the endpoint, Auth-Key, url form field and query_status, but not these fields; the code marks them `UNVERIFIED`.", "zh": "官方範例確認了端點、Auth-Key、url 表單欄位與 query_status，卻沒有提到這些欄位；程式碼把它們標為 `UNVERIFIED`。"},
+   "proof": {"file": "zinc/reputation.py", "text": "those fields and the url_status values are UNVERIFIED"}
   },
   {
    "id": "locale-rules-from-memory",
