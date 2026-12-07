@@ -14,15 +14,18 @@ from .options import LEVEL_LABELS, OPTIONS, Opt, validate_overrides
 from .reputation import ORDER, load_verdicts, review_reasons
 from .scan import load_scans
 from .store import Link
+from .term import on_linux_console
 
 _SPARK = "▁▂▃▄▅▆▇█"
+_SPARK_ASCII = "_.-=+*#@"          # the Linux kernel console has no glyphs for the eighth blocks
 
 
 def spark(values: list[int]) -> str:
+    ramp = _SPARK_ASCII if on_linux_console() else _SPARK
     peak = max(values, default=0)
     if peak == 0:
-        return _SPARK[0] * len(values)
-    return "".join(_SPARK[0] if v <= 0 else _SPARK[max(1, round(v / peak * 7))] for v in values)
+        return ramp[0] * len(values)
+    return "".join(ramp[0] if v <= 0 else ramp[max(1, round(v / peak * 7))] for v in values)
 
 
 def bars(data: dict[str, int], width: int = 12, top: int = 5) -> list[str]:

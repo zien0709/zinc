@@ -18,7 +18,8 @@ from .config import save_settings
 from .manager import BlockedError, Manager
 from .options import LEVEL_LABELS, LEVELS, OPTIONS, PRESETS, Settings, options_for, preset_diff
 from .export import export_link
-from .qr import export_qr, qr_size, qr_text
+from .qr import export_qr, fit_qr, qr_text
+from .term import on_linux_console
 from .store import Store
 from .tunnel import TunnelError, preflight
 from .view import (build_from_form, detail_text, fmt_remaining, form_values, opt_display, opt_from_text, opt_help,
@@ -147,12 +148,16 @@ class QRScreen(ModalScreen[None]):
     def compose(self) -> ComposeResult:
         st = self.app.settings  # type: ignore[attr-defined]
         self._border, self._err = st.qr_terminal_border, st.qr_error_level
-        cols, lines = qr_size(self.url, self._border, self._err)
+        w, h = self.app.size.width, self.app.size.height
+        level, need_w, need_h, fits = fit_qr(self.url, self._border, self._err, w, h)
         with Vertical(classes="qrbox"):
-            if self.app.size.width < cols + 4 or self.app.size.height < lines + 6:
-                yield Static(f"終端機太小（需要 {cols}×{lines + 6}），按 s 存成圖片。")
+            if not fits:       # the second line is ASCII on purpose: the Linux kernel console cannot show the first
+                yield Static(f"終端機太小（需要 {need_w}×{need_h}，現在 {w}×{h}），按 s 存成圖片。\n"
+                             f"QR needs {need_w}x{need_h} cells, this screen is {w}x{h}. Press s to save a PNG.")
             else:
-                yield Static(Text(qr_text(self.url, self._border, self._err), style="black on white", no_wrap=True), id="qrfull")
+                yield Static(Text(qr_text(self.url, self._border, level), style="black on white", no_wrap=True), id="qrfull")
+                if level != self._err.lower():
+                    yield Static(f"為了塞進這個畫面，錯誤更正從 {self._err.upper()} 降到 {level.upper()}；掃不到就把視窗放大。", id="qrnote")
             yield Static(self.url, id="qrurl")
             yield Static("s 存成 PNG/SVG　esc 返回")
 
@@ -356,6 +361,8 @@ class ZincApp(App):
     .qrbox Static{width:auto;height:auto}
     #qrurl{color:black}
     """
+    if on_linux_console():          # the kernel console has the square corners but not the rounded ones (╭╮╰╯)
+        CSS = CSS.replace("border:round", "border:solid")
     BINDINGS = [Binding("n", "new", "新增"), Binding("d", "soft", "銷毀"), Binding("D", "hard", "硬銷毀"),
                 Binding("e", "extend", "+10分"), Binding("p", "pause", "暫停/恢復"), Binding("c", "copy", "複製"),
                 Binding("q", "qr", "QR"), Binding("s", "save", "存QR"), Binding("r", "rescan", "重掃"),

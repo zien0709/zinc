@@ -12,6 +12,10 @@ one so the program under test writes its settings there. A child started that wa
 empty folder and stop with ModuleNotFoundError. Pinning PYTHONUSERBASE to what this process already uses keeps
 the packages findable whatever the test does to the home directory.
 
+The second-to-last block makes a run come out the same on a Linux server's own console as anywhere else. zinc draws a little
+differently when TERM=linux (see zinc/term.py), so a test that does not care which terminal it runs in must not be handed that one;
+a test that does care sets TERM itself, after this fixture has run.
+
 The last block gives every fake tunnel in a run its own name (see tests/fake_cloudflared.py).
 
 Only the three standard streams are affected by the first line. Files are still opened with the encoding the code itself names,
@@ -32,3 +36,11 @@ def _every_fake_tunnel_in_this_run_gets_its_own_name(tmp_path_factory):
     os.environ["FAKE_CF_NAMES"] = str(tmp_path_factory.mktemp("fake-tunnel-names"))
     yield
     os.environ.pop("FAKE_CF_NAMES", None)
+
+
+@pytest.fixture(autouse=True)
+def _the_machine_running_the_tests_is_not_a_linux_console(monkeypatch):
+    """TERM=linux makes zinc draw with ASCII and 16 colours. That is tested on purpose in tests/test_linux_console.py, which says so
+    itself; nowhere else should the answer depend on what keyboard and screen the developer happens to sit at."""
+    if os.environ.get("TERM") == "linux":
+        monkeypatch.setenv("TERM", "xterm-256color")

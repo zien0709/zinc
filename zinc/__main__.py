@@ -2,15 +2,18 @@
 from __future__ import annotations
 
 import argparse
+import sys
+import time
 
 from . import __version__
 from .config import config_path, load_settings_with_warnings
 from .manager import Manager
 from .options import LEVELS, help_all
 from .store import Store
+from .term import HINT_SECONDS, console_hint
 
 
-def main(argv=None) -> None:
+def main(argv=None, *, sleep=time.sleep) -> None:
     ap = argparse.ArgumentParser(prog="zinc", description="Free, self-hosted long-URL generator on Cloudflare Quick Tunnels.")
     ap.add_argument("--help-settings", nargs="?", const="expert", choices=LEVELS, metavar="LEVEL",
                     help="print every setting with its plain-language help, then exit (LEVEL: basic/advanced/expert)")
@@ -34,6 +37,12 @@ def main(argv=None) -> None:
     if args.config_path:
         print(config_path())
         return
+    hint = console_hint()
+    if hint:        # the Linux kernel console cannot draw the Chinese interface: say so in ASCII, then give it a moment to be read
+        sys.stderr.write(hint)
+        sys.stderr.flush()
+        if sys.stderr.isatty():
+            sleep(HINT_SECONDS)
     from .tui import ZincApp
     settings, warnings = load_settings_with_warnings()
     store = Store(":memory:")   # links die with the process (tunnels do too), so no file is kept

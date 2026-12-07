@@ -35,6 +35,23 @@ def qr_size(url: str, border: int = 2, error: str = "m") -> tuple[int, int]:
     return len(m[0]), (len(m) + 1) // 2
 
 
+_LEVELS = "hqml"          # error correction from the strongest to the weakest; each step down makes the code smaller
+
+
+def fit_qr(url: str, border: int, error: str, width: int, height: int) -> tuple[str, int, int, bool]:
+    """Which error-correction level to draw with so that the code fits a `width` x `height` terminal.
+
+    Tries the level asked for, then each weaker one. Returns (level, columns needed, lines needed, fits): the numbers are for the
+    last level tried, so when nothing fits they are for the smallest code. The dialog around the code needs 4 spare columns
+    and 6 spare lines."""
+    asked = error.lower() if error.lower() in _LEVELS else "m"
+    for level in _LEVELS[_LEVELS.index(asked):]:
+        cols, lines = qr_size(url, border, level)
+        if width >= cols + 4 and height >= lines + 6:
+            return level, cols + 4, lines + 6, True
+    return level, cols + 4, lines + 6, False
+
+
 def export_qr(url: str, path: str, *, error: str = "m", border: int = 4, scale: int = 12) -> str:
     """Save .svg or .png. Colours are fixed black on white on purpose: a scanner needs that."""
     p = Path(path)
