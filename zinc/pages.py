@@ -43,6 +43,7 @@ display:flex;align-items:center;justify-content:center;font-size:28px;font-weigh
 .card img{width:32px;height:32px;border-radius:8px;flex:none;background:var(--line)}
 .card .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card .m{font-size:12px;color:var(--mut)}.card div{min-width:0}
+.legal{margin:0;padding:8px 20px 16px;text-align:center;font-size:12px;line-height:1.5;color:var(--mut)}
 .head{font-size:clamp(22px,6vw,30px);font-weight:700;line-height:1.3}
 .why{margin:0;padding:0 0 0 1.2em;width:100%;text-align:left}.why li{margin:6px 0}.url{word-break:break-all}
 .go{display:inline-block;padding:12px 28px;border-radius:999px;background:var(--acc);color:var(--bg);font-weight:700;text-decoration:none}
@@ -95,6 +96,7 @@ def _shell(*, title: str, body: str, nonce: str, expires_ms: Optional[int], mode
         f'data-delay="{o.redirect_delay_ms}" data-count="{o.count_seconds}"{exp}{data}{style}>'
         f"<header>{brand}{ttl}</header>"
         f"<main>{body}</main><footer><span>{footer}</span><span>{sign}</span></footer>"
+        f'<p class="legal">{escape(tr(lang, "disclaimer"))}</p>'
         f'<script nonce="{nonce}">{JS}</script></body></html>'
     )
 

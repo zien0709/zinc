@@ -16,7 +16,7 @@ import pytest
 from aiohttp.test_utils import TestClient, TestServer
 
 from zinc import pages
-from zinc.i18n import STR, tr
+from zinc.i18n import LANGS, STR, tr
 from zinc.models import LinkSpec, Variant
 from zinc.options import Settings
 from zinc.reputation import REVIEW_IDS, REVIEW_REPUTATION, Finding, Verdict, dump_verdicts
@@ -476,8 +476,38 @@ def test_the_page_lists_every_reason_it_is_given_and_nothing_else():
     assert escape(tr("zh-Hant", "why_invisible")) not in shown
 
 
+# ---- the disclaimer is on every page, however the host dresses the pages ----------------------------------------------------------
+def every_page(o, lang):
+    return {
+        "note": pages.page_note(token="t", message="hi", card="c", nonce="n", expires_ms=None, rank=1, o=o, lang=lang),
+        "count": pages.page_count(token="t", rank=1, card="c", nonce="n", expires_ms=None, o=o, lang=lang),
+        "box": pages.page_box(token="t", nonce="n", expires_ms=None, o=o, lang=lang),
+        "door": pages.page_door(token="t", count=3, nonce="n", expires_ms=None, o=o, lang=lang),
+        "review": pages.page_review(token="t", target=FLAGGED, reasons=["https"], proof="0.a", door=None, nonce="n", expires_ms=None, o=o, lang=lang),
+        "dead": pages.page_dead(link_id="x", lived_s=5, opens=1, nonce="n", o=o, lang=lang),
+        "trap": pages.page_dead(link_id="x", lived_s=5, opens=1, nonce="n", o=o, trap=True, lang=lang),
+        "paused": pages.page_paused("n", o, lang),
+        "locked": pages.page_locked(token="t", nonce="n", o=o, lang=lang),
+        "waiting": pages.page_waiting(starts_at=NOW, nonce="n", o=o, lang=lang),
+    }
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("dressed", ["plain", "bare"])
+def test_every_page_a_visitor_can_see_says_what_zinc_is_and_is_not(lang, dressed):
+    o = Settings() if dressed == "plain" else Settings(brand="", show_countdown=False, show_rank=False, show_preview=False, redirect_delay_ms=0)
+    for name, shown in every_page(o, lang).items():
+        assert escape(tr(lang, "disclaimer")) in shown, f"{name} page has no disclaimer"
+        assert shown.count('class="legal"') == 1, name
+
+
+def test_the_disclaimer_comes_from_the_strings_so_it_is_translated_with_the_rest():
+    assert STR["zh-Hant"]["disclaimer"] != STR["en"]["disclaimer"]
+    assert "zinc" in STR["zh-Hant"]["disclaimer"] and "zinc" in STR["en"]["disclaimer"]
+
+
 # ---- the words ---------------------------------------------------------------------------------------------------------------------
-KEYS = ["review_title", "review_head", "review_lead", "review_go", "review_leave", "review_footer",
+KEYS = ["disclaimer", "review_title", "review_head", "review_lead", "review_go", "review_leave", "review_footer",
         *("why_" + cid for cid in (*REVIEW_IDS, REVIEW_REPUTATION))]
 
 

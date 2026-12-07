@@ -479,6 +479,7 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ("RW32", "zinc/reputation.py", "\"odd_port\", \"invisible\", \"shortener\", \"redirects\",", "\"odd_port\", \"invisible\", \"redirects\",", "a URL shortener as target no longer stops the visitor", ["tests/test_review_reasons.py"]),
     ("RW33", "zinc/reputation.py", "unicodedata.category(c) in (\"Cf\", \"Cc\")]", "unicodedata.category(c) in (\"Cf\",)]", "control characters (a tab, a NUL) in an address are not noticed", ["tests/test_review_reasons.py"]),
     ("RW34", "zinc/reputation.py", "    if p.username:", "    if False:", "user@host addresses are not flagged", ["tests/test_review_reasons.py"]),
+    ("RW40", "zinc/pages.py", "f'<p class=\"legal\">{escape(tr(lang, \"disclaimer\"))}</p>'", "''", "no page says what zinc is and is not", ["tests/test_review_page.py"]),
     ("RW41", "zinc/pages.py", "f\"⟦U+{ord(c):04X}⟧\" if unicodedata.category(c) in (\"Cf\", \"Cc\") else c", "c", "invisible characters stay invisible on the page that warns about them", ["tests/test_review_page.py"]),
     ("RW42", "zinc/pages.py", "return host.encode(\"idna\").decode(\"ascii\")", "return host", "a look-alike host is shown to the visitor as it looks, not as the network sees it", ["tests/test_review_page.py"]),
     ("RW43", "zinc/pages.py", " rel=\"noopener noreferrer\">{escape(tr(lang, \"review_go\"))}", ">{escape(tr(lang, \"review_go\"))}", "the button leaks the page address to the target", ["tests/test_review_page.py"]),
