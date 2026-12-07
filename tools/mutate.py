@@ -451,6 +451,19 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ("RT10", "tools/ci_plan.py", "(f\" (the tag for that is {right})\" if right else \"\")", "\"\"", "the message no longer says which tag the version wants", ["tests/test_release_tag.py"]),
     ("RT11", "tools/ci_plan.py", "flags=re.M)", "flags=0)", "__version__ is only found when it is the very first line of the file", ["tests/test_release_tag.py"]),
     # ---- the confirmation page: no mode forwards a visitor when pre-flight found something (task 27) ----
+    ("RW1", "zinc/server.py", "        if why and not confirmed:", "        if False and not confirmed:", "a flagged target is forwarded without any page", ["tests/test_review_page.py"]),
+    ("RW2", "zinc/server.py", "and hmac.compare_digest(said, proof_for(link, vid, int(at), final_of(variants[int(at)]))))", "and True)", "any proof at all is accepted, so the page can be skipped by writing ok=0.x", ["tests/test_review_page.py"]),
+    ("RW3", "zinc/server.py", "f\"review|{vid}|{idx}|{final}\"", "f\"review||{idx}|{final}\"", "a proof made for one visitor works for every other visitor", ["tests/test_review_page.py"]),
+    ("RW4", "zinc/server.py", "f\"review|{vid}|{idx}|{final}\"", "f\"review|{vid}|{idx}|\"", "a proof outlives an edit of the target", ["tests/test_review_page.py"]),
+    ("RW5", "zinc/server.py", "(said.isascii() and at.isdigit()", "(at.isdigit()", "a non-ASCII proof crashes the comparison: a 500 any visitor can trigger", ["tests/test_review_page.py"]),
+    ("RW6", "zinc/server.py", "        if confirmed:\n            idx = int(at)", "        if False:\n            idx = int(at)", "box mode draws a second time after the visitor pressed the button, so they are sent somewhere they were not shown", ["tests/test_review_page.py"]),
+    ("RW7", "zinc/server.py", "and door in (None, int(at))", "and True", "a proof made for one door opens another door", ["tests/test_review_page.py"]),
+    ("RW8", "zinc/server.py", "        if why and not confirmed:\n            nonce", "        store.add_hit(link.id, \"pass\", vid, geo.country, geo.continent, lang_of(request), variant.name, now=now)\n        if why and not confirmed:\n            nonce", "a pass is counted when the page is shown, before anyone pressed the button", ["tests/test_review_page.py"]),
+    ("RW9", "zinc/server.py", "        if why and not confirmed:\n            nonce", "        tell(\"pass\", link, geo, variant=variant.name)\n        if why and not confirmed:\n            nonce", "the host's webhook announces a pass for a visitor who has only seen the warning", ["tests/test_review_page.py"]),
+    ("RW10", "zinc/server.py", "why = review_reasons(final, scans.get(variant.url)", "why = review_reasons(variant.url, scans.get(variant.url)", "the check is made on the address before auto_locale swapped it, not on the one the visitor is sent to", ["tests/test_review_page.py"]),
+    ("RW11", "zinc/server.py", "flagged = [cid for cid, _ in review_reasons(", "flagged = [] and [cid for cid, _ in review_reasons(", "curl is not told that the target is flagged and is told to run a command that cannot work", ["tests/test_review_page.py"]),
+    ("RW12", "zinc/server.py", "review_reasons(final, scans.get(variant.url), o.blocklist, verdicts.get(variant.url))", "review_reasons(final, scans.get(variant.url), (), verdicts.get(variant.url))", "the host's own blacklist is not consulted when a visitor arrives", ["tests/test_review_page.py"]),
+    ("RW13", "zinc/server.py", "review_reasons(final, scans.get(variant.url), o.blocklist, verdicts.get(variant.url))", "review_reasons(final, scans.get(variant.url), o.blocklist, None)", "a warning from VirusTotal / Safe Browsing / URLhaus is not shown to the visitor", ["tests/test_review_page.py"]),
     ("RW20", "zinc/reputation.py", "    if port is not None and port not in (80, 443):", "    if False:", "an unusual port is not flagged", ["tests/test_review_reasons.py"]),
     ("RW21", "zinc/reputation.py", "port not in (80, 443):", "port not in (80, 443, 8080):", "port 8080 counts as usual", ["tests/test_review_reasons.py"]),
     ("RW22", "zinc/reputation.py", "        port = -1\n", "        port = None\n", "a port that is not a number is not flagged", ["tests/test_review_reasons.py"]),
@@ -466,6 +479,12 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ("RW32", "zinc/reputation.py", "\"odd_port\", \"invisible\", \"shortener\", \"redirects\",", "\"odd_port\", \"invisible\", \"redirects\",", "a URL shortener as target no longer stops the visitor", ["tests/test_review_reasons.py"]),
     ("RW33", "zinc/reputation.py", "unicodedata.category(c) in (\"Cf\", \"Cc\")]", "unicodedata.category(c) in (\"Cf\",)]", "control characters (a tab, a NUL) in an address are not noticed", ["tests/test_review_reasons.py"]),
     ("RW34", "zinc/reputation.py", "    if p.username:", "    if False:", "user@host addresses are not flagged", ["tests/test_review_reasons.py"]),
+    ("RW41", "zinc/pages.py", "f\"⟦U+{ord(c):04X}⟧\" if unicodedata.category(c) in (\"Cf\", \"Cc\") else c", "c", "invisible characters stay invisible on the page that warns about them", ["tests/test_review_page.py"]),
+    ("RW42", "zinc/pages.py", "return host.encode(\"idna\").decode(\"ascii\")", "return host", "a look-alike host is shown to the visitor as it looks, not as the network sees it", ["tests/test_review_page.py"]),
+    ("RW43", "zinc/pages.py", " rel=\"noopener noreferrer\">{escape(tr(lang, \"review_go\"))}", ">{escape(tr(lang, \"review_go\"))}", "the button leaks the page address to the target", ["tests/test_review_page.py"]),
+    ("RW44", "zinc/pages.py", "escape(proof, quote=True)", "proof", "the proof is written into the page unescaped", ["tests/test_review_page.py"]),
+    ("RW45", "zinc/pages.py", "mode=\"review\", o=o,", "mode=\"note\", o=o,", "the confirmation page runs the note page's script and forwards by itself", ["tests/test_review_page.py"]),
+    ("RW46", "zinc/pages.py", "(f\"&amp;d={door}\" if door is not None else \"\")", "(\"\")", "door mode loses the chosen door on the way through the page", ["tests/test_review_page.py"]),
 ]
 
 

@@ -60,6 +60,19 @@ def test_what_is_said_to_be_installed_elsewhere_really_is():
     assert re.search(r"pip install[^\n]*\bplaywright\b", pages)
 
 
+def test_the_pages_workflow_installs_everything_the_browser_tests_it_runs_may_skip_on():
+    """tests/test_referrer_browser.py reaches an https target with a throw-away certificate made by `cryptography`. The Pages workflow does
+    not install the dev extras, so unless it names the package itself the five referrer tests are skipped on every run, which is the
+    failure this whole file is about."""
+    pages = (ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
+    line = next(ln for ln in pages.splitlines() if re.search(r"pip install[^\n]*\bplaywright\b", ln))
+    browser_tests = re.findall(r"tests/(test_\w*browser\w*|test_sim_parity)\.py", pages)
+    assert "test_referrer_browser" in browser_tests, "the Pages workflow no longer runs the referrer browser test"
+    for name in skipped_on((ROOT / "tests" / "test_referrer_browser.py").read_text(encoding="utf-8")):
+        if name != "playwright":
+            assert re.search(rf"\b{re.escape(DISTRIBUTION.get(name, name.lower()))}\b", line), f"{name} is not installed by: {line.strip()}"
+
+
 def test_the_scan_reads_both_spellings_and_ignores_everything_else():
     assert skipped_on('x = pytest.importorskip("fontTools")') == ["fontTools"]
     assert skipped_on('sync_api = pytest.importorskip("playwright.sync_api")') == ["playwright"]

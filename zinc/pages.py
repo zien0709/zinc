@@ -6,9 +6,10 @@ Look and timing come from the effective settings `o` (global settings + this lin
 from __future__ import annotations
 
 import hashlib
+import unicodedata
 from datetime import datetime, timezone
 from html import escape
-from typing import Optional
+from typing import Optional, Sequence
 from urllib.parse import urlsplit
 
 from .i18n import epitaphs, tr
@@ -42,6 +43,8 @@ display:flex;align-items:center;justify-content:center;font-size:28px;font-weigh
 .card img{width:32px;height:32px;border-radius:8px;flex:none;background:var(--line)}
 .card .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card .m{font-size:12px;color:var(--mut)}.card div{min-width:0}
+.head{font-size:clamp(22px,6vw,30px);font-weight:700;line-height:1.3}
+.why{margin:0;padding:0 0 0 1.2em;width:100%;text-align:left}.why li{margin:6px 0}.url{word-break:break-all}
 .go{display:inline-block;padding:12px 28px;border-radius:999px;background:var(--acc);color:var(--bg);font-weight:700;text-decoration:none}
 a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .dead{background:#0b0b0d;color:#d8d8dc}.dead .big{color:#8a8a93;font-size:72px}
@@ -170,6 +173,36 @@ def page_door(*, token: str, count: int, nonce: str, expires_ms, o: Settings, la
                   footer=tr(lang, "door_footer"), lang=lang)
 
 
+def _shown(url: str) -> str:
+    """The address as text, with every invisible character spelled out so the visitor can see that it is there."""
+    return escape("".join(f"⟦U+{ord(c):04X}⟧" if unicodedata.category(c) in ("Cf", "Cc") else c for c in url))
+
+
+def _real_host(url: str) -> str:
+    """The host as the network will see it (a look-alike name shows up in its xn-- form)."""
+    host = urlsplit(url).hostname or ""
+    try:
+        return host.encode("idna").decode("ascii")
+    except UnicodeError:
+        return host
+
+
+def page_review(*, token: str, target: str, reasons: Sequence[str], proof: str, door: Optional[int], nonce: str,
+                expires_ms, o: Settings, lang: str = "zh-Hant") -> str:
+    """The page that stands in for a redirect when pre-flight found something. It never forwards by itself: the visitor has to
+    press the button, which carries `proof` (see server.py) so that this page cannot be skipped by editing a link."""
+    href = f"{_go(token)}?ok={escape(proof, quote=True)}" + (f"&amp;d={door}" if door is not None else "")
+    items = "".join(f"<li>{escape(tr(lang, 'why_' + r))}</li>" for r in reasons)
+    body = (f'<div class="stage"><div class="big" style="font-size:64px">⚠️</div>'
+            f'<div class="head">{escape(tr(lang, "review_head"))}</div><div class="sub">{escape(tr(lang, "review_lead"))}</div></div>'
+            f'<div class="card"><div><div class="t">{escape(_real_host(target))}</div><div class="m url">{_shown(target)}</div></div></div>'
+            f'<ul class="why">{items}</ul>'
+            f'<a class="go" href="{href}" rel="noopener noreferrer">{escape(tr(lang, "review_go"))}</a>'
+            f'<div class="sub">{escape(tr(lang, "review_leave"))}</div>')
+    return _shell(title=tr(lang, "review_title"), body=body, nonce=nonce, expires_ms=expires_ms, mode="review", o=o,
+                  footer=escape(tr(lang, "review_footer")), lang=lang)
+
+
 def page_dead(*, link_id: str, lived_s: float, opens: int, nonce: str, o: Settings, trap: bool = False,
               lang: str = "zh-Hant") -> str:
     epi = epitaphs(lang)
@@ -222,9 +255,14 @@ def page_bot(lang: str = "zh-Hant") -> str:
             '<body>zinc</body></html>')
 
 
-def text_curl(target_url: str, expires_in: Optional[int], locked: bool = False) -> str:
+def text_curl(target_url: str, expires_in: Optional[int], locked: bool = False, flagged: Sequence[str] = ()) -> str:
     if locked:
         return "\n  zinc.  (curl detected)\n\n  this link is locked: open it in a browser and enter the password.\n\n"
     ttl = "" if expires_in is None else f"expires in : {expires_in // 60}m{expires_in % 60:02d}s\n"
+    if flagged:     # /go will not forward this one: it answers with the confirmation page, which only a person in a browser can use
+        warn = f"flagged    : {', '.join(flagged)}\n{' ' * 15}/go will not forward you: open this link in a browser and confirm there\n  "
+        follow = "open it in a browser"
+    else:
+        warn, follow = "", "curl -L <this-url>/go"
     return ("\n  zinc.  (curl detected, no animation for you)\n\n"
-            f"  target     : {target_url}\n  {ttl}\n  follow it : curl -L <this-url>/go\n\n")
+            f"  target     : {target_url}\n  {warn}{ttl}\n  follow it : {follow}\n\n")

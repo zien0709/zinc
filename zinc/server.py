@@ -6,6 +6,8 @@ overrides), so a change in the settings screen applies to the next visitor witho
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import hmac
 import random
 import re
 import secrets
@@ -22,7 +24,7 @@ from .lifecycle import effective_state
 from .locale import finalize_url, parse_accept_language
 from .options import Settings
 from .resolver import detect_device, pick_random, pick_sticky, select_group, visitor_id
-from .reputation import load_verdicts
+from .reputation import load_verdicts, review_reasons
 from .scan import load_scans
 from .secret import check_password
 from .store import Link, Store
@@ -97,6 +99,13 @@ def make_app(store: Store, link_id: str, *, settings: Optional[Settings] = None,
     def passes_used_up(link: Link) -> bool:
         return bool(link.spec.max_passes) and store.count_hits(link.id, "pass") >= link.spec.max_passes
 
+    def proof_for(link: Link, vid: str, idx: int, final: str) -> str:
+        """What the confirmation page's button carries: this visitor, this position in the target list and this exact address,
+        signed with the link's own secret salt. A hand-edited /go address, one carried over to another visitor, and one that
+        outlived an edit of the target all fail the check and are shown the page again."""
+        mac = hmac.new(link.salt.encode(), f"review|{vid}|{idx}|{final}".encode(), hashlib.sha256).hexdigest()[:24]
+        return f"{idx}.{mac}"
+
     def kill_softly(link: Link, now: float, o: Settings, geo, reason: str) -> None:
         """Lazy soft death: the first request to notice flips the state (and tells the host exactly once)."""
         if link.status in ("starting", "live", "paused"):
@@ -166,7 +175,10 @@ def make_app(store: Store, link_id: str, *, settings: Optional[Settings] = None,
         if o.curl_mode and (_TEXT_UA.match(ua) or request.query.get("raw") == "1"):
             target = sticky.url if spec.mode in ("plain", "note", "count") else "(a surprise)"
             left = None if link.expires_at is None else int(link.expires_at - now)
-            return secure(web.Response(text=pages.text_curl(target, left), content_type="text/plain"))
+            flagged = [cid for cid, _ in review_reasons(sticky.url, load_scans(link.scan).get(sticky.url), o.blocklist,
+                                                        load_verdicts(link.verdict).get(sticky.url))] \
+                if spec.mode in ("plain", "note", "count") else []
+            return secure(web.Response(text=pages.text_curl(target, left, flagged=flagged), content_type="text/plain"))
 
         if spec.mode == "plain":
             return await _pass_through(request, link, o, vid, geo, now, ua)
@@ -192,17 +204,39 @@ def make_app(store: Store, link_id: str, *, settings: Optional[Settings] = None,
 
     async def _pass_through(request, link: Link, o: Settings, vid: str, geo, now: float, ua: str, *,
                             door: Optional[int] = None) -> web.Response:
+        """The only place that sends a visitor to a target. When pre-flight found something about that target (review_reasons),
+        it answers with the confirmation page instead, once per visitor and target: no mode, no setting and no hand-made address
+        skips it, and nothing is counted as a pass until the visitor has pressed the button."""
         _, variants = group_for(request, link, o, geo, ua)
-        if door is not None:
-            variant = variants[door]
-        elif link.spec.mode == "box":
-            variant = pick_random(variants, rng)
+        scans, verdicts = load_scans(link.scan), load_verdicts(link.verdict)
+
+        def final_of(v) -> str:
+            final, _why = finalize_url(v.url, auto_locale=link.spec.auto_locale,
+                                       accept_language=request.headers.get("Accept-Language", ""),
+                                       country=geo.country, scans=scans)
+            return append_params(final, o.utm)
+
+        said = request.query.get("ok", "")
+        at = said.partition(".")[0]
+        confirmed = (said.isascii() and at.isdigit() and int(at) < len(variants) and bool(variants[int(at)].url)
+                     and door in (None, int(at))
+                     and hmac.compare_digest(said, proof_for(link, vid, int(at), final_of(variants[int(at)]))))
+        if confirmed:
+            idx = int(at)                           # the visitor was shown exactly this target: do not draw again (box mode)
+        elif door is not None:
+            idx = door
         else:
-            variant = pick_sticky(variants, vid, link.salt)
-        final, _why = finalize_url(variant.url, auto_locale=link.spec.auto_locale,
-                                   accept_language=request.headers.get("Accept-Language", ""),
-                                   country=geo.country, scans=load_scans(link.scan))
-        final = append_params(final, o.utm)
+            chosen = pick_random(variants, rng) if link.spec.mode == "box" else pick_sticky(variants, vid, link.salt)
+            idx = next(i for i, v in enumerate(variants) if v is chosen)
+        variant = variants[idx]
+        final = final_of(variant)
+        why = review_reasons(final, scans.get(variant.url), o.blocklist, verdicts.get(variant.url))
+        if why and not confirmed:
+            nonce = secrets.token_urlsafe(12)
+            expires_ms = None if link.expires_at is None else int(link.expires_at * 1000)
+            return html(pages.page_review(token=link.token, target=final, reasons=[cid for cid, _ in why],
+                                          proof=proof_for(link, vid, idx, final), door=door, nonce=nonce,
+                                          expires_ms=expires_ms, o=o, lang=page_lang(request, o)), nonce)
         store.add_hit(link.id, "pass", vid, geo.country, geo.continent, lang_of(request),
                       variant.name, now=now)
         tell("pass", link, geo, variant=variant.name)
