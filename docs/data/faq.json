@@ -176,7 +176,35 @@
         "en": "There are no plans to translate it, and that is a choice, not an oversight. The terminal screen is the author's own tool, so it speaks the author's language, and one language keeps every screen, every help text and every test in step. This website and the pages your visitors see do come in English and Traditional Chinese, and the \"Every key\" table on this site explains each key in English. If something was unclear, open an issue and say what: we would rather explain it better than keep two screens in step, so a pull request that translates the screen will most likely be declined.",
         "zh": "沒有翻譯的計畫，這是選擇，不是疏忽。終端機畫面是作者自己用的工具，所以講作者的語言，而且只有一種語言，每個畫面、每段說明、每個測試才不會各走各的。這個網站和你的訪客看到的頁面都有英文和繁體中文，網站上的「每個按鍵」表也用英文解釋了每個按鍵。如果哪裡看不懂，請開個 issue 告訴我們是哪裡：我們寧可把說明寫得更清楚，也不想同時維護兩套畫面，所以翻譯整個畫面的 PR 多半會被婉拒。"
       },
-      "see": []
+      "see": [
+        {
+          "ref": "readme-using",
+          "quote": {
+            "en": "in Traditional Chinese on purpose",
+            "zh": "刻意只用繁體中文"
+          }
+        }
+      ]
+    },
+    {
+      "id": "linux-console",
+      "q": {
+        "en": "Can I run zinc on a server where I can only use its own keyboard and screen, with no SSH?",
+        "zh": "我的伺服器只有鍵盤和螢幕、連不上 SSH，可以用 zinc 嗎？"
+      },
+      "a": {
+        "en": "It starts, but the kernel console cannot draw Chinese and the screen is Traditional Chinese on purpose, so most of it looks blank. zinc prints an English hint first, uses only the 16 colours the console has, lowers the QR code's error correction to fit an 80×25 screen when it can, and otherwise tells you the size it needs and to save a PNG. To read the Chinese, use kmscon with a CJK font: the README has the steps, and says plainly that no one has run zinc under kmscon yet.",
+        "zh": "啟動得起來，但核心主控台畫不出中文，而終端機畫面刻意只用繁體中文，所以大部分看起來是空白。zinc 會先印一段英文提示、只用主控台有的 16 色、在放得下時把 QR 碼的錯誤更正降到 80×25 裡放得下的那一級，還是放不下就告訴你需要的尺寸並建議存成 PNG。要看得到中文就用 kmscon 搭配 CJK 字型：README 寫了步驟，也老實說還沒有人在 kmscon 下跑過 zinc。"
+      },
+      "see": [
+        {
+          "ref": "readme-platforms",
+          "quote": {
+            "en": "No one has run zinc under kmscon yet",
+            "zh": "還沒有人在 kmscon 下跑過 zinc"
+          }
+        }
+      ]
     },
     {
       "id": "settings",
@@ -480,16 +508,43 @@
       ]
     },
     {
+      "id": "confirm-page",
+      "q": {
+        "en": "A friend opened my link and got a warning page instead of being sent on. Is it broken?",
+        "zh": "朋友點開我的連結，沒有被轉走，而是看到一頁警告。壞掉了嗎？"
+      },
+      "a": {
+        "en": "No, that is the confirmation page doing its job. When the pre-flight check finds something about the target (it is not HTTPS, it is a bare IP address, it uses an unusual port, it has look-alike or invisible characters, it is a URL shortener, it redirects many times, or a safety service warns about it), zinc will not send a visitor there by itself, in any mode: they see the address and the reasons and press a button to go on. It exists so that a link made with zinc is never a way to push someone to a place they did not see coming. There is deliberately no switch to turn it off. To stop seeing it, point the link at a target that does not trigger it: usually `https://` and the real domain.",
+        "zh": "沒壞，那是確認頁在做它的工作。預檢發現目標有狀況時（不是 HTTPS、是純 IP、用不常見的連接埠、有長得像的或看不見的字元、是網址縮短服務、轉址好幾次，或安全服務發出警告），zinc 在任何玩法下都不會自動把訪客送過去：他們會看到網址和原因，再自己按一下才繼續。它存在的理由：用 zinc 做的連結，不該成為把人推到他沒看見的地方的工具。它刻意沒有關閉的開關。想不再看到它，就把連結指向不會觸發它的目標：通常就是 `https://` 加上真正的網域名。"
+      },
+      "see": [
+        {
+          "ref": "readme-safe",
+          "quote": {
+            "en": "no mode forwards the visitor by itself",
+            "zh": "任何玩法都不會自動把訪客轉走"
+          }
+        }
+      ]
+    },
+    {
       "id": "phishing",
       "q": {
         "en": "Can I use this for phishing?",
         "zh": "這個工具可以用來做釣魚網站嗎？"
       },
       "a": {
-        "en": "It is not what it is for, and it is built to work against it, but nothing stops a determined person. Every target is checked before a link is made, and one flagged as malicious is refused (you can override that, but then it's on you). By default the `note` and `count` pages also show the visitor the target's title and the check result. The honest limits: the checks only know what is already known to be bad, `plain` goes straight through, the code is MIT so anyone can fork it and take the checks out, and a bad actor gets nothing from zinc that `cloudflared` alone does not already give them. If you see a zinc link used for abuse, the author runs no servers and cannot take a tunnel down, but Cloudflare can: the README says where to report it.",
-        "zh": "不是為這個設計的，設計上還在對抗它，但沒有任何東西擋得住鐵了心的人。每個目標在建立連結前都會被檢查，被標為惡意的會被拒絕（你可以強制放行，但那就是你自己的責任）。預設情況下，`note` 和 `count` 玩法頁也會讓訪客看到目標網站的標題和檢查結果。誠實的限制：檢查只認得已知的壞東西，`plain` 玩法是直接轉址，程式碼是 MIT 授權，任何人都能 fork 後拿掉檢查，而且壞人從 zinc 得到的，單用 `cloudflared` 就已經拿得到。如果你看到有人用 zinc 的連結做壞事，作者沒有營運任何伺服器，關不掉別人的隧道，但 Cloudflare 可以：README 寫了去哪裡檢舉。"
+        "en": "It is not what it is for, and it is built to work against it, but nothing stops a determined person. Every target is checked before a link is made, and one flagged as malicious is refused (you can override that, but then it's on you). When a check finds anything odd about a target, every mode stops the visitor at a confirmation page they have to press through, and every visitor page says that zinc only forwards and does not vouch for where it leads. By default the `note` and `count` pages also show the visitor the target's title and the check result. The honest limits: the checks only know what is already known to be bad or odd, the confirmation page is friction and not a guarantee, the code is MIT so anyone can fork it and take all of this out, and a bad actor gets nothing from zinc that `cloudflared` alone does not already give them. If you see a zinc link used for abuse, the author runs no servers and cannot take a tunnel down, but Cloudflare can: the README says where to report it.",
+        "zh": "不是為這個設計的，設計上還在對抗它，但沒有任何東西擋得住鐵了心的人。每個目標在建立連結前都會被檢查，被標為惡意的會被拒絕（你可以強制放行，但那就是你自己的責任）。預檢發現目標有任何可疑之處時，每種玩法都會把訪客先擋在確認頁，要自己按下去才會過去，而且每一頁訪客頁面都寫明 zinc 只是轉址、不保證它帶你去的地方。預設情況下，`note` 和 `count` 玩法頁也會讓訪客看到目標網站的標題和檢查結果。誠實的限制：檢查只認得已知的壞東西或可疑的形跡，確認頁是阻力不是保證，程式碼是 MIT 授權，任何人都能 fork 後把這些全拿掉，而且壞人從 zinc 得到的，單用 `cloudflared` 就已經拿得到。如果你看到有人用 zinc 的連結做壞事，作者沒有營運任何伺服器，關不掉別人的隧道，但 Cloudflare 可以：README 寫了去哪裡檢舉。"
       },
       "see": [
+        {
+          "ref": "readme-safe",
+          "quote": {
+            "en": "no mode forwards the visitor by itself",
+            "zh": "任何玩法都不會自動把訪客轉走"
+          }
+        },
         {
           "ref": "readme-safe",
           "quote": {

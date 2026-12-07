@@ -81,8 +81,8 @@
     "zh": "訪客被轉走之前看到什麼"
    },
    "text": {
-    "en": "`plain` (straight through), `note` (a typed message first), `count` (\"you are visitor #N\"), `box` (a gift to open), `door` (pick a door; add `!` trap doors)",
-    "zh": "`plain` 直接跳、`note` 先看一張紙條、`count` 「你是第 N 位」、`box` 盲盒、`door` 選門（可加 `!` 陷阱門）"
+    "en": "`plain` (straight through), `note` (a typed message first), `count` (\"you are visitor #N\"), `box` (a gift to open), `door` (pick a door; add `!` trap doors). If pre-flight finds something about a target, every one of them stops at a confirmation page first.",
+    "zh": "`plain` 直接跳、`note` 先看一張紙條、`count` 「你是第 N 位」、`box` 盲盒、`door` 選門（可加 `!` 陷阱門）。目標若在預檢中被發現有狀況，每一種都會先停在確認頁。"
    }
   },
   {

@@ -25,7 +25,7 @@ gets a plain 404, exactly as if nothing lived there.
 
 | | |
 |---|---|
-| **Gates** (what a visitor sees before being redirected) | `plain` (straight through), `note` (a typed message first), `count` ("you are visitor #N"), `box` (a gift to open), `door` (pick a door; add `!` trap doors) |
+| **Gates** (what a visitor sees before being redirected) | `plain` (straight through), `note` (a typed message first), `count` ("you are visitor #N"), `box` (a gift to open), `door` (pick a door; add `!` trap doors). If pre-flight finds something about a target, every one of them stops at a confirmation page first. |
 | **Routing** (first match wins) | A/B splits with weights (sticky per visitor), by country or continent, by browser language, by device (iOS / Android / mobile / desktop). Rules don't combine: the first kind that matches decides (the order is a setting), and weights only split visitors among that rule's own targets. |
 | **Adaptive locale** | Optionally send a visitor to the target's *own* localized page (via the page's declared `hreflang`, then a small rule table). Never a guessed `/zh-tw`. |
 | **Limits** | Lifetime, max visitors, max passes (one-time links), a start time ("opens tomorrow 09:00"), a password. |
@@ -98,6 +98,9 @@ python -m zinc
 3. Watch visitors arrive. **e** adds 10 minutes, **p** pauses, **t** changes the target without changing the URL,
    **y** clones the link with a new URL, **x** exports the stats, **d** ends it gracefully (visitors see a tombstone),
    **D** kills the tunnel right now.
+
+The terminal screen is in Traditional Chinese on purpose: one language keeps every screen, help text and test in step. This README, the
+website and the pages your visitors see come in English and Traditional Chinese, and the website's "Every key" table explains each key in English.
 
 Target syntax in the form:
 
@@ -180,9 +183,22 @@ What zinc guarantees, and what is **not** adjustable:
 - Visitor IPs are never stored: only a per-link salted hash. Exports and webhooks contain no IPs, tokens or target URLs.
 - Redirects use 302/303/307 only (301/308 are cached by browsers and would skip counting).
 
-What it is **not**: zinc is not an anonymity tool and not a way to hide a phishing page. It scans your targets, refuses
-the ones flagged as malicious, and by default the `note` and `count` pages show the visitor the target's title and the result of the check.
-(`plain` goes straight through; `box` and `door` keep the destination a surprise.) Do not use it to deceive people.
+What it is **not**: zinc is not an anonymity tool and not a way to hide a phishing page. It scans your targets and refuses the
+ones flagged as malicious. Do not use it to deceive people.
+
+**The confirmation page.** When the pre-flight check finds something about a target, no mode forwards the visitor by itself:
+not `plain`, not `note`, `count`, `box` or `door`. They get a page that names the address and the reasons, and they have to
+press a button to go on. A script that only follows redirects stops there, and a person at least reads where they are being
+sent. There is no setting that turns it off, and silencing a check on your own screen (`l0_off`, `l0_levels`) does not
+silence it for visitors. It appears for a target that is not HTTPS; an address that is a bare IP, has a `user@` prefix, an
+unusual port, invisible characters or a look-alike (punycode or non-ASCII) host; a URL shortener; more than three redirects
+or a redirect loop; a `trycloudflare.com` target; a host on your own blocklist; or a `warn` or `block` from VirusTotal, Safe
+Browsing or URLhaus. The address and your blocklist are judged the moment a visitor arrives; the scan and the
+safety-service answers are the ones stored when the link was made or last rescanned (**r**). In the terminal, zinc tells you
+after you create or edit such a link, and the detail pane keeps a line about it. Every visitor page also says, at the bottom,
+what zinc is: a forwarder that does not own, review or vouch for the site it sends you to, and the link was made by someone
+else. The `note` and `count` pages also show the visitor the target's title and the result of the check; `box` and `door`
+keep the destination a surprise until the visitor chooses.
 
 ## Limits you inherit from Cloudflare Quick Tunnels
 
@@ -197,10 +213,27 @@ fine; hundreds is untested.
 | | Status |
 |---|---|
 | Linux, Python <!-- sync:pythons-slash -->3.10 / 3.11 / 3.12 / 3.13<!-- /sync:pythons-slash --> | The whole automated suite (<!-- sync:tests -->939<!-- /sync:tests --> test functions, mutation-checked) passes on each. Also passes on the declared minimum dependency versions (<!-- sync:deps-min -->aiohttp 3.14.4, Textual 4.0.0, Rich 13.9.4, segno 1.6.1<!-- /sync:deps-min -->) on <!-- sync:python-floor-job -->3.13<!-- /sync:python-floor-job -->. |
-| Windows, macOS | Pure-Python code, no OS-specific calls except the config path and file permissions. The author has run zinc, and the full test suite, by hand on a Windows PC. **No one has reported running it on a Mac yet, so macOS developers and testers are wanted:** try it and tell us what happened, or send a pull request. The CI is set up to run the test suite (<!-- sync:tests -->939<!-- /sync:tests --> test functions) runs on windows-latest (Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->) and macos-latest (Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->) on every tag release, and to build and smoke-test each platform's own binary. |
+| Windows, macOS | Pure-Python code, no OS-specific calls except the config path and file permissions. The author has run zinc, and the full test suite, by hand on a Windows PC. **No one has reported running it on a Mac yet, so macOS developers and testers are wanted:** try it and tell us what happened, or send a pull request. The CI is set up to run the test suite (<!-- sync:tests -->939<!-- /sync:tests --> test functions) on windows-latest (Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->) and macos-latest (Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->) on every tag release, and to build and smoke-test each platform's own binary. |
 | Real `cloudflared` | The tunnel handling is tested against a faithful fake. By hand, the author has confirmed that real quick tunnels do pass the visitor's country (`CF-IPCountry`). Not checked against the real thing: the Protected Quick Tunnels recipe above, and hundreds of tunnels at once. |
 | VirusTotal / Safe Browsing / URLhaus | Tested against fakes. URLhaus's endpoint and field names are from memory and flagged `UNVERIFIED` in the code. |
 | Locale rule table (google / youtube / microsoft / wikipedia / apple) | From memory, marked `UNVERIFIED_RULES`; the target's own `hreflang` is always tried first. |
+
+### Linux server console (no SSH)
+
+At a server's own keyboard and screen (the kernel console, `TERM=linux`) zinc starts, but the console cannot draw Chinese, and zinc's
+screen is Traditional Chinese on purpose, so most of it looks blank. What zinc does about that, and what you can do:
+
+- It prints a short English hint before it starts and waits two seconds so you can read it (`ZINC_NO_HINT=1` hides it).
+- On `TERM=linux` it uses only the 16 colours the console has (checked in a pseudo-terminal test, not assumed), draws dialogs with square
+  corners, and draws the activity line with plain ASCII.
+- The QR code (**q**) drops to a weaker error correction by itself when the screen is too small for the one you asked for, and says so.
+  A normal link (about 70 characters) then needs 41×25 cells, which an 80×25 console just has. When even that does not fit, the
+  dialog gives the size it needs in ASCII; press **s** to save a PNG and look at it somewhere else.
+- To read the Chinese, replace the kernel console with **kmscon**, a user-space console that draws text with ordinary fonts: install
+  `kmscon` and a CJK font (on Debian or Ubuntu, `fonts-noto-cjk` or the smaller `fonts-wqy-microhei`), set kmscon's `font-name` option in
+  `/etc/kmscon/kmscon.conf` to a family from `fc-list :lang=zh`, and log in on the kmscon console. **UNVERIFIED:** the package names and
+  the option come from the Debian and kmscon documentation. No one has run zinc under kmscon yet; if you do, tell us what happened.
+  `fbterm` is an older tool that does the same on the framebuffer.
 
 ## Build a standalone executable
 
@@ -245,10 +278,8 @@ Repository settings (all optional):
 
 Actions minutes: public repositories are free. On a private repository Windows counts ×2 and macOS ×10, and mutation
 testing is the longest job; use `ZINC_RELEASE_SKIP` or the manual form for dry runs. The workflow itself was linted
-Actions minutes: public repositories are free. On a private repository Windows counts ?2 and macOS ?10, and mutation
-testing is the longest job; use ZINC_RELEASE_SKIP or the manual form for dry runs. The workflow itself was linted
-with actionlint + shellcheck and its glue rehearsed locally.
-to fix something on the first run (most likely Windows/macOS tests or Nuitka).
+with actionlint + shellcheck and its glue rehearsed locally. Expect to fix something on the first run (most likely
+Windows/macOS tests or Nuitka).
 
 ## Built with
 
@@ -287,8 +318,8 @@ gate) in throw-away copies and requires the tests to fail for each one. A "SURVI
 
 zinc is for sharing your own work with people you know: a prototype, a file, a prank on a friend. Do not use it to deceive people or to hide where a link goes.
 
-- **What zinc does against misuse:** it scans every target before making a link and refuses the ones flagged as malicious; the `note` and `count` pages show the visitor where they are going; it stores no visitor IPs and offers no anonymity.
-- **What it cannot do:** the checks only know what is already known to be bad, `plain` goes straight through, and the code is MIT, so anyone can fork it and remove the checks. Someone set on abusing Quick Tunnels does not need zinc at all: `cloudflared` alone gives them the same tunnel.
+- **What zinc does against misuse:** it scans every target before making a link and refuses the ones flagged as malicious; when a check finds anything odd about a target, every visitor meets a confirmation page they must press through, in every mode; every visitor page says that zinc only forwards and does not vouch for where it leads; the `note` and `count` pages show the visitor where they are going; it stores no visitor IPs and offers no anonymity.
+- **What it cannot do:** the checks only know what is already known to be bad or odd, so a clean-looking address can still lead somewhere harmful; the confirmation page is friction, not a guarantee (it stops a script and makes a person read, but a person who wants to can press the button); and the code is MIT, so anyone can fork it and remove all of this. Someone set on abusing Quick Tunnels does not need zinc at all: `cloudflared` alone gives them the same tunnel.
 - **If you see a zinc link used for abuse:** the author runs no servers and cannot take a tunnel down. Cloudflare can: report the `trycloudflare.com` address at [abuse.cloudflare.com](https://abuse.cloudflare.com/), Cloudflare's general abuse channel (its documentation does not mention Quick Tunnels separately).
 
 ## How it was made

@@ -12,7 +12,9 @@ pip install -e ".[dev]"
 pytest -q                          # everything (a few minutes: it drives a real terminal and browser)
 ```
 
-Python <!-- sync:python-floor -->3.10<!-- /sync:python-floor --> or newer. You do not need cloudflared to run the tests: they use a fake one (`tests/fake_cloudflared.py`).
+Python <!-- sync:python-floor -->3.10<!-- /sync:python-floor --> or newer. You do not need cloudflared to run the tests: they use a fake one (`tests/fake_cloudflared.py`). The `dev` extras also install
+`cryptography`: the browser tests make a throw-away certificate with it, so that a target they open is a real `https://` address
+(a plain `http://` target now gets the confirmation page, see below). Without it those tests skip.
 
 ## What a good change looks like
 
@@ -27,6 +29,24 @@ Python <!-- sync:python-floor -->3.10<!-- /sync:python-floor --> or newer. You d
 
 Pull requests: one change each, a short description of the problem, and the test output. Bug reports: what you ran, what you
 expected, what happened, and your OS and Python version.
+
+## Decisions that are settled
+
+These were chosen on purpose. A pull request against one will most likely be declined, so please open an issue first.
+
+- **The terminal screen is Traditional Chinese, and stays that way.** One language keeps every screen, every help text, every test, and
+  the copy of the screen on the website (`docs/data/tui.json` is generated from the code by `tools/sync_docs.py`, and the "Try it" screen
+  is checked against the real rules by `tests/test_sim_parity.py`) in step; a second language would
+  double all of that and invite forks that drift. The website and the pages visitors see are bilingual, and the website's "Every key"
+  table explains each key in English. A change that makes a confusing screen clearer is welcome. On the Linux kernel console, which
+  cannot draw Chinese, zinc says so in ASCII and the README shows how to get a console that can.
+- **A visitor is never forwarded by itself when pre-flight found something about the target, and there is no switch for it.** Every
+  mode ends in one function, `_pass_through` in `zinc/server.py`; it asks `review_reasons` (`zinc/reputation.py`) and, if there is a
+  reason, shows the confirmation page instead of redirecting. The host's own settings that quieten a check on their screen (`l0_off`,
+  `l0_levels`) are deliberately not an input to it. Do not add a second place that sends a visitor to a target, an argument that skips the
+  page, or a setting that turns it off. `tests/test_review_reasons.py` and `tests/test_review_page.py` are written to fail if you do.
+- **Every page a visitor sees says that zinc only forwards.** The sentence is the `disclaimer` string and cannot be removed with `brand`
+  or any other setting.
 
 ## Adding a feature, step by step
 
@@ -221,6 +241,28 @@ are about to push:
 The release workflow runs the same check before it builds anything and stops with a message when they disagree, because the
 wheel and the PyPI upload take their version from `__version__`, not from the tag. A pre-release is tagged `v0.2.0-rc.1` (also
 `-beta.1`, `-alpha.1`; Python writes that version `0.2.0rc1`). Keep the dash: it is what makes the GitHub release a pre-release.
+
+### Version numbers
+
+- `0.1.x`: fixes, and changes that add nothing a user would notice. Nothing about what a link does or what a settings file means changes.
+- `0.2.0`, `0.3.0`, ...: new features (a gate, a check, a setting, a screen). While the first number is 0 anything may still change, and a
+  change that makes an old settings file or saved data stop working is named at the top of the release notes.
+- `1.0.0`: only when the settings file and the stored data (links, visit counts) are stable enough that an upgrade is expected to
+  never break them, and a tagged release has been run end to end (executables, report, PyPI upload, draft release) at least once.
+
+### Rehearse with a release candidate
+
+Nothing after `pytest` has run on a real tag yet: the executable builds, the report, the PyPI upload and the draft release are written
+and linted, but **UNVERIFIED** by an actual run, and the first run is expected to need fixes. Rehearse before the first real one:
+
+1. Set `__version__` to `0.2.0rc1` and commit it, then check the tag: `python tools/ci_plan.py --check-tag v0.2.0-rc.1`.
+2. Leave the repository variable `PUBLISH_PYPI` unset (or anything but `true`), so nothing can be uploaded. A version on PyPI can never be
+   used again, even if you delete it, so a release candidate must never go there by accident.
+3. If you are counting minutes, set `ZINC_RELEASE_SKIP` (for example `mutation,macos`), or run the workflow by hand from the *Actions* tab and
+   tick only what you want.
+4. Push the tag `v0.2.0-rc.1`. The dash makes the draft release a pre-release. Read `REPORT.md`; fix what the run found.
+5. Delete the draft release and the tag when you are done (`git push --delete origin v0.2.0-rc.1`), set `__version__` to the real version,
+   and tag that.
 
 ## Licence
 

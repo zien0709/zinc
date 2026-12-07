@@ -15,7 +15,7 @@
 
 | | |
 |---|---|
-| **玩法**（訪客被轉走之前看到什麼） | `plain` 直接跳、`note` 先看一張紙條、`count` 「你是第 N 位」、`box` 盲盒、`door` 選門（可加 `!` 陷阱門） |
+| **玩法**（訪客被轉走之前看到什麼） | `plain` 直接跳、`note` 先看一張紙條、`count` 「你是第 N 位」、`box` 盲盒、`door` 選門（可加 `!` 陷阱門）。目標若在預檢中被發現有狀況，每一種都會先停在確認頁。 |
 | **分流**（先命中的算） | A/B 加權（同一個人永遠分到同一邊）、依國家／洲、依瀏覽器語言、依裝置（iOS／Android／手機／電腦）。規則不會疊加：先命中的那一種就定案（先後順序可調），權重只在那條規則自己的目標之間分配 |
 | **語系適配** | 可選：把訪客送到目標網站*自己的*在地化頁面（先看頁面宣告的 `hreflang`，再用小型規則表），絕不亂猜 `/zh-tw` |
 | **限制** | 存活時間、人數上限、通關次數上限（一次性連結）、開放時間（「明天 09:00 才開」）、密碼 |
@@ -78,6 +78,8 @@ winget install zien0709.zinc
 2. 幾秒後該列變成 `● 運作`，網址出現。**c** 複製、**q** 看 QR。
 3. 看訪客進來。**e** 延長 10 分鐘、**p** 暫停、**t** 改目標（網址不變）、**y** 分身（新網址）、
    **x** 匯出統計、**d** 軟銷毀（訪客看到墓碑）、**D** 立刻殺掉隧道。
+
+終端機畫面刻意只用繁體中文：只有一種語言，每個畫面、每段說明、每個測試才不會各走各的。這份 README、網站和訪客看到的頁面都有英文和繁體中文，網站上的「每個按鍵」表也用英文解釋了每個按鍵。
 
 表單語法：
 
@@ -155,8 +157,9 @@ Cloudflare 的登入頁，不是 zinc 的；登入最多維持四小時；要改
 - 絕不儲存訪客 IP，只存「每條連結各自加鹽」的雜湊。匯出與 webhook 不含 IP、暗號、目標網址。
 - 轉址只用 302/303/307（301/308 會被瀏覽器快取，導致不計數）。
 
-它**不是**匿名工具，也不是用來藏釣魚頁的：zinc 會掃描目標、拒絕被標惡意的網址；預設情況下 `note` 與 `count` 頁會讓訪客看到目標的標題與檢查結果（`plain` 直接跳轉；`box` 與 `door` 則把目的地留作驚喜）。
-請不要拿來欺騙別人。
+它**不是**匿名工具，也不是用來藏釣魚頁的：zinc 會掃描目標，拒絕被標惡意的網址。請不要拿來欺騙別人。
+
+**確認頁。** 預檢發現目標有狀況時，任何玩法都不會自動把訪客轉走：`plain`、`note`、`count`、`box`、`door` 都一樣。訪客會看到一頁，寫明網址與原因，要自己按按鈕才會過去。只會跟著轉址跑的腳本會卡在這裡，真人至少會讀到自己要被帶去哪。沒有任何設定能關掉它，你在自己畫面上用 `l0_off`、`l0_levels` 把某項檢查調靜音，也不會讓訪客那邊跟著靜音。會觸發的情況：目標不是 HTTPS；網址是純 IP、帶 `user@` 前綴、用不常見的連接埠、含看不見的字元，或是長得像別的網站的主機名（punycode 或非 ASCII）；網址縮短服務；轉址超過 3 次或繞圈；目標本身是 `trycloudflare.com`；命中你自己的黑名單；或 VirusTotal、Safe Browsing、URLhaus 給了 `warn` 或 `block`。網址與黑名單在訪客到達的那一刻判斷；掃描結果與安全服務的回答則是建立連結時（或上次按 **r** 重掃時）存下來的那一份。在終端機裡，建立或修改這樣的連結後 zinc 會告訴你，詳情欄也會一直留著一行說明。每一頁給訪客看的頁面最下方都會寫明 zinc 是什麼：它只是轉址工具，不擁有、不審核、也不保證它帶你去的網站，這個連結是別人建立的。`note` 與 `count` 頁預設也會讓訪客看到目標的標題與檢查結果；`box` 與 `door` 則在訪客選擇之前把目的地留作驚喜。
 
 ## 從 Cloudflare Quick Tunnel 繼承的限制
 
@@ -170,10 +173,24 @@ zinc 每條連結各開一個 tunnel 程序，幾十條沒問題，上百條未�
 | | 狀態 |
 |---|---|
 | Linux、Python <!-- sync:pythons-slash -->3.10／3.11／3.12／3.13<!-- /sync:pythons-slash --> | 整套自動測試（<!-- sync:tests -->939<!-- /sync:tests --> 個測試函式，並做過突變檢查）在每個版本都通過；用宣告的最低相依版本（<!-- sync:deps-min -->aiohttp 3.14.4、Textual 4.0.0、Rich 13.9.4、segno 1.6.1<!-- /sync:deps-min -->）在 <!-- sync:python-floor-job -->3.13<!-- /sync:python-floor-job --> 也通過 |
-| Windows、macOS | 純 Python 程式碼，除了設定路徑與檔案權限外無 OS 特定呼叫。作者在 Windows 電腦上手動跑過 zinc 與完整測試套件。**還沒有人回報在 Mac 上跑過，所以徵求 macOS 開發者與測試者：**跑跑看並告訴我們結果，或直接發 PR。CI 設定為跑測試套件（<!-- sync:tests -->939<!-- /sync:tests --> 個測試函式）在 windows-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）與 macos-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）上每個 tag release 都會跑，並建置各平台自己的執行檔、做 smoke test。 |
+| Windows、macOS | 純 Python 程式碼，除了設定路徑與檔案權限外無 OS 特定呼叫。作者在 Windows 電腦上手動跑過 zinc 與完整測試套件。**還沒有人回報在 Mac 上跑過，所以徵求 macOS 開發者與測試者：**跑跑看並告訴我們結果，或直接發 PR。CI 設定為在 windows-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）與 macos-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）上跑測試套件（<!-- sync:tests -->939<!-- /sync:tests --> 個測試函式），每個 tag release 都會跑，並建置各平台自己的執行檔、做 smoke test。 |
 | 真實 `cloudflared` | 隧道處理對擬真的假程式測過；作者也手動確認過，真的 Quick Tunnel 會傳訪客的國家（`CF-IPCountry`）。還沒對真的東西驗證的：上面 Protected Quick Tunnels 的做法，以及一次開上百條隧道。 |
 | VirusTotal／Safe Browsing／URLhaus | 只對假伺服器測過；URLhaus 的端點與欄位名稱是憑記憶寫的，程式碼內標了 `UNVERIFIED` |
 | 語系規則表（google／youtube／microsoft／wikipedia／apple） | 憑記憶寫的，標為 `UNVERIFIED_RULES`；永遠先試目標自己的 `hreflang` |
+
+### Linux 伺服器主控台（連不上 SSH 時）
+
+坐在伺服器自己的鍵盤和螢幕前（核心主控台，`TERM=linux`），zinc 啟動得起來，但主控台畫不出中文，而 zinc 的畫面刻意只用繁體中文，所以大部分看起來是空白。zinc 做了什麼、你可以怎麼做：
+
+- 啟動前先印一段簡短的英文提示，等兩秒讓你讀完（`ZINC_NO_HINT=1` 可以關掉）。
+- 在 `TERM=linux` 下只用主控台有的 16 色（用偽終端機測試量過，不是猜的），對話框用直角邊框，活動曲線用純 ASCII。
+- QR 碼（**q**）在螢幕容納不下你要的那級錯誤更正時，會自己降到較弱的一級，並告訴你。
+  一條一般長度（70 字元左右）的連結在那一級需要 41×25 格，80×25 的主控台剛好放得下。連這樣也放不下時，
+  對話框會用 ASCII 寫出需要的尺寸；按 **s** 存成 PNG，到別的地方看。
+- 要看得到中文，把核心主控台換成 **kmscon**（用一般字型畫文字的使用者空間主控台）：安裝 `kmscon` 和一個 CJK 字型
+  （Debian、Ubuntu 上是 `fonts-noto-cjk`，或較小的 `fonts-wqy-microhei`），在 `/etc/kmscon/kmscon.conf` 把 `font-name` 設成 `fc-list :lang=zh` 列出的某個字型名，
+  再在 kmscon 主控台登入。**UNVERIFIED：** 套件名稱和選項來自 Debian 與 kmscon 的文件。還沒有人在 kmscon 下跑過 zinc；如果你跑了，請告訴我們結果。
+  `fbterm` 是較老的工具，在 framebuffer 上做同樣的事。
 
 ## 打包成單一執行檔
 
@@ -255,8 +272,8 @@ python tools/mutate.py --list
 
 zinc 是拿來把自己的作品分享給認識的人：原型、檔案、對朋友的小惡作劇。請不要用它欺騙別人，或隱藏連結的去向。
 
-- **zinc 對濫用做了什麼：** 建立連結前會掃描每個目標，被標為惡意的會拒絕；`note` 和 `count` 玩法頁會讓訪客看到要去哪；不存訪客 IP，也不提供匿名。
-- **它做不到什麼：** 檢查只認得已知的壞東西，`plain` 玩法是直接轉址，程式碼是 MIT 授權，任何人都能 fork 後拿掉檢查。鐵了心要濫用 Quick Tunnel 的人根本不需要 zinc，單用 `cloudflared` 就拿得到一樣的隧道。
+- **zinc 對濫用做了什麼：** 建立連結前會掃描每個目標，被標為惡意的會拒絕；預檢發現目標有狀況時，每種玩法都會先停在確認頁，訪客得自己按下去才會過去；每個訪客頁面都寫明 zinc 只是轉址工具、不保證它帶你去的網站；`note` 和 `count` 玩法頁會讓訪客看到要去哪；不存訪客 IP，也不提供匿名。
+- **它做不到什麼：** 檢查只認得已知的壞東西或可疑的形跡，所以看起來乾淨的網址仍可能通往壞地方；確認頁是阻力，不是保證（它擋得住腳本，也逼真人讀一眼網址，但真人要按還是能按）；程式碼是 MIT 授權，任何人都能 fork 後把這些全拿掉。鐵了心要濫用 Quick Tunnel 的人根本不需要 zinc，單用 `cloudflared` 就拿得到一樣的隧道。
 - **如果你看到有人用 zinc 的連結做壞事：** 作者沒有營運任何伺服器，關不掉別人的隧道，但 Cloudflare 可以：請到 [abuse.cloudflare.com](https://abuse.cloudflare.com/)（Cloudflare 的通用檢舉入口，它的文件沒有單獨提到 Quick Tunnel）檢舉那個 `trycloudflare.com` 位址。
 
 ## 怎麼做的
