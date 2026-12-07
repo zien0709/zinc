@@ -34,9 +34,9 @@ does when it is not sure, how it uses numbers, and what it leaves out.
 
 > **Does it run on a Mac?** It should: the code has no Mac-specific parts, and CI tests it and builds the program on a Mac runner. But the author has run it on Linux and Windows only, and no one has told us they ran it on a real Mac. So the honest answer is "probably, and we would love to hear". If you have a Mac, try it, then open an issue with what happened (it can be one line), or send a pull request. macOS developers and testers are wanted.
 
-> **You have 1192 test functions and 710 deliberate breakages, yet some things are marked UNVERIFIED. Why?** Because tests can only check what we can run. VirusTotal, Safe Browsing and URLhaus need real API keys, so they are tested against fakes, and a few details (URLhaus's field names, for one) are written from memory and flagged `UNVERIFIED` in the code. Also, writing a test framework is more fun than filling in forms for API keys. If you have a key and a spare minute, a real-world test and a pull request would be very welcome.
+> **You have 1193 test functions and 712 deliberate breakages, yet some things are marked UNVERIFIED. Why?** The public API docs and examples are what I have to go on. URLhaus's official example confirms the endpoint, Auth-Key, url form field and query_status; it says nothing about url_status or threat, so those details stay UNVERIFIED. Fakes let us test the requests zinc builds and how it reads responses, but not whether a live provider accepts them. This is a free side project, not a promise of perfect coverage: I would rather say what is still unknown. (Also, writing fakes is more fun than filling out API-key forms.) Got a key and a minute? Real-world checks, corrections and PRs are welcome.
 
-> **Was this written by AI? Doesn't that make it cheap?** Yes, with Claude, and we would rather say so than make you guess. The author sets the constraints, the taste and the final say; Claude writes the code. What keeps it from being cheap is the checking: 1192 test functions plus 710 deliberate bugs that a test has to notice. AI-written code gets less trust here, not more. Who typed it matters less than what it was held to.
+> **Was this written by AI? Doesn't that make it cheap?** Yes, with Claude, and we would rather say so than make you guess. The author sets the constraints, the taste and the final say; Claude writes the code. What keeps it from being cheap is the checking: 1193 test functions plus 712 deliberate bugs that a test has to notice. AI-written code gets less trust here, not more. Who typed it matters less than what it was held to.
 
 <!-- /sync:faq-voice -->
 
@@ -69,7 +69,7 @@ delete that proof in the same pull request. If you checked something nobody had,
 
 - **No one has reported running zinc on a Mac.** CI tests and builds it on macOS, which is not the same as a person using it. macOS developers and testers are wanted. (`macos-never-reported`)
 - **VirusTotal, Safe Browsing and URLhaus are tested against fakes only.** Real keys and the real services have not been tried. (`reputation-services-fakes-only`)
-- **URLhaus's endpoint and field names are from memory.** The code marks them `UNVERIFIED`: the official page blocks fetching, so they could not be confirmed. (`urlhaus-names-from-memory`)
+- **URLhaus's url_status and threat fields are unverified.** The published example confirms the endpoint, Auth-Key, url form field and query_status, but not these fields; the code marks them `UNVERIFIED`. (`urlhaus-names-from-memory`)
 - **The locale rule table is from memory.** The rules for google, youtube, microsoft, wikipedia and apple are marked `UNVERIFIED_RULES`. The target's own `hreflang` is always tried first. (`locale-rules-from-memory`)
 - **The Protected Quick Tunnels recipe has not been run.** Limiting a tunnel to some email addresses is written from Cloudflare's documentation. Treat it as a recipe, not a promise. (`protected-quick-tunnels-not-run`)
 - **Hundreds of tunnels at once is untested.** Each link runs its own tunnel process. A few dozen is fine; hundreds has not been tried. (`hundreds-of-tunnels-untested`)

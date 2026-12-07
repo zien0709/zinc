@@ -1,0 +1,23 @@
+{
+  "id": "urlhaus-unknown-status",
+  "title": "A URLhaus status zinc cannot read is reported as a warning",
+  "kind": "fix",
+  "why": "When URLhaus listed a URL with a url_status other than online, zinc said it was currently offline, even when the value was unknown or missing. Offline, unknown and an unreadable status now each get their own warning, and an unreadable one says the status could not be read.",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "A url_status of unknown is a warning that says the status is unknown, and a missing or unrecognised url_status is a warning that says the status could not be read and names the value.",
+      "tests": [
+        "tests/test_reputation.py::test_urlhaus_statuses_and_auth_header",
+        "tests/test_reputation.py::test_urlhaus_missing_or_unrecognized_status_warns_with_explanation"
+      ],
+      "mutants": [
+        "W12",
+        "W13"
+      ]
+    }
+  ],
+  "limits": [
+    "Tested against a fake server only; the real URLhaus service has not been called. The official example confirms the endpoint, Auth-Key, url form field and query_status, not url_status or threat."
+  ]
+}

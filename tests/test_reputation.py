@@ -262,6 +262,7 @@ def test_sb_errors_are_skips(status):
 @pytest.mark.parametrize("resp,level", [({"query_status": "no_results"}, "ok"),
                                         ({"query_status": "ok", "url_status": "online", "threat": "malware_download"}, "block"),
                                         ({"query_status": "ok", "url_status": "offline"}, "warn"),
+                                        ({"query_status": "ok", "url_status": "unknown"}, "warn"),
                                         ({"query_status": "invalid_url"}, "skip")])
 def test_urlhaus_statuses_and_auth_header(resp, level):
     fake = Fake()
@@ -271,6 +272,22 @@ def test_urlhaus_statuses_and_auth_header(resp, level):
         return await URLhaus(Settings(urlhaus_key=KEY), base + "/v1").check(URL, s)
     assert run(with_fake(fake, go)).level == level
     assert fake.calls[0][2]["Auth-Key"] == KEY and fake.calls[0][4]["url"] == URL
+
+
+@pytest.mark.parametrize("response,expected", [
+    ({"query_status": "ok"}, "None"),
+    ({"query_status": "ok", "url_status": "paused"}, "paused"),
+])
+def test_urlhaus_missing_or_unrecognized_status_warns_with_explanation(response, expected):
+    fake = Fake()
+    fake.routes[("POST", "/v1/url/")] = (200, response)
+
+    async def go(base, s):
+        return await URLhaus(Settings(urlhaus_key=KEY), base + "/v1").check(URL, s)
+
+    finding = run(with_fake(fake, go))
+    assert finding.level == "warn"
+    assert finding.text == f"URLhaus lists this URL; its status could not be read: {expected}"
 
 
 # ---- orchestration ---------------------------------------------------------------------------
