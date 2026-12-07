@@ -450,6 +450,22 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ("RT9", "tools/ci_plan.py", "f\"-{kinds[found.group(2)]}.{found.group(3)}\"", "f\"{kinds[found.group(2)]}.{found.group(3)}\"", "tag_for forgets the dash of a pre-release tag", ["tests/test_release_tag.py"]),
     ("RT10", "tools/ci_plan.py", "(f\" (the tag for that is {right})\" if right else \"\")", "\"\"", "the message no longer says which tag the version wants", ["tests/test_release_tag.py"]),
     ("RT11", "tools/ci_plan.py", "flags=re.M)", "flags=0)", "__version__ is only found when it is the very first line of the file", ["tests/test_release_tag.py"]),
+    # ---- the confirmation page: no mode forwards a visitor when pre-flight found something (task 27) ----
+    ("RW20", "zinc/reputation.py", "    if port is not None and port not in (80, 443):", "    if False:", "an unusual port is not flagged", ["tests/test_review_reasons.py"]),
+    ("RW21", "zinc/reputation.py", "port not in (80, 443):", "port not in (80, 443, 8080):", "port 8080 counts as usual", ["tests/test_review_reasons.py"]),
+    ("RW22", "zinc/reputation.py", "        port = -1\n", "        port = None\n", "a port that is not a number is not flagged", ["tests/test_review_reasons.py"]),
+    ("RW23", "zinc/reputation.py", " or _hidden_chars(unquote(url))", "", "an invisible character written as %E2%80%AE is not noticed", ["tests/test_review_reasons.py"]),
+    ("RW24", "zinc/reputation.py", "for lbl in host.split(\".\")) or not host.isascii():", "for lbl in host.split(\".\")):", "a look-alike host written straight in Unicode is not flagged, only the xn-- form is", ["tests/test_review_reasons.py"]),
+    ("RW25", "zinc/reputation.py", "if len(scan.chain) > 4:", "if len(scan.chain) > 5:", "four redirects are allowed without a page", ["tests/test_review_reasons.py"]),
+    ("RW26", "zinc/reputation.py", "if len(scan.chain) > 4:", "if len(scan.chain) > 3:", "three redirects already stop the visitor", ["tests/test_review_reasons.py"]),
+    ("RW27", "zinc/reputation.py", "elif len(set(scan.chain)) < len(scan.chain):", "elif False:", "a redirect loop is not noticed", ["tests/test_review_reasons.py"]),
+    ("RW28", "zinc/reputation.py", "and not (cid == \"redirects\" and level == \"info\")]", "]", "merely landing on another domain stops every visitor", ["tests/test_review_reasons.py"]),
+    ("RW29", "zinc/reputation.py", "x.source not in (\"local\", \"privacy\")", "x.source not in (\"privacy\",)", "zinc's own old finding stored in the verdict is counted as a third-party warning", ["tests/test_review_reasons.py"]),
+    ("RW30", "zinc/reputation.py", "x.level in (\"warn\", \"block\")]\n        if outside:", "x.level in (\"block\",)]\n        if outside:", "a third-party warning (not a block) does not stop the visitor", ["tests/test_review_reasons.py"]),
+    ("RW31", "zinc/reputation.py", "max(outside, key=lambda x: ORDER[x.level]).text", "outside[0].text", "the page quotes the first third-party finding, not the most serious", ["tests/test_review_reasons.py"]),
+    ("RW32", "zinc/reputation.py", "\"odd_port\", \"invisible\", \"shortener\", \"redirects\",", "\"odd_port\", \"invisible\", \"redirects\",", "a URL shortener as target no longer stops the visitor", ["tests/test_review_reasons.py"]),
+    ("RW33", "zinc/reputation.py", "unicodedata.category(c) in (\"Cf\", \"Cc\")]", "unicodedata.category(c) in (\"Cf\",)]", "control characters (a tab, a NUL) in an address are not noticed", ["tests/test_review_reasons.py"]),
+    ("RW34", "zinc/reputation.py", "    if p.username:", "    if False:", "user@host addresses are not flagged", ["tests/test_review_reasons.py"]),
 ]
 
 

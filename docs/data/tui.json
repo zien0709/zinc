@@ -1005,7 +1005,9 @@
     "shortener",
     "long_url",
     "scan_error",
-    "redirects"
+    "redirects",
+    "odd_port",
+    "invisible"
    ],
    "key_choices": [],
    "per_link": false,
@@ -1038,7 +1040,9 @@
     "shortener",
     "long_url",
     "scan_error",
-    "redirects"
+    "redirects",
+    "odd_port",
+    "invisible"
    ],
    "per_link": false,
    "maxlen": 500

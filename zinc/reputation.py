@@ -15,10 +15,11 @@ import asyncio
 import base64
 import json
 import time
+import unicodedata
 from collections import deque
 from dataclasses import dataclass, field, asdict
 from typing import Awaitable, Callable, Optional, Sequence
-from urllib.parse import parse_qsl, urlsplit
+from urllib.parse import parse_qsl, unquote, urlsplit
 
 import aiohttp
 
@@ -92,7 +93,66 @@ def _in_domain(host: str, domain: str) -> bool:
 
 # ---- L0 -----------------------------------------------------------------------------------
 L0_IDS = ("https", "ip_literal", "punycode", "userinfo", "tunnel_loop", "blocklist", "shortener",
-          "long_url", "scan_error", "redirects")
+          "long_url", "scan_error", "redirects", "odd_port", "invisible")
+
+# What makes a visitor see the confirmation page instead of being forwarded at once. These are judged on their own
+# (see review_reasons): a setting that silences or re-grades a check for the host's own screen does not touch them.
+REVIEW_IDS = ("https", "ip_literal", "punycode", "userinfo", "odd_port", "invisible", "shortener", "redirects",
+              "tunnel_loop", "blocklist")
+REVIEW_REPUTATION = "reputation"      # a third-party service (VirusTotal, Safe Browsing, URLhaus) said warn or block
+
+
+def _hidden_chars(text: str) -> list[str]:
+    """Characters that cannot be seen (format and control characters: zero-width, bidi overrides, soft hyphen ...)."""
+    return [c for c in text if unicodedata.category(c) in ("Cf", "Cc")]
+
+
+def raw_findings(url: str, scan: Optional[ScanResult], blocklist: Sequence[str] = ()) -> list[tuple[str, str, str]]:
+    """What the built-in checks find, as (check id, level, text), before any setting can silence or re-grade it."""
+    f: list[tuple[str, str, str]] = []
+    p = urlsplit(url)
+    host = (p.hostname or "").lower()
+    try:
+        port = p.port
+    except ValueError:                      # a port that is not a number
+        port = -1
+    if p.scheme != "https":
+        f.append(("https", "warn", "目標不是 HTTPS"))
+    if host.replace(".", "").isdigit() or ":" in host:
+        f.append(("ip_literal", "warn", "網址用 IP 而不是網域"))
+    if any(lbl.startswith("xn--") for lbl in host.split(".")) or not host.isascii():
+        try:
+            shown = host.encode().decode("idna") if host.isascii() else host
+        except UnicodeError:
+            shown = host
+        f.append(("punycode", "warn", f"國際化網域（punycode）：{shown}，可能是同形字偽裝"))
+    if p.username:
+        f.append(("userinfo", "warn", "網址含 user@ 前綴，常用來偽裝成別的網站"))
+    if port is not None and port not in (80, 443):
+        f.append(("odd_port", "warn", "網址用了不常見的連接埠" + (f" :{port}" if port > 0 else "")))
+    if _hidden_chars(url) or _hidden_chars(unquote(url)):
+        f.append(("invisible", "warn", "網址含有看不見的字元（零寬字元、方向控制字元等）"))
+    if _in_domain(host, "trycloudflare.com"):
+        f.append(("tunnel_loop", "block", "目標本身是 trycloudflare 網址（迴圈或疊加隧道）"))
+    if any(_in_domain(host, d) for d in blocklist):
+        f.append(("blocklist", "block", "命中本地黑名單"))
+    if host in _SHORTENERS:
+        f.append(("shortener", "info", "目標本身是短網址服務"))
+    if len(url) > 2000:
+        f.append(("long_url", "warn", "網址過長（>2000 字元）"))
+    if scan is not None:
+        if scan.error:
+            f.append(("scan_error", "warn", f"掃描失敗：{scan.error}"))
+        elif scan.status is not None and scan.status >= 400:
+            f.append(("scan_error", "warn", f"目標回應 HTTP {scan.status}"))
+        if len(scan.chain) > 4:
+            f.append(("redirects", "warn", f"跳轉 {len(scan.chain) - 1} 次"))
+        elif len(set(scan.chain)) < len(scan.chain):
+            f.append(("redirects", "warn", "跳轉繞圈（同一個網址出現不只一次）"))
+        hosts = [urlsplit(u).hostname for u in scan.chain]
+        if len({h for h in hosts if h}) > 1:
+            f.append(("redirects", "info", f"跳轉到不同網域：{hosts[0]} → {hosts[-1]}"))
+    return f
 
 
 def local_checks(url: str, scan: Optional[ScanResult], blocklist: Sequence[str] = (),
@@ -101,49 +161,30 @@ def local_checks(url: str, scan: Optional[ScanResult], blocklist: Sequence[str] 
     (a level of "ok" silences it as well). Unknown ids are ignored."""
     levels = levels or {}
     f: list[Finding] = []
-    p = urlsplit(url)
-    host = (p.hostname or "").lower()
-
-    def add(cid: str, level: str, text: str) -> None:
+    for cid, level, text in raw_findings(url, scan, blocklist):
         if cid in off:
-            return
+            continue
         level = levels.get(cid, level)
         if level in ORDER and level not in ("ok", "skip"):
             f.append(Finding("local", level, text))
-
-    if p.scheme != "https":
-        add("https", "warn", "目標不是 HTTPS")
-    if host.replace(".", "").isdigit() or ":" in host:
-        add("ip_literal", "warn", "網址用 IP 而不是網域")
-    if any(lbl.startswith("xn--") for lbl in host.split(".")):
-        try:
-            shown = host.encode().decode("idna")
-        except UnicodeError:
-            shown = host
-        add("punycode", "warn", f"國際化網域（punycode）：{shown}，可能是同形字偽裝")
-    if p.username:
-        add("userinfo", "warn", "網址含 user@ 前綴，常用來偽裝成別的網站")
-    if _in_domain(host, "trycloudflare.com"):
-        add("tunnel_loop", "block", "目標本身是 trycloudflare 網址（迴圈或疊加隧道）")
-    if any(_in_domain(host, d) for d in blocklist):
-        add("blocklist", "block", "命中本地黑名單")
-    if host in _SHORTENERS:
-        add("shortener", "info", "目標本身是短網址服務")
-    if len(url) > 2000:
-        add("long_url", "warn", "網址過長（>2000 字元）")
-    if scan is not None:
-        if scan.error:
-            add("scan_error", "warn", f"掃描失敗：{scan.error}")
-        elif scan.status is not None and scan.status >= 400:
-            add("scan_error", "warn", f"目標回應 HTTP {scan.status}")
-        if len(scan.chain) > 4:
-            add("redirects", "warn", f"跳轉 {len(scan.chain) - 1} 次")
-        hosts = [urlsplit(u).hostname for u in scan.chain]
-        if len({h for h in hosts if h}) > 1:
-            add("redirects", "info", f"跳轉到不同網域：{hosts[0]} → {hosts[-1]}")
     if not any(x.level in ("warn", "block") for x in f):
         f.append(Finding("local", "ok", "基礎檢查通過"))
     return f
+
+
+def review_reasons(url: str, scan: Optional[ScanResult], blocklist: Sequence[str] = (),
+                   verdict: Optional["Verdict"] = None) -> list[tuple[str, str]]:
+    """Why a visitor must confirm before being sent to `url`: a list of (reason id, text for the host), empty when nothing was found.
+
+    Judged from the address and the scan every time (no network), and from the stored third-party verdict. It deliberately
+    ignores `l0_off` and `l0_levels`: those quieten the host's own screen, they must not switch off what the visitor is told."""
+    why = [(cid, text) for cid, level, text in raw_findings(url, scan, blocklist)
+           if cid in REVIEW_IDS and not (cid == "redirects" and level == "info")]
+    if verdict is not None:
+        outside = [x for x in verdict.findings if x.source not in ("local", "privacy") and x.level in ("warn", "block")]
+        if outside:
+            why.append((REVIEW_REPUTATION, max(outside, key=lambda x: ORDER[x.level]).text))
+    return why
 
 
 # ---- rate limiting ------------------------------------------------------------------------

@@ -144,7 +144,7 @@ def _o(key, group, level, kind, default, label, help, example="", **kw) -> Opt:
 
 
 _L0_IDS = ("https", "ip_literal", "punycode", "userinfo", "tunnel_loop", "blocklist", "shortener", "long_url",
-           "scan_error", "redirects")
+           "scan_error", "redirects", "odd_port", "invisible")
 _PROVIDERS = ("virustotal", "safebrowsing", "urlhaus")
 # Who counts as "not a person". The Google tokens are the fetchers Google lists on its "user-triggered fetchers" page; most of
 # them have no "bot" in their name (Google-Read-Aloud, Google-Site-Verification, FeedFetcher-Google, Chrome-Lighthouse ...), and

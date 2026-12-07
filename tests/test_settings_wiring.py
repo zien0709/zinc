@@ -262,6 +262,8 @@ L0_CASES = {   # id -> (url, scan) that triggers it with its default severity
     "long_url": ("https://example.com/" + "a" * 2100, None),
     "scan_error": ("https://example.com/", ScanResult(url="x", error="boom")),
     "redirects": ("https://a.example/", ScanResult(url="x", ok=True, chain=["https://a.example/", "https://b.example/"])),
+    "odd_port": ("https://example.com:8443/", None),
+    "invisible": ("https://example.com/a\u200bb", None),
 }
 
 
