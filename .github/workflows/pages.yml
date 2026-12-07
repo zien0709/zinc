@@ -86,7 +86,7 @@ jobs:
       - name: Test the site in a real browser
         if: ${{ github.event_name != 'schedule' }}
         run: |
-          python -m pip install --quiet -e . pytest playwright
+          python -m pip install --quiet -e . pytest playwright cryptography
           python -m playwright install --with-deps chromium
           python -m pytest tests/test_site_browser.py tests/test_i18n_browser.py tests/test_sim_parity.py tests/test_referrer_browser.py -q -p no:cacheprovider
       - name: Fetch release, checksums, PyPI version and probes
