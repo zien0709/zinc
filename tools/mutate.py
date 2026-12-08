@@ -77,6 +77,12 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ("W9", "zinc/options.py", 'if p.username or p.password:', 'if False:', "webhook URLs with embedded credentials are accepted", GAPS),
     ("W10", "zinc/scan.py", "uniq = list(dict.fromkeys(u for u in urls if u))", "uniq = [u for u in urls if u]", "duplicate targets are scanned twice", GAPS),
     ("W11", "zinc/server.py", '        if is_bot(o, ua):\n            return decoy(o)\n        if effective_state(link, now, store.count_opens(link.id), admitted=True) == "dead":', '        if False:\n            return decoy(o)\n        if effective_state(link, now, store.count_opens(link.id), admitted=True) == "dead":', "bots can use the unlock endpoint", GAPS),
+    ("W12", "zinc/reputation.py", 'return Finding(self.name, "warn",\n                           f"URLhaus lists this URL; its status could not be read: {url_status}")',
+     'return self.skip(f"URLhaus lists this URL; its status could not be read: {url_status}")',
+     "an unrecognized or missing URLhaus status is not a warning", FAST),
+    ("W13", "zinc/reputation.py", 'f"URLhaus lists this URL; its status could not be read: {url_status}"',
+     'f"URLhaus URL status is unknown: {url_status}"',
+     "URLhaus status fallback loses its explicit explanation", FAST),
     # ---- routing ----
     ("R1", "zinc/resolver.py", 'digest = hashlib.sha256(f"{salt}:{vid}".encode()).digest()', 'digest = hashlib.sha256(f"{vid}".encode()).digest()', "A/B split ignores the per-link salt", FAST),
     ("R2", "zinc/resolver.py", "if geo.country and geo.country in by_match:", "if False:", "a country rule loses to its continent", FAST),

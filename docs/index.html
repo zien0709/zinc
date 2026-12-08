@@ -1301,14 +1301,14 @@ python -m zinc</code>
         </div>
       </details>
       <details class="qa" id="fqa-tests">
-        <summary><span lang="en">You have <!-- n:tests -->978<!-- /n:tests --> test functions and <!-- n:mutants -->454<!-- /n:mutants --> deliberate breakages, yet some things are marked UNVERIFIED. Why?</span><span lang="zh-Hant">你們有 <!-- n:tests -->978<!-- /n:tests --> 個測試函式和 <!-- n:mutants -->454<!-- /n:mutants --> 個故意弄壞程式的變異測試，但有些規則卻標註 <code>UNVERIFIED</code>，為什麼？</span></summary>
+        <summary><span lang="en">You have <!-- n:tests -->979<!-- /n:tests --> test functions and <!-- n:mutants -->456<!-- /n:mutants --> deliberate breakages, yet some things are marked UNVERIFIED. Why?</span><span lang="zh-Hant">你們有 <!-- n:tests -->979<!-- /n:tests --> 個測試函式和 <!-- n:mutants -->456<!-- /n:mutants --> 個故意弄壞程式的變異測試，但有些規則卻標註 <code>UNVERIFIED</code>，為什麼？</span></summary>
         <div class="qa-body">
           <div lang="en">
-            <p>Because tests can only check what we can run. VirusTotal, Safe Browsing and URLhaus need real API keys, so they are tested against fakes, and a few details (URLhaus's field names, for one) are written from memory and flagged <code>UNVERIFIED</code> in the code. Also, writing a test framework is more fun than filling in forms for API keys. If you have a key and a spare minute, a real-world test and a pull request would be very welcome.</p>
+            <p>The public API docs and examples are what I have to go on. URLhaus's official example confirms the endpoint, Auth-Key, url form field and query_status; it says nothing about url_status or threat, so those details stay UNVERIFIED. Fakes let us test the requests zinc builds and how it reads responses, but not whether a live provider accepts them. This is a free side project, not a promise of perfect coverage: I would rather say what is still unknown. (Also, writing fakes is more fun than filling out API-key forms.) Got a key and a minute? Real-world checks, corrections and PRs are welcome.</p>
             <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#platforms-and-what-has-been-verified" rel="noopener">README.md: Platforms and what has been verified</a></p>
           </div>
           <div lang="zh-Hant">
-            <p>因為測試只能檢查我們跑得起來的東西。VirusTotal、Safe Browsing 和 URLhaus 都需要真的 API 金鑰，所以只對著假的伺服器測過；少數細節（例如 URLhaus 的欄位名稱）是憑記憶寫的，在程式碼裡標了 <code>UNVERIFIED</code>。而且寫測試框架本來就比去申請 API 金鑰好玩。如果你有金鑰又剛好有空，幫忙實測並發個 PR，我們會非常感激。</p>
+            <p>我只能依公開 API 文件與範例說明目前查到的內容。URLhaus 官方範例只列出端點、<code>Auth-Key</code>、<code>url</code> 表單欄位和 <code>query_status</code>，沒有提到 <code>url_status</code> 或 <code>threat</code>，所以這些項目與狀態值仍標 <code>UNVERIFIED</code>。假伺服器可測 zinc 組出的請求和讀取回應的方式，無法證明線上服務會接受。這是免費 side project，不必假裝所有細節都已確認；我寧可直說還不知道的地方。有金鑰、剛好有空，也歡迎實際測試、指出錯誤或提 PR。</p>
             <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E5%B9%B3%E5%8F%B0%E8%88%87%E9%A9%97%E8%AD%89%E7%8B%80%E6%B3%81" rel="noopener">README.zh-Hant.md: 平台與驗證狀況</a></p>
           </div>
         </div>
@@ -1317,11 +1317,11 @@ python -m zinc</code>
         <summary><span lang="en">Was this written by AI? Doesn't that make it cheap?</span><span lang="zh-Hant">這是 AI 寫的嗎？會不會很廉價？</span></summary>
         <div class="qa-body">
           <div lang="en">
-            <p>Yes, with Claude, and we would rather say so than make you guess. The author sets the constraints, the taste and the final say; Claude writes the code. What keeps it from being cheap is the checking: <!-- n:tests -->978<!-- /n:tests --> test functions plus <!-- n:mutants -->454<!-- /n:mutants --> deliberate bugs that a test has to notice. AI-written code gets less trust here, not more. Who typed it matters less than what it was held to.</p>
+            <p>Yes, with Claude, and we would rather say so than make you guess. The author sets the constraints, the taste and the final say; Claude writes the code. What keeps it from being cheap is the checking: <!-- n:tests -->979<!-- /n:tests --> test functions plus <!-- n:mutants -->456<!-- /n:mutants --> deliberate bugs that a test has to notice. AI-written code gets less trust here, not more. Who typed it matters less than what it was held to.</p>
             <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#how-it-was-made" rel="noopener">README.md: How it was made</a></p>
           </div>
           <div lang="zh-Hant">
-            <p>是，和 Claude 一起做的，與其讓你猜，不如直接說。限制、品味和最後決定由作者來，程式由 Claude 寫。讓它不廉價的是驗收：<!-- n:tests -->978<!-- /n:tests --> 個測試函式，加上 <!-- n:mutants -->454<!-- /n:mutants --> 個故意埋的 bug，每一個都得被測試抓到。這裡對 AI 寫的程式是更不信任，不是更信任。誰在敲鍵盤沒那麼重要，重要的是它被要求達到什麼標準。</p>
+            <p>是，和 Claude 一起做的，與其讓你猜，不如直接說。限制、品味和最後決定由作者來，程式由 Claude 寫。讓它不廉價的是驗收：<!-- n:tests -->979<!-- /n:tests --> 個測試函式，加上 <!-- n:mutants -->456<!-- /n:mutants --> 個故意埋的 bug，每一個都得被測試抓到。這裡對 AI 寫的程式是更不信任，不是更信任。誰在敲鍵盤沒那麼重要，重要的是它被要求達到什麼標準。</p>
             <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E6%80%8E%E9%BA%BC%E5%81%9A%E7%9A%84" rel="noopener">README.zh-Hant.md: 怎麼做的</a></p>
           </div>
         </div>
@@ -1330,11 +1330,11 @@ python -m zinc</code>
         <summary><span lang="en">With all those tests and automated builds, why so few stars?</span><span lang="zh-Hant">既然都寫了這麼多測試與自動化打包，為什麼現在才只有幾顆 Star？</span></summary>
         <div class="qa-body">
           <div lang="en">
-            <p>Because the author spent the time writing <!-- n:mutants -->454<!-- /n:mutants --> bugs on purpose (<code>tools/mutate.py</code>) and hasn't got round to marketing yet. Since you've read this far, how about a star at the top right? <span data-needs="stars" hidden>(right now: <b data-fact="stars"></b>)</span></p>
+            <p>Because the author spent the time writing <!-- n:mutants -->456<!-- /n:mutants --> bugs on purpose (<code>tools/mutate.py</code>) and hasn't got round to marketing yet. Since you've read this far, how about a star at the top right? <span data-needs="stars" hidden>(right now: <b data-fact="stars"></b>)</span></p>
             <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#develop" rel="noopener">README.md: Develop</a></p>
           </div>
           <div lang="zh-Hant">
-            <p>因為作者把時間都拿去寫那 <!-- n:mutants -->454<!-- /n:mutants --> 個「故意把程式碼改壞」的變異測試（<code>tools/mutate.py</code>），還沒空去社群媒體上做行銷。既然你都看到這行字了，不順手按個右上角的 ⭐ 嗎？<span data-needs="stars" hidden>（目前 <b data-fact="stars"></b> 顆）</span></p>
+            <p>因為作者把時間都拿去寫那 <!-- n:mutants -->456<!-- /n:mutants --> 個「故意把程式碼改壞」的變異測試（<code>tools/mutate.py</code>），還沒空去社群媒體上做行銷。既然你都看到這行字了，不順手按個右上角的 ⭐ 嗎？<span data-needs="stars" hidden>（目前 <b data-fact="stars"></b> 顆）</span></p>
             <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E9%96%8B%E7%99%BC" rel="noopener">README.zh-Hant.md: 開發</a></p>
           </div>
         </div>
