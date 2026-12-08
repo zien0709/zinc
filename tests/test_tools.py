@@ -1,5 +1,6 @@
 """The release tooling (tools/*.py) is code too: it gets tests, because a broken CI run costs real minutes."""
 import asyncio
+import functools
 import json
 import os
 import stat
@@ -255,7 +256,10 @@ def test_smoke_passes_a_well_behaved_program():
 @pytest.mark.skipif(sys.platform == "win32", reason="the UI step needs a pty")
 def test_smoke_notices_each_kind_of_breakage(monkeypatch, what, failing):
     monkeypatch.setenv("FAKE_ZINC_BREAK", what)
-    r = smoke.run_steps(FAKE_ZINC)
+    # A program that never draws is only found out by waiting for it. The real wait (45 s) is made for a slow machine; this fake
+    # starts in well under a second, so 8 s is enough here and the case no longer takes most of a minute.
+    quick = [(n, functools.partial(smoke.step_tui, start_timeout=8, quit_timeout=8) if n == "tui-start-and-quit" else fn) for n, fn in smoke.STEPS]
+    r = smoke.run_steps(FAKE_ZINC, steps=quick)
     assert [s["name"] for s in r["steps"] if s["status"] == "failed"] == [failing] and not r["ok"]
 
 

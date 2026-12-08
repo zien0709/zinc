@@ -110,8 +110,16 @@ Adding a test or a mutant changes a counted number, so run the first command aga
 ```
 pytest tests/test_options.py -q      # your own file first
 pytest -q                            # everything; real terminal and browser sessions run here, so allow a few minutes
+pytest -q -n 2 --dist loadscope      # the same on two workers (pytest-xdist is in the dev extra)
 python tools/site_data.py --check    # only if you touched docs/data/channels.json
 ```
+
+On two cores the second line is about twice as fast: the whole suite took 237 s instead of 457 s on a two-core Linux machine, and
+270 s instead of 485 s on the author's Windows PC (December 2026, both measured). Write `-n 2`, not `-n auto`: four workers ran that
+Windows PC out of network buffers (`WinError 10055`). `loadscope` keeps all the tests of one file on one worker, so the browser a file
+starts is started once per file and not once per worker. For this to stay true a test must not assume it is alone: start servers on
+port 0 and ask for `tmp_path`, never a port or a path written down. `tests/test_parallel.py` reads every test for both habits and runs
+the files that use sockets and tunnels on two workers.
 
 Browser tests need `pip install playwright` and `playwright install chromium`, and the parity tests need `node`; without them
 those tests are skipped, not failed. Say in the pull request if you could not run them.

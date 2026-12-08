@@ -38,6 +38,7 @@ INK = [SITE, "-k", "written_by_adding or prefix_of_the_whole or ink_is_only or w
 I18N = ["tests/test_i18n.py"]                                           # the tool's half, and the node half of the page's keys
 I18N_PAGE = ["tests/test_i18n.py", "tests/test_i18n_browser.py"]        # the page laying a language over itself (the browser tests are SKIPPED where there is no Chromium)
 PURE = ["tests/test_site.py::test_the_pure_helpers_in_script_js_behave"]     # the typewriter and the word list, under node
+PARALLEL = ["tests/test_parallel.py"]                         # the suite may run on several cores: nothing in it may assume it is alone
 TRACE = ["tests/test_trace.py"]                                  # the judge of commits and change records, against throw-away git repositories
 
 # (id, file, old, new, what a good test suite would say, test files)
@@ -558,6 +559,19 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ("TR37", "tools/trace.py", "if len(parts) == 3:", "if len(parts) == 4:", "a test named by class and method is not found", TRACE),
     ("TR38", "tools/trace.py", "\"\" if leaf in names else", "\"\" if True else", "a test function that does not exist is accepted", TRACE),
     ("TR39", "tools/trace.py", "    except ValueError as e:\n        return None, [finding(\"bad-config\"", "    except ValueError as e:\n        return {\"adopted_on\": \"2026-12-08\", \"mode\": \"shadow\"}, [finding(\"bad-config\"", "an unreadable configuration still adopts records", TRACE),
+    ('PX1', 'tests/test_parallel.py', '        if any(_fixed_numbers(a) for a in args):', '        if False and any(_fixed_numbers(a) for a in args):', 'a server on a port that is written down goes unnoticed', PARALLEL),
+    ('PX2', 'tests/test_parallel.py', 'args = list(node.args) + [k.value for k in node.keywords if k.arg == "port"]', 'args = list(node.args)', 'a port given as port=8080 goes unnoticed', PARALLEL),
+    ('PX3', 'tests/test_parallel.py', 'type(n.value) is int and n.value > 0', 'type(n.value) is int', "port 0, the system's own choice, is reported as a fixed port", PARALLEL),
+    ('PX4', 'tests/test_parallel.py', '"bind", "create_server", "start_server",', '"create_server", "start_server",', 'socket.bind() on a written-down port goes unnoticed', PARALLEL),
+    ('PX5', 'tests/test_parallel.py', 'r"(/tmp|/var/tmp|/dev/shm)(/|$)"', 'r"(/tmp)(/|$)"', 'a test that names /var/tmp or /dev/shm goes unnoticed', PARALLEL),
+    ('PX6', 'tests/test_parallel.py', 'return isinstance(f, ast.Name) or (isinstance(f.value, ast.Name) and f.value.id == "tempfile")', 'return True', 'tmp_path_factory.mktemp(), a private folder, is reported as a shared path', PARALLEL),
+    ('PX7', 'tests/test_parallel.py', 'return isinstance(f, ast.Name) or (isinstance(f.value, ast.Name) and f.value.id == "tempfile")', 'return isinstance(f, ast.Name) and False', 'tempfile.mktemp() goes unnoticed', PARALLEL),
+    ('PX8', 'tests/test_parallel.py', '    if FLAGS not in contributing:', '    if False and FLAGS not in contributing:', 'the contributor is no longer told which flags to run', PARALLEL),
+    ('PX9', 'tests/test_parallel.py', 'r"loadscope\\W[^.]*one worker[^.]*browser"', 'r"loadscope"', 'the guide may drop the reason for loadscope without anyone noticing', PARALLEL),
+    ('PX10', 'tests/test_parallel.py', 'r\'"pytest-xdist\\s*>=\\s*3\\.5"\'', 'r\'"pytest-xdist\\s*>=\\s*3\'', 'an older pytest-xdist than the one that was measured is accepted', PARALLEL),
+    ('PX11', 'tests/test_parallel.py', 'if not k.startswith("PYTEST_XDIST") and', 'if True and', 'a pytest started by a test inherits the variables that make it a worker', PARALLEL),
+    ('PX12', 'tests/test_parallel.py', '[sys.executable, "-m", "pytest", "-n", "2", "--dist", "loadscope"', '[sys.executable, "-m", "pytest", "-n", "1", "--dist", "loadscope"', 'the check that runs on two workers runs on one', PARALLEL),
+    ('PX13', 'tests/test_parallel.py', '"-n", "2", "--dist", "loadscope", "-q"', '"-n", "2", "--dist", "load", "-q"', 'the check no longer keeps a file on one worker', PARALLEL),
 ]
 
 
