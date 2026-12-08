@@ -38,6 +38,7 @@ INK = [SITE, "-k", "written_by_adding or prefix_of_the_whole or ink_is_only or w
 I18N = ["tests/test_i18n.py"]                                           # the tool's half, and the node half of the page's keys
 I18N_PAGE = ["tests/test_i18n.py", "tests/test_i18n_browser.py"]        # the page laying a language over itself (the browser tests are SKIPPED where there is no Chromium)
 PURE = ["tests/test_site.py::test_the_pure_helpers_in_script_js_behave"]     # the typewriter and the word list, under node
+TRACE = ["tests/test_trace.py"]                                  # the judge of commits and change records, against throw-away git repositories
 
 # (id, file, old, new, what a good test suite would say, test files)
 M: list[tuple[str, str, str, str, str, list[str]]] = [
@@ -517,10 +518,50 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ("TM14", "zinc/__main__.py", "    if hint:        # the Linux kernel console", "    if False:        # the Linux kernel console", "the hint is never printed", ["tests/test_linux_console.py", "-k", "not real_program and not modern_terminal"]),
     ("TM15", "zinc/__main__.py", "        if sys.stderr.isatty():", "        if True:", "a script or a pipe waits two seconds for nothing", ["tests/test_linux_console.py", "-k", "not real_program and not modern_terminal"]),
     ("TM16", "zinc/__main__.py", "            sleep(HINT_SECONDS)", "            pass", "the hint is wiped by the interface before anyone can read it", ["tests/test_linux_console.py", "-k", "not real_program and not modern_terminal"]),
+    # ---- tools/trace.py: the judge of commits and change records
+    ("TR1", "tools/trace.py", "NEEDS_RECORD = (\"feat\", \"fix\", \"perf\")", "NEEDS_RECORD = (\"feat\", \"fix\")", "a speed-up needs no change record", TRACE),
+    ("TR2", "tools/trace.py", "if adopted is None or c[\"date\"] < adopted:", "if adopted is None or c[\"date\"] <= adopted:", "commits on the day records were adopted are not judged", TRACE),
+    ("TR3", "tools/trace.py", "if len(c[\"parents\"]) > 1:", "if len(c[\"parents\"]) > 2:", "merge commits are judged like any other", TRACE),
+    ("TR4", "tools/trace.py", "INTERNAL_SCOPES = (\"tests\", \"ci\",", "INTERNAL_SCOPES = (\"ci\",", "a fix in tests needs a record", TRACE),
+    ("TR5", "tools/trace.py", "if rng is None:", "if True:", "the whole-history check of a record also runs on a range", TRACE),
+    ("TR6", "tools/trace.py", "if rec[\"valid\"] and rec[\"kind\"] in NEEDS_RECORD and rid in bound:", "if rec[\"valid\"] and rec[\"kind\"] in NEEDS_RECORD:", "a record nobody has committed yet is flagged", TRACE),
+    ("TR7", "tools/trace.py", "elif kinds and not kinds & set(NEEDS_RECORD):", "elif False:", "a feature that only a docs record claims goes unnoticed", TRACE),
+    ("TR8", "tools/trace.py", "if not ids:", "if False:", "an unrecorded feature goes unnoticed", TRACE),
+    ("TR9", "tools/trace.py", "if info is None:", "if False:", "a first line that is no Conventional Commit goes unnoticed", TRACE),
+    ("TR10", "tools/trace.py", "elif cid not in records:", "elif False:", "a trailer naming a record that does not exist goes unnoticed", TRACE),
+    ("TR11", "tools/trace.py", "if not CHANGE_ID.match(cid):", "if False:", "a trailer that is no id is described as a missing file", TRACE),
+    ("TR12", "tools/trace.py", "if cfg[\"mode\"] != \"shadow\":", "if False:", "any mode is accepted in the configuration", TRACE),
+    ("TR13", "tools/trace.py", "if \"evidence\" in rec:", "if False:", "a person may write the machine's evidence", TRACE),
+    ("TR14", "tools/trace.py", "if rec.get(\"id\") != stem:", "if False:", "a record may carry another record's id", TRACE),
+    ("TR15", "tools/trace.py", "if kind in NEEDS_RECORD and not claims:", "if False:", "a feature record with no claim is accepted", TRACE),
+    ("TR16", "tools/trace.py", "leaf = parts[-1].split(\"[\")[0]", "leaf = parts[-1]", "a parametrized test is not found", TRACE),
+    ("TR17", "tools/trace.py", "if len(parts) == 1:", "if len(parts) == 7:", "a test named by its file only is rejected", TRACE),
+    ("TR18", "tools/trace.py", " and not claim.get(\"mutants\"):", ":", "a claim that names only tests is called unchecked", TRACE),
+    ("TR19", "tools/trace.py", "if mid not in mutants:", "if False:", "a mutant that does not exist is accepted", TRACE),
+    ("TR20", "tools/trace.py", "if why:", "if False:", "a test that does not exist is accepted", TRACE),
+    ("TR21", "tools/trace.py", "target.id == \"M\"", "target.id == \"N\"", "no mutant is found in tools/mutate.py", TRACE),
+    ("TR22", "tools/trace.py", "if parts[0] not in index:", "if False:", "a test in a file that does not exist crashes the judge", TRACE),
+    ("TR23", "tools/trace.py", " and not parts[1].startswith(\"_\")", "", "editing the configuration binds a commit to a record", TRACE),
+    ("TR24", "tools/trace.py", "parts[0] == \"changes\"", "parts[0] != \"\"", "any json file binds a commit to a record", TRACE),
+    ("TR25", "tools/trace.py", "if subject.startswith('Revert \"'):", "if False:", "a revert that git wrote is not a Conventional Commit", TRACE),
+    ("TR26", "tools/trace.py", "%(trailers:key=Change,", "%(trailers:key=Changes,", "the Change trailer is not read", TRACE),
+    ("TR27", "tools/trace.py", "    return 0\n\n\nif __name__", "    return 1 if rep[\"findings\"] else 0\n\n\nif __name__", "findings fail the build (they must not: shadow mode)", TRACE),
+    ("TR28", "tools/trace.py", "        return 2\n    if args.json:", "        return 0\n    if args.json:", "a git error exits with success", TRACE),
+    ("TR29", "tools/trace.py", "if rec[\"kind\"] not in kinds:", "if False:", "a feature record no feature commit belongs to goes unnoticed", TRACE),
+    ("TR30", "tools/trace.py", "ids = set(c[\"changes\"]) | touched_records(c[\"files\"])", "ids = set(c[\"changes\"])", "adding a record file does not bind the commit to it", TRACE),
+    ("TR31", "tools/trace.py", "by_type[name] = by_type.get(name, 0) + 1", "by_type[name] = by_type.get(name, 0) + 2", "the count by type is wrong", TRACE),
+    ("TR32", "tools/trace.py", "git(root, \"rev-parse\", \"--git-dir\")", "None", "a folder that is no repository gives an empty report instead of an error", TRACE),
+    ("TR33", "tools/trace.py", "elif cid in seen:", "elif False:", "two claims of one record may share an id", TRACE),
+    ("TR34", "tools/trace.py", "if path.name.startswith(\"_\"):", "if False:", "the configuration file is read as a record", TRACE),
+    ("TR35", "tools/trace.py", "and info[\"scope\"] not in INTERNAL_SCOPES:", "and info[\"scope\"] != \"never-a-scope\":", "a fix in ci or tools needs a record", TRACE),
+    ("TR36", "tools/trace.py", "(info[\"type\"] in NEEDS_RECORD or info[\"breaking\"])", "(info[\"type\"] in NEEDS_RECORD)", "a breaking change of another type needs no record", TRACE),
+    ("TR37", "tools/trace.py", "if len(parts) == 3:", "if len(parts) == 4:", "a test named by class and method is not found", TRACE),
+    ("TR38", "tools/trace.py", "\"\" if leaf in names else", "\"\" if True else", "a test function that does not exist is accepted", TRACE),
+    ("TR39", "tools/trace.py", "    except ValueError as e:\n        return None, [finding(\"bad-config\"", "    except ValueError as e:\n        return {\"adopted_on\": \"2026-12-08\", \"mode\": \"shadow\"}, [finding(\"bad-config\"", "an unreadable configuration still adopts records", TRACE),
 ]
 
 
-COPIED_DIRS = ("tools", "packaging", ".github", "docs")                       # what each mutant's throw-away copy gets besides zinc/ and tests/
+COPIED_DIRS = ("tools", "packaging", ".github", "docs", "changes")                       # what each mutant's throw-away copy gets besides zinc/ and tests/
 COPIED_FILES = ("pyproject.toml", "README.md", "README.zh-Hant.md", "CONTRIBUTING.md", "LICENSE")
 
 

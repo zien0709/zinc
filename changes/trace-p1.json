@@ -1,0 +1,112 @@
+{
+  "id": "trace-p1",
+  "title": "Commits can be bound to change records, and a report checks the two against each other (shadow mode)",
+  "kind": "feat",
+  "why": "A reviewer, or a reader of a release page, should be able to see which commits delivered which change and what would notice if it broke, without trusting anyone's memory. Records are written by people; the judge only checks that they agree with the history and with the tests and mutants that exist.",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "A bad history gets exactly the findings it deserves, no more and no fewer, and a good one gets none.",
+      "tests": [
+        "tests/test_trace.py::test_every_bad_history_gets_exactly_its_findings",
+        "tests/test_trace.py::test_every_good_history_is_left_alone"
+      ],
+      "mutants": [
+        "TR1",
+        "TR2",
+        "TR3",
+        "TR4",
+        "TR7",
+        "TR8",
+        "TR9",
+        "TR10",
+        "TR11",
+        "TR23",
+        "TR24",
+        "TR25",
+        "TR26",
+        "TR29",
+        "TR30",
+        "TR35",
+        "TR36"
+      ]
+    },
+    {
+      "id": "c2",
+      "text": "A badly written record is named once, with the reason, and the machine's own evidence key is refused when a person writes it.",
+      "tests": [
+        "tests/test_trace.py::test_a_badly_written_record_is_named_once_and_says_why"
+      ],
+      "mutants": [
+        "TR13",
+        "TR14",
+        "TR15",
+        "TR33",
+        "TR34"
+      ]
+    },
+    {
+      "id": "c3",
+      "text": "A claim that names a test or a mutant that does not exist is found, whichever way the test is named.",
+      "tests": [
+        "tests/test_trace.py::test_a_claim_that_names_something_missing_is_found",
+        "tests/test_trace.py::test_the_second_claim_is_judged_as_well_as_the_first",
+        "tests/test_trace.py::test_mutants_are_found_whether_the_list_is_annotated_or_plain"
+      ],
+      "mutants": [
+        "TR16",
+        "TR17",
+        "TR18",
+        "TR19",
+        "TR20",
+        "TR21",
+        "TR22",
+        "TR37",
+        "TR38"
+      ]
+    },
+    {
+      "id": "c4",
+      "text": "The command never fails a build because of what it found, and the report says what it cannot know.",
+      "tests": [
+        "tests/test_trace.py::test_the_command_line_never_fails_the_build_because_of_what_it_found",
+        "tests/test_trace.py::test_the_text_report_says_what_it_found_and_what_it_cannot_know"
+      ],
+      "mutants": [
+        "TR27",
+        "TR28",
+        "TR31",
+        "TR32"
+      ]
+    },
+    {
+      "id": "c5",
+      "text": "A checkout with no configuration, or a wrong one, judges nothing and says so once.",
+      "tests": [
+        "tests/test_trace.py::test_a_missing_or_wrong_configuration_is_one_finding_and_nothing_else_is_judged"
+      ],
+      "mutants": [
+        "TR12",
+        "TR39"
+      ]
+    },
+    {
+      "id": "c6",
+      "text": "With a range, only those commits are judged, and the whole-history check of a record waits for the whole history.",
+      "tests": [
+        "tests/test_trace.py::test_a_range_limits_the_commits_and_the_record_side_check_waits_for_the_whole_history",
+        "tests/test_trace.py::test_a_record_that_is_written_but_not_committed_yet_is_listed_and_not_flagged"
+      ],
+      "mutants": [
+        "TR5",
+        "TR6"
+      ]
+    }
+  ],
+  "limits": [
+    "It checks that the tests and mutants a claim names exist, not that they prove the claim: the evidence stage is not built.",
+    "Shadow mode: nothing fails a build, and no CI job runs it yet.",
+    "Commits before 2026-12-08 are not judged, and no hash is stored in a record, so they cannot be bound afterwards.",
+    "Run on Linux only; the git calls are the same on Windows but were not run there."
+  ]
+}
