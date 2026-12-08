@@ -101,6 +101,15 @@
         "TR5",
         "TR6"
       ]
+    },
+    {
+      "id": "c7",
+      "text": "The page that teaches the convention names every commit type, every scope that needs no record, every key of a record and every kind of finding the judge knows, so the two cannot drift apart.",
+      "tests": [
+        "tests/test_contributing.py::test_the_commit_section_says_everything_the_trace_tool_enforces",
+        "tests/test_contributing.py::test_the_drift_check_notices_a_lost_mention",
+        "tests/test_contributing.py::test_the_commit_section_is_inside_the_whole_file_check_too"
+      ]
     }
   ],
   "limits": [

@@ -148,7 +148,101 @@ from this file.
   `<!-- sync:... -->` markers in the README files and `docs/index.html`. A reviewer then sees the source and its copies move together.
 * One change per commit, a first line that says what the change does ("Let Enter submit the new-link form"), and a body that
   says why, and what you did not verify.
+* A `feat`, `fix` or `perf` commit also belongs to a change record, and says so with a `Change: <id>` line at the end of its message: see
+  "Commits and change records" below. `python tools/trace.py` shows what is missing; it only reports, it never fails a build.
 * Before pushing: `python tools/sync_docs.py --check` and `pytest -q` both succeed.
+
+## Commits and change records
+
+zinc keeps, for every change a user can notice, a short record written by a person: what changed, why, and what would notice if it
+stopped being true. A tool reads the record and the git history side by side and says where they disagree. This is **shadow mode**:
+`python tools/trace.py` prints a report and never fails a build, so there is nothing to be afraid of. It counts from the day named in
+`changes/_config.json`; older commits are not judged, and no hash is ever stored in a record, so history can still be tidied.
+
+### The commit
+
+The first line is a Conventional Commit: `type(scope): what it does`. The type is one of `feat`, `fix`, `perf` (what a user can notice),
+`refactor`, `docs`, `test`, `ci`, `build`, `chore`, `style`, `revert`. A `!` after the type or scope (`feat(form)!: ...`) marks a change
+that breaks something. The body says why, and what you did not verify.
+
+A `feat`, `fix` or `perf` commit, and any commit with a `!`, must belong to a change record. The exception is a commit whose scope says it
+touches no user: `tests`, `ci`, `tools`, `docs`, `repo`, `build` or `deps`. A `fix(tests): ...` is not something anyone can notice.
+
+A commit belongs to a record in one of two ways. Either its last paragraph carries the trailer (the same kind of line as
+`Co-Authored-By`, and a commit may carry several):
+
+```
+fix(form): refuse a lifetime that is infinite
+
+An infinite lifetime made the list crash. Not tried on Windows.
+
+Change: no-infinite-lifetime
+Co-Authored-By: Name <name@example.com>
+```
+
+or it adds or edits `changes/<id>.json` itself. A `Change:` line anywhere but the last paragraph is not a trailer and does not count.
+
+### The record
+
+`changes/<id>.json`, where the id is lower-case letters, digits and hyphens (2 to 64) and is also the file name. A person writes it
+and the tool never does. The first real one is `changes/trace-p1.json`; `changes/_config.json` is the settings and not a record.
+
+```json
+{
+  "id": "no-infinite-lifetime",
+  "title": "A link's lifetime can no longer be infinite",
+  "kind": "fix",
+  "why": "inf was accepted, saved, and crashed the list screen on the next start.",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "The form refuses inf, nan and anything over ten years.",
+      "tests": ["tests/test_infinite_lifetime.py"],
+      "mutants": ["IF1", "IF2", "IF3"]
+    }
+  ],
+  "limits": ["Not tried on macOS."]
+}
+```
+
+* `"kind"` is one of the commit types above. A `feat`, `fix` or `perf` record needs at least one claim, and at least one commit of that
+  type must belong to it (a `fix` that repairs a feature's own mistake may belong to the feature's record).
+* A claim says one thing that is true after the change. `"tests"` names tests the way pytest does (`tests/test_trace.py`,
+  `tests/test_trace.py::test_name`, `tests/test_trace.py::TestClass::test_name`) and `"mutants"` names ids from `tools/mutate.py`. A `feat`,
+  `fix` or `perf` claim names at least one of the two: something that would notice.
+* `"limits"` is what you did not verify. Saying so is how a record earns trust.
+* There is no `"evidence"` key. That one is reserved for the machine, and a record that has it is refused.
+
+### The report
+
+```
+python tools/trace.py
+python tools/trace.py --range v0.2.0..HEAD
+python tools/trace.py --markdown
+python tools/trace.py --json
+```
+
+It prints how many commits it judged, each record with the commits that belong to it, and the findings. A finding is a sentence, never a
+failure:
+
+| finding | meaning |
+|---|---|
+| `bad-config` | `changes/_config.json` is missing or wrong, so nothing is judged |
+| `bad-record` | a record is not written the way this page asks |
+| `unknown-change` | a commit names a record that does not exist |
+| `not-conventional` | a first line is not a Conventional Commit |
+| `unbound-change` | a `feat`, `fix` or `perf` commit that no record claims |
+| `kind-mismatch` | the commit and its record disagree on what kind of change this is |
+| `claim-without-check` | a claim of a `feat`, `fix` or `perf` record names no test and no mutant |
+| `test-missing` | a claim names a test that does not exist |
+| `mutant-missing` | a claim names a mutant that does not exist |
+
+What a clean report does **not** mean: that the tests a claim names really check it, that the claim is true, or that the commits before
+adoption were good. It means the records and the history agree with each other and that what they name exists. Proving the claim, with
+evidence the machine writes itself, comes later and will be announced here before it can fail anything.
+
+Whoever sends a change, a person or an AI agent, writes the record the same way: the claims are the sentences you would want a reviewer
+to be able to check, and `"limits"` is where you say what you did not try.
 
 ## Security
 

@@ -168,3 +168,54 @@ def test_the_files_the_checklist_says_to_commit_are_the_ones_the_sync_writes():
     sync = (ROOT / "tools" / "sync_docs.py").read_text(encoding="utf-8")
     for rel in ("README.md", "README.zh-Hant.md", "index.html", "tui.json"):
         assert rel in sync, rel
+
+
+# ---- the "Commits and change records" section says what tools/trace.py really enforces
+TRACE_HEADING = "## Commits and change records"
+
+
+def load_trace():
+    spec = importlib.util.spec_from_file_location("zinc_trace_for_docs", ROOT / "tools" / "trace.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod
+    try:
+        spec.loader.exec_module(mod)
+    finally:
+        sys.modules.pop(spec.name, None)
+    return mod
+
+
+def trace_section(text: str) -> str:
+    start = text.index(TRACE_HEADING)
+    nxt = re.search(r"^## ", text[start + len(TRACE_HEADING):], re.M)
+    return text[start:start + len(TRACE_HEADING) + nxt.start()] if nxt else text[start:]
+
+
+def trace_doc_problems(sec: str, trace) -> list[str]:
+    """Everything the judge knows that the page does not say: each commit type, each scope that needs no record, each key of a record and
+    of a claim, each kind of finding, the trailer, the command and the settings file."""
+    found = [f"commit type {t} is not named" for t in trace.TYPES if f"`{t}`" not in sec]
+    found += [f"scope {s} is not named" for s in trace.INTERNAL_SCOPES if f"`{s}`" not in sec]
+    found += [f"record key {k} is not shown" for k in sorted(trace.RECORD_KEYS | trace.CLAIM_KEYS) if f'"{k}"' not in sec]
+    found += [f"finding {f} is not explained" for f in trace.WHAT if f"`{f}`" not in sec]
+    found += [f"{need!r} is not mentioned" for need in ("Change: ", "python tools/trace.py", "changes/_config.json") if need not in sec]
+    return found
+
+
+def test_the_commit_section_says_everything_the_trace_tool_enforces():
+    sec = trace_section((ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8"))
+    assert trace_doc_problems(sec, load_trace()) == []
+
+
+@pytest.mark.parametrize("gone", ["`style`", "`deps`", '"mutants"', '"limits"', "`unbound-change`", "`mutant-missing`", "Change: ", "changes/_config.json"])
+def test_the_drift_check_notices_a_lost_mention(gone):
+    sec = trace_section((ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8"))
+    assert gone in sec
+    assert trace_doc_problems(sec.replace(gone, "..."), load_trace()), gone
+
+
+def test_the_commit_section_is_inside_the_whole_file_check_too():
+    """A command in the section that the tool does not understand is caught by dead_references() like any other."""
+    whole = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+    assert "python tools/trace.py --range" in whole
+    assert any("no --no-such" in p for p in dead_references(whole + "\n`python tools/trace.py --no-such-flag`\n", ROOT))
