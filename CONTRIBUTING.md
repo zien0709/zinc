@@ -3,6 +3,8 @@
 Thanks for looking. zinc is small enough that one person can hold all of it in their head, and the aim is to keep it that way:
 every behaviour has a test that fails if the behaviour breaks.
 
+If you are an AI agent, read `AGENTS.md` after this page: it lists what agents get wrong most often.
+
 ## Set up
 
 ```
