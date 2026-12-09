@@ -1,0 +1,63 @@
+{
+  "id": "trace-p2",
+  "title": "The commit and change-record check can fail a build, once the project says it should",
+  "kind": "feat",
+  "why": "Shadow mode told us what the check would say about every commit and was never allowed to be wrong in public. To make it a gate it needs a switch that the project flips on purpose, and a way to run it strictly before anyone flips it. changes/_config.json now accepts \"mode\": \"enforce\", and --strict does the same for one run; the project's own configuration stays in shadow until someone decides otherwise, so nothing turns red because of this change.",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "With \"mode\": \"enforce\" in changes/_config.json a finding exits 1 and a history without findings exits 0; in shadow mode nothing exits 1.",
+      "tests": [
+        "tests/test_trace.py::test_in_enforce_mode_a_finding_fails_the_build_and_the_report_says_so",
+        "tests/test_trace.py::test_in_enforce_mode_a_history_without_findings_passes",
+        "tests/test_trace.py::test_in_shadow_mode_the_command_line_never_fails_the_build_because_of_what_it_found"
+      ],
+      "mutants": [
+        "TR27",
+        "TR40",
+        "TR42"
+      ]
+    },
+    {
+      "id": "c2",
+      "text": "--strict makes one run fail on a finding whatever the configuration says, and a checkout with no configuration counts as a finding under it.",
+      "tests": [
+        "tests/test_trace.py::test_strict_fails_on_a_finding_even_in_shadow_mode_and_passes_when_there_is_none",
+        "tests/test_trace.py::test_a_checkout_without_the_configuration_is_a_finding_that_only_strict_turns_into_a_failure"
+      ],
+      "mutants": [
+        "TR41",
+        "TR44"
+      ]
+    },
+    {
+      "id": "c3",
+      "text": "A mode other than shadow or enforce is refused in the configuration, and exit code 2 still means a problem running it, in every mode.",
+      "tests": [
+        "tests/test_trace.py::test_a_missing_or_wrong_configuration_is_one_finding_and_nothing_else_is_judged",
+        "tests/test_trace.py::test_a_problem_running_it_is_exit_code_2_in_every_mode"
+      ],
+      "mutants": [
+        "TR12",
+        "TR39"
+      ]
+    },
+    {
+      "id": "c4",
+      "text": "The report, in text and in Markdown, and the JSON say which mode it ran in and whether a finding fails the build.",
+      "tests": [
+        "tests/test_trace.py::test_in_enforce_mode_a_finding_fails_the_build_and_the_report_says_so",
+        "tests/test_trace.py::test_the_text_report_says_what_it_found_and_what_it_cannot_know"
+      ],
+      "mutants": [
+        "TR43",
+        "TR45"
+      ]
+    }
+  ],
+  "limits": [
+    "The project's own configuration is still \"shadow\": this adds the switch and does not flip it.",
+    "A workflow that runs the check on pull requests is delivered as a diff, not as part of this change: this repository's tests do not see it until it is applied.",
+    "The check judges commits and records against each other; it still does not judge that a test proves a claim (the evidence stage is not built)."
+  ]
+}

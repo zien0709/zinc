@@ -77,6 +77,7 @@ class Repo:
 ALPHA = "def test_one():\n    pass\n\n\nclass TestK:\n    def test_m(self):\n        pass\n"
 MUTATE = 'M: list = [\n    ("AA1", "x.py", "a", "b", "what", []),\n    ("AA2", "x.py", "a", "b", "what", []),\n]\n'
 CONFIG = json.dumps({"adopted_on": "2026-12-08", "mode": "shadow"})
+ENFORCE = json.dumps({"adopted_on": "2026-12-08", "mode": "enforce"})
 
 
 def make_repo(tmp_path: Path, config: str | None = CONFIG) -> Repo:
@@ -306,7 +307,8 @@ def test_mutants_are_found_whether_the_list_is_annotated_or_plain(tmp_path):
     ("[]", "exactly"),
     (json.dumps({"adopted_on": "2026-12-08"}), "exactly"),
     (json.dumps({"adopted_on": "2026-12-08", "mode": "shadow", "x": 1}), "exactly"),
-    (json.dumps({"adopted_on": "2026-12-08", "mode": "enforce"}), '"shadow"'),
+    (json.dumps({"adopted_on": "2026-12-08", "mode": "strict"}), '"shadow" or "enforce"'),
+    (json.dumps({"adopted_on": "2026-12-08", "mode": "Enforce"}), '"shadow" or "enforce"'),
     (json.dumps({"adopted_on": "2026-13-40", "mode": "shadow"}), "date like"),
     (json.dumps({"adopted_on": "20261208", "mode": "shadow"}), "date like"),
     (json.dumps({"adopted_on": "2026-12-8", "mode": "shadow"}), "date like"),
@@ -427,11 +429,53 @@ def cli(*args, cwd=None):
     return subprocess.run([sys.executable, str(TRACE_PY), *args], capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=cwd)
 
 
-def test_the_command_line_never_fails_the_build_because_of_what_it_found(tmp_path):
+def test_in_shadow_mode_the_command_line_never_fails_the_build_because_of_what_it_found(tmp_path):
     r = sample(tmp_path)
     out = cli("--root", str(r.path))
     assert out.returncode == 0, out.stderr
-    assert "[not-conventional]" in out.stdout
+    assert "[not-conventional]" in out.stdout and "shadow mode: nothing here fails a build" in out.stdout
+    rep = trace.analyse(r.path)
+    assert rep["mode"] == "shadow" and rep["enforced"] is False
+
+
+def test_in_enforce_mode_a_finding_fails_the_build_and_the_report_says_so(tmp_path):
+    r = build(tmp_path, [C("Update some stuff")], config=ENFORCE)
+    rep = trace.analyse(r.path)
+    assert rep["mode"] == "enforce" and rep["enforced"] is True
+    assert "enforcing: a finding fails the build" in trace.render_text(rep)
+    assert trace.render_markdown(rep).startswith("## Change report (enforcing: a finding fails the build)")
+    out = cli("--root", str(r.path))
+    assert out.returncode == 1 and "[not-conventional]" in out.stdout and "enforcing" in out.stdout
+
+
+def test_in_enforce_mode_a_history_without_findings_passes(tmp_path):
+    out = cli("--root", str(build(tmp_path, [C("docs: say it")], config=ENFORCE).path))
+    assert out.returncode == 0 and "findings (0)" in out.stdout
+
+
+def test_strict_fails_on_a_finding_even_in_shadow_mode_and_passes_when_there_is_none(tmp_path):
+    bad = sample(tmp_path)
+    rep = trace.analyse(bad.path, None, strict=True)
+    assert rep["mode"] == "shadow" and rep["enforced"] is True
+    out = cli("--root", str(bad.path), "--strict")
+    assert out.returncode == 1 and "enforcing" in out.stdout
+    good = build(tmp_path / "good", [C("docs: say it")])
+    assert cli("--root", str(good.path), "--strict").returncode == 0
+    assert cli("--root", str(good.path)).returncode == 0
+
+
+def test_a_checkout_without_the_configuration_is_a_finding_that_only_strict_turns_into_a_failure(tmp_path):
+    r = build(tmp_path, [C("docs: say it")], config=None)
+    assert cli("--root", str(r.path)).returncode == 0
+    out = cli("--root", str(r.path), "--strict")
+    assert out.returncode == 1 and "[bad-config]" in out.stdout
+
+
+def test_a_problem_running_it_is_exit_code_2_in_every_mode(tmp_path):
+    r = build(tmp_path, [], config=ENFORCE)
+    assert cli("--root", str(r.path), "--strict", "--range", "no-such-tag..HEAD").returncode == 2
+    (tmp_path / "plain").mkdir()
+    assert cli("--root", str(tmp_path / "plain"), "--strict").returncode == 2
 
 
 def test_json_output_is_the_report_itself(tmp_path):
@@ -464,7 +508,7 @@ def test_a_range_git_does_not_know_ends_with_exit_code_2(tmp_path):
 # ---------------------------------------------------------------- this repository
 def test_this_repositorys_own_records_are_well_written_and_name_only_things_that_exist():
     cfg, found = trace.read_config(ROOT)
-    assert found == [] and cfg["mode"] == "shadow"
+    assert found == [] and cfg["mode"] in trace.MODES
     records, found = trace.read_records(ROOT, trace.index_tests(ROOT), trace.mutant_index(ROOT))
     assert found == [], found
     assert records, "the project has adopted change records, so there is at least one"

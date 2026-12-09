@@ -67,9 +67,9 @@
     },
     {
       "id": "c4",
-      "text": "The command never fails a build because of what it found, and the report says what it cannot know.",
+      "text": "In shadow mode, the only mode there was, the command never fails a build because of what it found, and the report says what it cannot know.",
       "tests": [
-        "tests/test_trace.py::test_the_command_line_never_fails_the_build_because_of_what_it_found",
+        "tests/test_trace.py::test_in_shadow_mode_the_command_line_never_fails_the_build_because_of_what_it_found",
         "tests/test_trace.py::test_the_text_report_says_what_it_found_and_what_it_cannot_know"
       ],
       "mutants": [

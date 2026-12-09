@@ -1,10 +1,14 @@
-"""Trace: which commit says what, and does the record that claims it hold up?   (shadow mode: it reports, it never fails a build)
+"""Trace: which commit says what, and does the record that claims it hold up?   (in shadow mode it reports and never fails a build)
 
     python tools/trace.py                         report on the history since the project adopted change records
     python tools/trace.py --range v0.2.0..HEAD    only these commits (any range git understands)
     python tools/trace.py --json                  the same report for a machine
     python tools/trace.py --markdown              the same report for a release page or a job summary
     python tools/trace.py --root ../other-clone   look at another checkout
+    python tools/trace.py --strict                exit 1 if there is any finding, whatever changes/_config.json says
+
+changes/_config.json says how strict it is: "mode": "shadow" (today) prints the report and exits 0; "mode": "enforce" exits 1 when
+there is a finding. Exit 2 is for a problem running it (no git, a range git does not understand), in either mode.
 
 The convention (CONTRIBUTING.md, "Commits and change records"):
 
@@ -38,6 +42,7 @@ NEEDS_RECORD = ("feat", "fix", "perf")                       # what a user can n
 INTERNAL_SCOPES = ("tests", "ci", "tools", "docs", "repo", "build", "deps")      # a fix in these is not something a user can notice
 SUBJECT = re.compile(r"^(?P<type>[a-z]+)(?:\((?P<scope>[^()\s][^()]*)\))?(?P<bang>!)?: (?P<text>\S.*)$")
 CHANGE_ID = re.compile(r"^[a-z0-9][a-z0-9-]{1,63}$")
+MODES = ("shadow", "enforce")                                  # what changes/_config.json may say; only "enforce" lets a finding fail a build
 RECORD_KEYS = {"id", "title", "kind", "why", "claims", "limits"}
 CLAIM_KEYS = {"id", "text", "tests", "mutants"}
 GIT_FORMAT = "%x1e%H%x1f%P%x1f%aI%x1f%s%x1f%(trailers:key=Change,valueonly=true,separator=%x1d)%x1f"
@@ -121,8 +126,8 @@ def read_config(root: Path) -> tuple[dict | None, list[dict]]:
         return None, [finding("bad-config", "changes/_config.json", f"not valid JSON ({e})")]
     if not isinstance(cfg, dict) or set(cfg) != {"adopted_on", "mode"}:
         return None, [finding("bad-config", "changes/_config.json", 'it must be an object with exactly "adopted_on" and "mode"')]
-    if cfg["mode"] != "shadow":
-        return None, [finding("bad-config", "changes/_config.json", '"mode" must be "shadow" (nothing else exists yet)')]
+    if cfg["mode"] not in MODES:
+        return None, [finding("bad-config", "changes/_config.json", '"mode" must be "shadow" or "enforce"')]
     try:
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(cfg["adopted_on"])):
             raise ValueError("not YYYY-MM-DD")
@@ -267,7 +272,7 @@ def touched_records(files: set[str]) -> set[str]:
 
 
 # ---------------------------------------------------------------- the report
-def analyse(root: Path, rng: str | None = None) -> dict:
+def analyse(root: Path, rng: str | None = None, strict: bool = False) -> dict:
     root = Path(root)
     config, found = read_config(root)
     tests, mutants = index_tests(root), mutant_index(root)
@@ -324,19 +329,21 @@ def analyse(root: Path, rng: str | None = None) -> dict:
             "claims": len(claims), "tests": sum(len(c.get("tests", [])) for c in claims), "mutants": sum(len(c.get("mutants", [])) for c in claims),
         })
     return {
-        "range": rng or "", "mode": "shadow", "adopted_on": adopted or "",
+        "range": rng or "", "mode": config["mode"] if config else "shadow", "adopted_on": adopted or "",
+        "enforced": bool(strict) or (config is not None and config["mode"] == "enforce"),
         "commits": {"total": len(commits), "judged": len(judged), "before_adoption": before, "merges": merges, "by_type": dict(sorted(by_type.items()))},
         "changes": changes, "findings": found,
     }
 
 
+HEADLINE = {False: "shadow mode: nothing here fails a build", True: "enforcing: a finding fails the build"}
 NOT_PROVEN = ("What this does not prove: that the tests a claim names really check it, that the claim is true, or that the commits "
               "before adoption were any good. It only says the records and the commits agree with each other.")
 
 
 def render_text(rep: dict) -> str:
     c = rep["commits"]
-    lines = ["zinc change report  (shadow mode: nothing here fails a build)"]
+    lines = [f"zinc change report  ({HEADLINE[rep['enforced']]})"]
     lines.append(f"records adopted on {rep['adopted_on']}" if rep["adopted_on"] else "records are not adopted in this checkout: no commit is judged")
     if rep["range"]:
         lines.append(f"range: {rep['range']}")
@@ -360,7 +367,7 @@ def render_text(rep: dict) -> str:
 
 def render_markdown(rep: dict) -> str:
     c = rep["commits"]
-    lines = ["## Change report (shadow mode: nothing here fails a build)", ""]
+    lines = [f"## Change report ({HEADLINE[rep['enforced']]})", ""]
     lines.append(f"Records adopted on **{rep['adopted_on']}**." if rep["adopted_on"] else "Records are **not adopted** in this checkout: no commit is judged.")
     if rep["range"]:
         lines.append(f"Range: `{rep['range']}`.")
@@ -379,15 +386,17 @@ def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")
-    ap = argparse.ArgumentParser(description="Report on commits and change records (shadow mode: never fails a build).")
+    ap = argparse.ArgumentParser(description="Report on commits and change records. In shadow mode (the default configuration) it never fails a build;"
+                                             ' with "mode": "enforce" in changes/_config.json, or --strict, a finding exits 1.')
     ap.add_argument("--range", help="only these commits, e.g. v0.2.0..HEAD")
     ap.add_argument("--root", default=str(ROOT), help="the checkout to look at (default: this one)")
+    ap.add_argument("--strict", action="store_true", help="exit 1 if there is any finding, whatever the configuration says")
     fmt = ap.add_mutually_exclusive_group()
     fmt.add_argument("--json", action="store_true", help="machine-readable report")
     fmt.add_argument("--markdown", action="store_true", help="report as Markdown")
     args = ap.parse_args(argv)
     try:
-        rep = analyse(Path(args.root), args.range)
+        rep = analyse(Path(args.root), args.range, args.strict)
     except GitError as e:
         print(f"trace: {e}", file=sys.stderr)
         return 2
@@ -397,7 +406,7 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.write(render_markdown(rep))
     else:
         sys.stdout.write(render_text(rep))
-    return 0
+    return 1 if rep["enforced"] and rep["findings"] else 0
 
 
 if __name__ == "__main__":

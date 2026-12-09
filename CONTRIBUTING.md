@@ -160,15 +160,19 @@ from this file.
 * One change per commit, a first line that says what the change does ("Let Enter submit the new-link form"), and a body that
   says why, and what you did not verify.
 * A `feat`, `fix` or `perf` commit also belongs to a change record, and says so with a `Change: <id>` line at the end of its message: see
-  "Commits and change records" below. `python tools/trace.py` shows what is missing; it only reports, it never fails a build.
+  "Commits and change records" below. `python tools/trace.py` shows what is missing; today it only reports (see "Commits and change records" for when that changes).
 * Before pushing: `python tools/sync_docs.py --check` and `pytest -q` both succeed.
 
 ## Commits and change records
 
 zinc keeps, for every change a user can notice, a short record written by a person: what changed, why, and what would notice if it
-stopped being true. A tool reads the record and the git history side by side and says where they disagree. This is **shadow mode**:
-`python tools/trace.py` prints a report and never fails a build, so there is nothing to be afraid of. It counts from the day named in
-`changes/_config.json`; older commits are not judged, and no hash is ever stored in a record, so history can still be tidied.
+stopped being true. A tool reads the record and the git history side by side and says where they disagree. Today this is **shadow
+mode**: `python tools/trace.py` prints a report and never fails a build, so there is nothing to be afraid of. It counts from the day
+named in `changes/_config.json`; older commits are not judged, and no hash is ever stored in a record, so history can still be tidied.
+
+The same file holds the switch: with `"mode": "enforce"` a finding makes the command exit 1, and a pull request check built on it
+fails. `python tools/trace.py --strict` does that for one run, so you can see what enforcing would say before anyone turns it on.
+The project turns it on by changing that one word, on purpose, in a commit of its own.
 
 ### The commit
 
