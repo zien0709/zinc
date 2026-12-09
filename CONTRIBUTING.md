@@ -90,6 +90,7 @@ Edit the source, never a copy:
 | a dependency in `pyproject.toml` | add it under `stack` in `docs/data/project.json` | the sync fails: "pyproject.toml needs ... but project.json does not list it" |
 | what zinc can do, the highlights | `docs/data/project.json` | README and site disagree; `--check` fails |
 | an answer in the FAQ or the "Frequently Questioned Answers" | `docs/data/faq.json` | headings and quotes are checked against the real README text |
+| something zinc cannot do, inherits from Cloudflare, or has not verified | `docs/data/limits.json`; a "cannot" also needs `test_proof_<id>` in `tests/test_limits.py` | the sync fails and names the claim whose proof is missing; an `UNVERIFIED` in `zinc/` that no entry names is refused too |
 | the number of tests, mutants, hashing rounds, or the oldest Python | nothing by hand | run the sync below: they are counted from the code |
 | an install channel (apt, winget, Homebrew, ...) | `docs/data/channels.json`, then `python tools/site_data.py --check` | the site shows the wrong steps |
 | how the terminal looks | `python tools/make_screens.py`, commit the new SVGs | the screenshots show an old screen |

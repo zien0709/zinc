@@ -19,7 +19,7 @@ import ci_plan  # noqa: E402
 import mutate  # noqa: E402
 import sync_docs  # noqa: E402
 
-COPIED = ["README.md", "README.zh-Hant.md", "CONTRIBUTING.md", "docs/index.html", "docs/data/project.json", "docs/data/faq.json", "docs/data/tui.json",
+COPIED = ["README.md", "README.zh-Hant.md", "CONTRIBUTING.md", "docs/index.html", "docs/data/project.json", "docs/data/faq.json", "docs/data/limits.json", "docs/data/tui.json", "zinc/reputation.py", "zinc/locale.py",
           "pyproject.toml", "zinc/options.py", "zinc/geo.py", "zinc/models.py", "zinc/tui.py", "zinc/__init__.py", "zinc/secret.py", "tools/mutate.py"]
 COPIED += sorted(str(p.relative_to(Path(__file__).resolve().parent.parent)) for p in (Path(__file__).resolve().parent).glob("test_*.py"))   # tests are counted
 PROJECT = json.loads((ROOT / "docs" / "data" / "project.json").read_text(encoding="utf-8"))

@@ -172,8 +172,8 @@ zinc 每條連結各開一個 tunnel 程序，幾十條沒問題，上百條未�
 
 | | 狀態 |
 |---|---|
-| Linux、Python <!-- sync:pythons-slash -->3.10／3.11／3.12／3.13<!-- /sync:pythons-slash --> | 整套自動測試（<!-- sync:tests -->991<!-- /sync:tests --> 個測試函式，並做過突變檢查）在每個版本都通過；用宣告的最低相依版本（<!-- sync:deps-min -->aiohttp 3.14.4、Textual 4.0.0、Rich 13.9.4、segno 1.6.1<!-- /sync:deps-min -->）在 <!-- sync:python-floor-job -->3.13<!-- /sync:python-floor-job --> 也通過 |
-| Windows、macOS | 純 Python 程式碼，除了設定路徑與檔案權限外無 OS 特定呼叫。作者在 Windows 電腦上手動跑過 zinc 與完整測試套件。**還沒有人回報在 Mac 上跑過，所以徵求 macOS 開發者與測試者：**跑跑看並告訴我們結果，或直接發 PR。CI 設定為在 windows-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）與 macos-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）上跑測試套件（<!-- sync:tests -->991<!-- /sync:tests --> 個測試函式），每個 tag release 都會跑，並建置各平台自己的執行檔、做 smoke test。 |
+| Linux、Python <!-- sync:pythons-slash -->3.10／3.11／3.12／3.13<!-- /sync:pythons-slash --> | 整套自動測試（<!-- sync:tests -->1006<!-- /sync:tests --> 個測試函式，並做過突變檢查）在每個版本都通過；用宣告的最低相依版本（<!-- sync:deps-min -->aiohttp 3.14.4、Textual 4.0.0、Rich 13.9.4、segno 1.6.1<!-- /sync:deps-min -->）在 <!-- sync:python-floor-job -->3.13<!-- /sync:python-floor-job --> 也通過 |
+| Windows、macOS | 純 Python 程式碼，除了設定路徑與檔案權限外無 OS 特定呼叫。作者在 Windows 電腦上手動跑過 zinc 與完整測試套件。**還沒有人回報在 Mac 上跑過，所以徵求 macOS 開發者與測試者：**跑跑看並告訴我們結果，或直接發 PR。CI 設定為在 windows-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）與 macos-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）上跑測試套件（<!-- sync:tests -->1006<!-- /sync:tests --> 個測試函式），每個 tag release 都會跑，並建置各平台自己的執行檔、做 smoke test。 |
 | 真實 `cloudflared` | 隧道處理對擬真的假程式測過；作者也手動確認過，真的 Quick Tunnel 會傳訪客的國家（`CF-IPCountry`）。還沒對真的東西驗證的：上面 Protected Quick Tunnels 的做法，以及一次開上百條隧道。 |
 | VirusTotal／Safe Browsing／URLhaus | 只對假伺服器測過；URLhaus 的端點與欄位名稱是憑記憶寫的，程式碼內標了 `UNVERIFIED` |
 | 語系規則表（google／youtube／microsoft／wikipedia／apple） | 憑記憶寫的，標為 `UNVERIFIED_RULES`；永遠先試目標自己的 `hreflang` |
@@ -191,6 +191,44 @@ zinc 每條連結各開一個 tunnel 程序，幾十條沒問題，上百條未�
   （Debian、Ubuntu 上是 `fonts-noto-cjk`，或較小的 `fonts-wqy-microhei`），在 `/etc/kmscon/kmscon.conf` 把 `font-name` 設成 `fc-list :lang=zh` 列出的某個字型名，
   再在 kmscon 主控台登入。**UNVERIFIED：** 套件名稱和選項來自 Debian 與 kmscon 的文件。還沒有人在 kmscon 下跑過 zinc；如果你跑了，請告訴我們結果。
   `fbterm` 是較老的工具，在 framebuffer 上做同樣的事。
+
+## 已知限制，以及我們怎麼知道
+
+zinc 不做的事、從 Cloudflare Quick Tunnels 繼承來的限制、還沒有人驗證過的事，全部放在一份清單裡。它只寫在 `docs/data/limits.json` 一處，
+從那裡複製到這一節、[網站](https://zien0709.github.io/zinc/#honest)；請不要在這裡手改。「不做的事」各有一個測試，哪天
+不再成立就會失敗；「尚未驗證」會指出這個倉庫裡說明這一點的文字，所以這份清單不會悄悄過期。
+
+<!-- sync:limits -->
+
+**zinc 不做的事（刻意，或設計如此）。**每一條都有一個測試：哪天它不再成立，測試就會失敗，所以這份清單不會悄悄過期。
+
+- **路由規則不能疊加。**一條規則一次只看一件事：訪客的國家、語言或裝置。不能串在一起（沒有「台灣而且是 iOS」），也不能接力（沒有「先看台灣，再依裝置分流」）。規則順序裡第一個有命中的種類說了算。 *這件事一旦不再成立，這個測試就會失敗：`tests/test_limits.py::test_proof_rules_do_not_combine`。*
+- **zinc 連結不會自動轉到另一條 zinc 連結。**目標在 `trycloudflare.com` 上會被 `tunnel_loop` 檢查標出來，而被標出來的目標一律先看到確認頁，就算主機端在自己的畫面上把這項檢查關掉也一樣。隧道串隧道可能繞圈，每多一條就多一個可能掉線的環節。 *這件事一旦不再成立，這個測試就會失敗：`tests/test_limits.py::test_proof_zinc_link_in_zinc_link`。*
+- **終端機畫面只有繁體中文。**刻意不提供語言設定：只有一種語言，才能讓每個畫面、說明和測試保持一致。訪客看到的頁面和網站則是雙語。 *這件事一旦不再成立，這個測試就會失敗：`tests/test_limits.py::test_proof_terminal_traditional_chinese`。*
+- **通過那道門的人就知道目標。**跳轉會把真正的網址交給瀏覽器，zinc 收不回來，所以通關的人可以把目標轉給別人。zinc 能做的是把連結本身關掉（一次性通關、密碼、期限）；要讓目標不外流，得靠目標自己上鎖。 *這件事一旦不再成立，這個測試就會失敗：`tests/test_limits.py::test_proof_target_known_after_gate`。*
+- **它不會藏起連結要去哪。**zinc 不是匿名工具，也不是用來藏釣魚頁的東西。確認頁會寫出訪客即將打開的網址，每個訪客頁面也都說明 zinc 只負責轉送。 *這件事一旦不再成立，這個測試就會失敗：`tests/test_limits.py::test_proof_hides_nothing`。*
+- **單一執行檔沒有簽章。**Windows 和 macOS 在執行前都會警告你。發行流程裡沒有任何一步會替檔案簽章或公證。 *這件事一旦不再成立，這個測試就會失敗：`tests/test_limits.py::test_proof_executables_unsigned`。*
+
+**Cloudflare Quick Tunnels 帶來的限制。**這些是 Cloudflare 的規則，zinc 改不了。
+
+- **不保證可用時間。**Cloudflare 說 Quick Tunnel 只適合測試與開發。連結隨時可能失效。 *出自[Cloudflare 官方文件](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/)，2026 年 11 月查證。*
+- **同時最多 200 個請求。**同時處理中的請求超過 200 個，多出來的會收到 HTTP 429。 *出自[Cloudflare 官方文件](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/)，2026 年 11 月查證。*
+- **不支援 Server-Sent Events。**用 Server-Sent Events 向瀏覽器串流的頁面，透過 Quick Tunnel 不能用。 *出自[Cloudflare 官方文件](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/)，2026 年 11 月查證。*
+- **只要 `~/.cloudflared/config.yaml` 存在就不能用。**zinc 會檢查這個檔案，並在開隧道之前提醒你。 *出自[Cloudflare 官方文件](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/)，2026 年 11 月查證。zinc 的因應有測試：`tests/test_tunnel_manager.py::test_preflight_flags_config_yaml`。*
+- **網址是隨機的，每次都不同。**每條連結每次開隧道都會拿到新的 `trycloudflare.com` 網址，zinc 留不住它。 *出自[Cloudflare 官方文件](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/)，2026 年 11 月查證。*
+
+**還沒有人驗證過的事。**這些是照文件或憑記憶寫的，或只對假伺服器測過。你要是能驗證其中一條，請告訴我們結果。
+
+- **還沒有人回報在 Mac 上跑過 zinc。**CI 會在 macOS 上測試與建置，但那和真人用過不一樣。徵求 macOS 開發者與測試者。 *尚未驗證。*
+- **VirusTotal、Safe Browsing、URLhaus 只對假伺服器測過。**真的金鑰與真的服務還沒試過。 *尚未驗證。*
+- **URLhaus 的端點與欄位名稱是憑記憶寫的。**程式碼裡標了 `UNVERIFIED`：官方頁面擋掉了抓取，所以沒辦法確認。 *尚未驗證。程式裡標在 `zinc/reputation.py`。*
+- **語系規則表是憑記憶寫的。**google、youtube、microsoft、wikipedia、apple 的規則標為 `UNVERIFIED_RULES`。永遠先試目標自己的 `hreflang`。 *尚未驗證。程式裡標在 `zinc/locale.py`。*
+- **Protected Quick Tunnels 的做法還沒實跑過。**把隧道限制給特定信箱使用，是照 Cloudflare 文件寫的。請把它當成食譜，不是保證。 *尚未驗證。*
+- **一次開上百條隧道沒測過。**每條連結各開一個隧道程序。幾十條沒問題，上百條還沒試過。 *尚未驗證。*
+- **在 Linux 主控台用 kmscon 讀中文，還沒驗證過。**套件名稱和選項來自文件，還沒有人在 kmscon 下跑過 zinc。 *尚未驗證。*
+- **真的 cloudflared 大多是透過假程式測的。**隧道處理是對擬真的假程式測的。作者手動確認過的，只有真的 Quick Tunnel 會傳訪客的國家（`CF-IPCountry`）。 *尚未驗證。*
+
+<!-- /sync:limits -->
 
 ## 打包成單一執行檔
 
@@ -260,13 +298,13 @@ workflow 以 actionlint + shellcheck 檢查，並在本機演練過。
 
 ```bash
 pip install -e ".[dev]"
-pytest -q                       # <!-- sync:tests -->991<!-- /sync:tests --> 個測試函式
+pytest -q                       # <!-- sync:tests -->1006<!-- /sync:tests --> 個測試函式
 pytest -q -n 2 --dist loadscope # 同樣的測試分給兩個工作程序（pytest-xdist）：兩核心大約快一倍
 python tools/mutate.py          # 故意弄壞程式、一次一處；每個「突變」都必須被測試抓到
 python tools/mutate.py --list
 ```
 
-`tools/mutate.py` 會在拋棄式副本裡套用 <!-- sync:mutants -->467<!-- /sync:mutants --> 個小小的刻意錯誤（差一、少跳脫、放寬 workflow 閘門…），要求測試對每一個都失敗。
+`tools/mutate.py` 會在拋棄式副本裡套用 <!-- sync:mutants -->482<!-- /sync:mutants --> 個小小的刻意錯誤（差一、少跳脫、放寬 workflow 閘門…），要求測試對每一個都失敗。
 出現 `SURVIVED` 就代表有一種行為沒人在檢查。
 
 ## 負責任的使用與檢舉
@@ -281,7 +319,7 @@ zinc 是拿來把自己的作品分享給認識的人：原型、檔案、對朋
 
 zinc 是作者和 Claude 一起做的：限制（免費、免帳號、可自架、不需要瀏覽器去相信什麼）、品味和最後決定由作者來，程式由 Claude 寫。
 
-讓這件事站得住腳的是驗收，不是誰的保證：<!-- sync:tests -->991<!-- /sync:tests --> 個測試函式，加上 `tools/mutate.py` 一次埋一個、共 <!-- sync:mutants -->467<!-- /sync:mutants --> 個故意的 bug，看測試會不會報錯。變異活下來代表測試太鬆，所以每一個都要補上更好的測試，或在程式裡註明它為什麼改了也無妨再移除。對 AI 寫的程式，這裡是更不信任，不是更信任：沒辦法實際跑過的東西，標成 `UNVERIFIED`，不假設它是對的。
+讓這件事站得住腳的是驗收，不是誰的保證：<!-- sync:tests -->1006<!-- /sync:tests --> 個測試函式，加上 `tools/mutate.py` 一次埋一個、共 <!-- sync:mutants -->482<!-- /sync:mutants --> 個故意的 bug，看測試會不會報錯。變異活下來代表測試太鬆，所以每一個都要補上更好的測試，或在程式裡註明它為什麼改了也無妨再移除。對 AI 寫的程式，這裡是更不信任，不是更信任：沒辦法實際跑過的東西，標成 `UNVERIFIED`，不假設它是對的。
 
 ## 授權
 

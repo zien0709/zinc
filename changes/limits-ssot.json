@@ -1,0 +1,74 @@
+{
+  "id": "limits-ssot",
+  "title": "What zinc cannot do is written once, and each claim has to name its proof",
+  "kind": "feat",
+  "why": "The README, the FAQ and the website each said what zinc cannot do in their own words, and one of them (a zinc link inside a zinc link) was wrong for weeks without anything noticing. The list is now one file; a 'cannot' is a test that fails the day the limit stops being true, a Cloudflare rule names where Cloudflare says so and the month it was read, and a 'not checked' names the exact words that say so, so a claim cannot outlive its proof without a test or a validator failing.",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "Each 'cannot' is held up by a test of its own that fails on the day the limit stops being true; a proof with no entry, an entry with no proof and a proof that names another test are all refused.",
+      "tests": [
+        "tests/test_limits.py::test_proof_rules_do_not_combine",
+        "tests/test_limits.py::test_proof_zinc_link_in_zinc_link",
+        "tests/test_limits.py::test_proof_terminal_traditional_chinese",
+        "tests/test_limits.py::test_proof_target_known_after_gate",
+        "tests/test_limits.py::test_proof_hides_nothing",
+        "tests/test_limits.py::test_proof_executables_unsigned",
+        "tests/test_limits.py::test_a_claim_that_lost_what_it_rests_on_is_found"
+      ],
+      "mutants": [
+        "LM1",
+        "LM6",
+        "LM9",
+        "LP1",
+        "LP2",
+        "LP3"
+      ]
+    },
+    {
+      "id": "c2",
+      "text": "A 'not checked' names the words that say so, in the file that says so; if the words go, the entry is refused, and an UNVERIFIED marker in zinc/ that no entry names is refused too. The generated list cannot vouch for itself.",
+      "tests": [
+        "tests/test_limits.py::test_a_claim_that_lost_what_it_rests_on_is_found",
+        "tests/test_limits.py::test_the_real_limits_file_is_valid_and_every_proof_in_the_repository_is_found"
+      ],
+      "mutants": [
+        "LM4",
+        "LM5",
+        "LM7",
+        "LM14"
+      ]
+    },
+    {
+      "id": "c3",
+      "text": "A limits file that is badly written is refused in a sentence that says what is wrong: repeated ids, a month that does not exist, a source that is not https.",
+      "tests": [
+        "tests/test_limits.py::test_a_limits_file_with_this_fault_is_refused_in_words"
+      ],
+      "mutants": [
+        "LM2",
+        "LM3",
+        "LM8"
+      ]
+    },
+    {
+      "id": "c4",
+      "text": "The Known limits section of both READMEs and the website come out of the file, in both languages, with each claim linkable on the page.",
+      "tests": [
+        "tests/test_limits.py::test_the_markdown_list_has_the_three_groups_in_order_and_each_way_of_knowing",
+        "tests/test_limits.py::test_the_website_list_has_one_closed_question_per_claim_in_both_languages",
+        "tests/test_limits.py::test_a_month_is_written_out_in_each_language"
+      ],
+      "mutants": [
+        "LM10",
+        "LM11"
+      ]
+    }
+  ],
+  "limits": [
+    "A proof shows a claim is still true of the code, not that the sentence says the same as the test: someone can reword a claim into something its proof no longer covers.",
+    "'executables-unsigned' is proved by looking for the names of the usual signing tools in the workflows; a step that signs in some other way would not be seen.",
+    "The month an inherited rule was 'checked' is written by a person; nothing re-reads Cloudflare's page.",
+    "Nothing here checks that Cloudflare's own rules are still what the entries say: the 'inherited' entries are as good as the day they were read."
+  ]
+}

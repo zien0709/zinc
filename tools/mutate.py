@@ -38,6 +38,7 @@ INK = [SITE, "-k", "written_by_adding or prefix_of_the_whole or ink_is_only or w
 I18N = ["tests/test_i18n.py"]                                           # the tool's half, and the node half of the page's keys
 I18N_PAGE = ["tests/test_i18n.py", "tests/test_i18n_browser.py"]        # the page laying a language over itself (the browser tests are SKIPPED where there is no Chromium)
 PURE = ["tests/test_site.py::test_the_pure_helpers_in_script_js_behave"]     # the typewriter and the word list, under node
+LIMITS = ["tests/test_limits.py"]                              # what zinc cannot do, written once, and the proof that each claim holds
 PARALLEL = ["tests/test_parallel.py"]                         # the suite may run on several cores: nothing in it may assume it is alone
 TRACE = ["tests/test_trace.py"]                                  # the judge of commits and change records, against throw-away git repositories
 
@@ -572,6 +573,21 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ('PX11', 'tests/test_parallel.py', 'if not k.startswith("PYTEST_XDIST") and', 'if True and', 'a pytest started by a test inherits the variables that make it a worker', PARALLEL),
     ('PX12', 'tests/test_parallel.py', '[sys.executable, "-m", "pytest", "-n", "2", "--dist", "loadscope"', '[sys.executable, "-m", "pytest", "-n", "1", "--dist", "loadscope"', 'the check that runs on two workers runs on one', PARALLEL),
     ('PX13', 'tests/test_parallel.py', '"-n", "2", "--dist", "loadscope", "-q"', '"-n", "2", "--dist", "load", "-q"', 'the check no longer keeps a file on one worker', PARALLEL),
+    ('LM1', 'tools/sync_docs.py', 'elif proof["test"] != f"{PROOF_FILE}::{proof_test_name(ident)}":', 'elif False:', "a 'cannot' may name any test as its proof", LIMITS),
+    ('LM2', 'tools/sync_docs.py', 're.fullmatch(r"\\d{4}-(0[1-9]|1[0-2])", proof["checked"])', 're.fullmatch(r"\\d{4}-\\d\\d", proof["checked"])', "a month that does not exist is accepted as the month Cloudflare's page was read", LIMITS),
+    ('LM3', 'tools/sync_docs.py', 'SOURCE_URL = re.compile(r"https://', 'SOURCE_URL = re.compile(r"https?://', 'a source over plain http is accepted', LIMITS),
+    ('LM4', 'tools/sync_docs.py', 'elif (proof["file"] == README_OF["en"]) != ("text_zh" in proof):', 'elif False:', 'a README claim without its Chinese words, or a code claim with them, is accepted', LIMITS),
+    ('LM5', 'tools/sync_docs.py', 'text = LIMITS_REGION.sub("", text)', 'text = text', 'the generated list is allowed to vouch for itself', LIMITS),
+    ('LM6', 'tools/sync_docs.py', 'n.startswith(PROOF_PREFIX) and n not in proved', 'n.startswith(PROOF_PREFIX) and False', 'a proof test whose limit was deleted is tolerated', LIMITS),
+    ('LM7', 'tools/sync_docs.py', '"UNVERIFIED" in path.read_text(encoding="utf-8") and rel not in named', '"UNVERIFIED" in path.read_text(encoding="utf-8") and False', 'an UNVERIFIED marker in zinc/ that no entry names is tolerated', LIMITS),
+    ('LM8', 'tools/sync_docs.py', '        if ident in seen:\n            errors.append(f"items: id {ident!r} appears twice")\n        seen.add(ident)\n        where = f"items.{ident}"\n        if set(item)', '        if False:\n            errors.append(f"items: id {ident!r} appears twice")\n        seen.add(ident)\n        where = f"items.{ident}"\n        if set(item)', 'two limits may share one id', LIMITS),
+    ('LM9', 'tools/sync_docs.py', 'proved.add(proof_test_name(item["id"]))', 'pass', 'no proof test is ever recognised as belonging to a limit', LIMITS),
+    ('LM10', 'tools/sync_docs.py', 'f\'  <details class="qa" id="limit-{i["id"]}">\'', 'f\'  <details class="qa">\'', 'a limit on the website cannot be linked to', LIMITS),
+    ('LM11', 'tools/sync_docs.py', 'MONTHS[int(month) - 1]', 'MONTHS[int(month)]', "the month Cloudflare's page was read is off by one", LIMITS),
+    ('LM14', 'tools/sync_docs.py', '        if "test" in proof:\n            why =', '        if False:\n            why =', 'a test named by a claim may have been deleted without anyone noticing', LIMITS),
+    ('LP1', 'zinc/tui.py', 'from __future__ import annotations\n\nimport time\n', 'from __future__ import annotations\n\nfrom .i18n import tr  # noqa: F401\nimport time\n', "the terminal screen starts reading the translations of the visitor pages (the limit 'Traditional Chinese only' is lifted)", LIMITS),
+    ('LP2', '.github/workflows/ci.yml', '        run: python tools/build_binary.py --tool "$TOOL" --mode "$MODE" --name "$NAME"\n', '        run: python tools/build_binary.py --tool "$TOOL" --mode "$MODE" --name "$NAME"\n      - name: Sign it\n        run: codesign --force --sign - "dist/$NAME"\n', "a workflow signs the program it built (the limit 'unsigned' is lifted)", LIMITS),
+    ('LP3', 'zinc/reputation.py', 'if cid in REVIEW_IDS and not (cid == "redirects" and level == "info")]', 'if cid in REVIEW_IDS and cid != "tunnel_loop" and not (cid == "redirects" and level == "info")]', "a link to another quick tunnel is forwarded without the confirmation page (the limit 'no zinc link in a zinc link' is lifted)", LIMITS),
 ]
 
 

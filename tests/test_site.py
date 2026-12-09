@@ -175,6 +175,7 @@ PROJECT = json.loads((DOCS / "data" / "project.json").read_text(encoding="utf-8"
 ALLOWED_LINKS = {
     "https://github.com/zien0709/zinc", "https://pypi.org/project/zinc-link/", "https://zien0709.github.io/zinc/",
     "https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/",
+    "https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/",     # where the 'inherited' limits say Cloudflare says so (docs/data/limits.json)
 } | {s["url"] for s in PROJECT["stack"]}          # the tech-stack list links to each project's own site (tests/test_sync_docs.py checks the shape)
 
 

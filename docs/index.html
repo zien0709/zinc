@@ -1112,9 +1112,11 @@ python -m zinc</code>
         <div class="qa-body">
           <div lang="en">
             <p>Not seamlessly. A target that is itself a <code>trycloudflare.com</code> address is flagged by the built-in <code>tunnel_loop</code> check: chained tunnels can loop, every extra tunnel is one more thing that can drop (Quick Tunnels have no uptime guarantee), and the address shown to the visitor would be another tunnel instead of where they are really going. The visitor gets the confirmation page and has to press through it. Switching the check off with the <code>l0_off</code> setting only quietens your own screen; the confirmation page stays, and we have never tested a real chain of tunnels, so you would be on your own. For one link with several destinations, use routing or the <code>door</code> gate instead.</p>
+            <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#known-limits-and-how-we-know" rel="noopener">README.md: Known limits, and how we know</a></p>
           </div>
           <div lang="zh-Hant">
             <p>沒辦法無縫串起來。目標本身如果是 <code>trycloudflare.com</code> 網址，會被內建的 <code>tunnel_loop</code> 檢查標出來：疊起來的隧道可能繞圈、每多一條隧道就多一個隨時會斷的環節（Quick Tunnel 不保證可用時間），而且訪客看到的會是另一個隧道網址，不是他真正要去的地方。訪客會先看到確認頁，得自己按下去才會過去。用 <code>l0_off</code> 設定把這項檢查關掉，只會讓你自己的畫面安靜一點；確認頁還是在，而且我們從沒實測過真的隧道串接，後果自負。想要一條連結去很多地方，請用分流或 <code>door</code> 玩法。</p>
+            <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E5%B7%B2%E7%9F%A5%E9%99%90%E5%88%B6%E4%BB%A5%E5%8F%8A%E6%88%91%E5%80%91%E6%80%8E%E9%BA%BC%E7%9F%A5%E9%81%93" rel="noopener">README.zh-Hant.md: 已知限制，以及我們怎麼知道</a></p>
           </div>
         </div>
       </details>
@@ -1301,7 +1303,7 @@ python -m zinc</code>
         </div>
       </details>
       <details class="qa" id="fqa-tests">
-        <summary><span lang="en">You have <!-- n:tests -->991<!-- /n:tests --> test functions and <!-- n:mutants -->467<!-- /n:mutants --> deliberate breakages, yet some things are marked UNVERIFIED. Why?</span><span lang="zh-Hant">你們有 <!-- n:tests -->991<!-- /n:tests --> 個測試函式和 <!-- n:mutants -->467<!-- /n:mutants --> 個故意弄壞程式的變異測試，但有些規則卻標註 <code>UNVERIFIED</code>，為什麼？</span></summary>
+        <summary><span lang="en">You have <!-- n:tests -->1006<!-- /n:tests --> test functions and <!-- n:mutants -->482<!-- /n:mutants --> deliberate breakages, yet some things are marked UNVERIFIED. Why?</span><span lang="zh-Hant">你們有 <!-- n:tests -->1006<!-- /n:tests --> 個測試函式和 <!-- n:mutants -->482<!-- /n:mutants --> 個故意弄壞程式的變異測試，但有些規則卻標註 <code>UNVERIFIED</code>，為什麼？</span></summary>
         <div class="qa-body">
           <div lang="en">
             <p>Because tests can only check what we can run. VirusTotal, Safe Browsing and URLhaus need real API keys, so they are tested against fakes, and a few details (URLhaus's field names, for one) are written from memory and flagged <code>UNVERIFIED</code> in the code. Also, writing a test framework is more fun than filling in forms for API keys. If you have a key and a spare minute, a real-world test and a pull request would be very welcome.</p>
@@ -1317,11 +1319,11 @@ python -m zinc</code>
         <summary><span lang="en">Was this written by AI? Doesn't that make it cheap?</span><span lang="zh-Hant">這是 AI 寫的嗎？會不會很廉價？</span></summary>
         <div class="qa-body">
           <div lang="en">
-            <p>Yes, with Claude, and we would rather say so than make you guess. The author sets the constraints, the taste and the final say; Claude writes the code. What keeps it from being cheap is the checking: <!-- n:tests -->991<!-- /n:tests --> test functions plus <!-- n:mutants -->467<!-- /n:mutants --> deliberate bugs that a test has to notice. AI-written code gets less trust here, not more. Who typed it matters less than what it was held to.</p>
+            <p>Yes, with Claude, and we would rather say so than make you guess. The author sets the constraints, the taste and the final say; Claude writes the code. What keeps it from being cheap is the checking: <!-- n:tests -->1006<!-- /n:tests --> test functions plus <!-- n:mutants -->482<!-- /n:mutants --> deliberate bugs that a test has to notice. AI-written code gets less trust here, not more. Who typed it matters less than what it was held to.</p>
             <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#how-it-was-made" rel="noopener">README.md: How it was made</a></p>
           </div>
           <div lang="zh-Hant">
-            <p>是，和 Claude 一起做的，與其讓你猜，不如直接說。限制、品味和最後決定由作者來，程式由 Claude 寫。讓它不廉價的是驗收：<!-- n:tests -->991<!-- /n:tests --> 個測試函式，加上 <!-- n:mutants -->467<!-- /n:mutants --> 個故意埋的 bug，每一個都得被測試抓到。這裡對 AI 寫的程式是更不信任，不是更信任。誰在敲鍵盤沒那麼重要，重要的是它被要求達到什麼標準。</p>
+            <p>是，和 Claude 一起做的，與其讓你猜，不如直接說。限制、品味和最後決定由作者來，程式由 Claude 寫。讓它不廉價的是驗收：<!-- n:tests -->1006<!-- /n:tests --> 個測試函式，加上 <!-- n:mutants -->482<!-- /n:mutants --> 個故意埋的 bug，每一個都得被測試抓到。這裡對 AI 寫的程式是更不信任，不是更信任。誰在敲鍵盤沒那麼重要，重要的是它被要求達到什麼標準。</p>
             <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E6%80%8E%E9%BA%BC%E5%81%9A%E7%9A%84" rel="noopener">README.zh-Hant.md: 怎麼做的</a></p>
           </div>
         </div>
@@ -1330,11 +1332,11 @@ python -m zinc</code>
         <summary><span lang="en">With all those tests and automated builds, why so few stars?</span><span lang="zh-Hant">既然都寫了這麼多測試與自動化打包，為什麼現在才只有幾顆 Star？</span></summary>
         <div class="qa-body">
           <div lang="en">
-            <p>Because the author spent the time writing <!-- n:mutants -->467<!-- /n:mutants --> bugs on purpose (<code>tools/mutate.py</code>) and hasn't got round to marketing yet. Since you've read this far, how about a star at the top right? <span data-needs="stars" hidden>(right now: <b data-fact="stars"></b>)</span></p>
+            <p>Because the author spent the time writing <!-- n:mutants -->482<!-- /n:mutants --> bugs on purpose (<code>tools/mutate.py</code>) and hasn't got round to marketing yet. Since you've read this far, how about a star at the top right? <span data-needs="stars" hidden>(right now: <b data-fact="stars"></b>)</span></p>
             <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#develop" rel="noopener">README.md: Develop</a></p>
           </div>
           <div lang="zh-Hant">
-            <p>因為作者把時間都拿去寫那 <!-- n:mutants -->467<!-- /n:mutants --> 個「故意把程式碼改壞」的變異測試（<code>tools/mutate.py</code>），還沒空去社群媒體上做行銷。既然你都看到這行字了，不順手按個右上角的 ⭐ 嗎？<span data-needs="stars" hidden>（目前 <b data-fact="stars"></b> 顆）</span></p>
+            <p>因為作者把時間都拿去寫那 <!-- n:mutants -->482<!-- /n:mutants --> 個「故意把程式碼改壞」的變異測試（<code>tools/mutate.py</code>），還沒空去社群媒體上做行銷。既然你都看到這行字了，不順手按個右上角的 ⭐ 嗎？<span data-needs="stars" hidden>（目前 <b data-fact="stars"></b> 顆）</span></p>
             <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E9%96%8B%E7%99%BC" rel="noopener">README.zh-Hant.md: 開發</a></p>
           </div>
         </div>
@@ -1431,6 +1433,265 @@ python -m zinc</code>
         <span lang="zh-Hant"><b>終端機介面目前只有繁體中文。</b>訪客頁面則有英文和繁體中文。</span>
       </li>
     </ul>
+
+    <h3 class="lim-head"><span lang="en">Every limit, and how we know it</span><span lang="zh-Hant">每一條限制，以及我們怎麼知道</span></h3>
+    <!-- sync:limits -->
+    <div class="faq limits">
+      <p class="lim-kind"><span lang="en">What zinc does not do, on purpose or by design</span><span lang="zh-Hant">zinc 不做的事（刻意，或設計如此）</span></p>
+      <p class="lim-intro"><span lang="en">Each one has a test that fails on the day it stops being true, so this list cannot quietly go out of date.</span><span lang="zh-Hant">每一條都有一個測試：哪天它不再成立，測試就會失敗，所以這份清單不會悄悄過期。</span></p>
+      <details class="qa" id="limit-rules-do-not-combine">
+        <summary><span lang="en">Routing rules do not combine</span><span lang="zh-Hant">路由規則不能疊加</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>A rule looks at one thing: the visitor's country, language or device. They cannot be joined (no "Taiwan and iOS") or chained (no "Taiwan, then split by device"). The first kind in the rule order that has a match decides.</p>
+            <p class="see">A test fails on the day this stops being true: <code>tests/test_limits.py::test_proof_rules_do_not_combine</code>.</p>
+          </div>
+          <div lang="zh-Hant">
+            <p>一條規則一次只看一件事：訪客的國家、語言或裝置。不能串在一起（沒有「台灣而且是 iOS」），也不能接力（沒有「先看台灣，再依裝置分流」）。規則順序裡第一個有命中的種類說了算。</p>
+            <p class="see">這件事一旦不再成立，這個測試就會失敗：<code>tests/test_limits.py::test_proof_rules_do_not_combine</code>。</p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="limit-zinc-link-in-zinc-link">
+        <summary><span lang="en">A zinc link does not forward to another zinc link</span><span lang="zh-Hant">zinc 連結不會自動轉到另一條 zinc 連結</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>A target on <code>trycloudflare.com</code> is flagged by the <code>tunnel_loop</code> check, and a flagged target always gets the confirmation page, even when the host has switched that check off on their own screen. Chained tunnels can loop, and each extra one is one more thing that can drop.</p>
+            <p class="see">A test fails on the day this stops being true: <code>tests/test_limits.py::test_proof_zinc_link_in_zinc_link</code>.</p>
+          </div>
+          <div lang="zh-Hant">
+            <p>目標在 <code>trycloudflare.com</code> 上會被 <code>tunnel_loop</code> 檢查標出來，而被標出來的目標一律先看到確認頁，就算主機端在自己的畫面上把這項檢查關掉也一樣。隧道串隧道可能繞圈，每多一條就多一個可能掉線的環節。</p>
+            <p class="see">這件事一旦不再成立，這個測試就會失敗：<code>tests/test_limits.py::test_proof_zinc_link_in_zinc_link</code>。</p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="limit-terminal-traditional-chinese">
+        <summary><span lang="en">The terminal screen is in Traditional Chinese only</span><span lang="zh-Hant">終端機畫面只有繁體中文</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>There is no language setting for it, on purpose: one language keeps every screen, help text and test in step. The pages visitors see, and the website, are bilingual.</p>
+            <p class="see">A test fails on the day this stops being true: <code>tests/test_limits.py::test_proof_terminal_traditional_chinese</code>.</p>
+          </div>
+          <div lang="zh-Hant">
+            <p>刻意不提供語言設定：只有一種語言，才能讓每個畫面、說明和測試保持一致。訪客看到的頁面和網站則是雙語。</p>
+            <p class="see">這件事一旦不再成立，這個測試就會失敗：<code>tests/test_limits.py::test_proof_terminal_traditional_chinese</code>。</p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="limit-target-known-after-gate">
+        <summary><span lang="en">Whoever gets through the gate learns the target</span><span lang="zh-Hant">通過那道門的人就知道目標</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>A redirect hands the browser the real address and zinc cannot take it back, so a person who passes can pass the target on. zinc can close the link itself (one-time passes, a password, a deadline); keeping the target private is the target's job.</p>
+            <p class="see">A test fails on the day this stops being true: <code>tests/test_limits.py::test_proof_target_known_after_gate</code>.</p>
+          </div>
+          <div lang="zh-Hant">
+            <p>跳轉會把真正的網址交給瀏覽器，zinc 收不回來，所以通關的人可以把目標轉給別人。zinc 能做的是把連結本身關掉（一次性通關、密碼、期限）；要讓目標不外流，得靠目標自己上鎖。</p>
+            <p class="see">這件事一旦不再成立，這個測試就會失敗：<code>tests/test_limits.py::test_proof_target_known_after_gate</code>。</p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="limit-hides-nothing">
+        <summary><span lang="en">It does not hide where a link goes</span><span lang="zh-Hant">它不會藏起連結要去哪</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>zinc is not an anonymity tool and not a way to hide a phishing page. The confirmation page names the address the visitor is about to open, and every visitor page says that zinc only forwards.</p>
+            <p class="see">A test fails on the day this stops being true: <code>tests/test_limits.py::test_proof_hides_nothing</code>.</p>
+          </div>
+          <div lang="zh-Hant">
+            <p>zinc 不是匿名工具，也不是用來藏釣魚頁的東西。確認頁會寫出訪客即將打開的網址，每個訪客頁面也都說明 zinc 只負責轉送。</p>
+            <p class="see">這件事一旦不再成立，這個測試就會失敗：<code>tests/test_limits.py::test_proof_hides_nothing</code>。</p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="limit-executables-unsigned">
+        <summary><span lang="en">The single-file programs are unsigned</span><span lang="zh-Hant">單一執行檔沒有簽章</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>Windows and macOS warn you before running them. Nothing in the release workflow signs or notarizes a file.</p>
+            <p class="see">A test fails on the day this stops being true: <code>tests/test_limits.py::test_proof_executables_unsigned</code>.</p>
+          </div>
+          <div lang="zh-Hant">
+            <p>Windows 和 macOS 在執行前都會警告你。發行流程裡沒有任何一步會替檔案簽章或公證。</p>
+            <p class="see">這件事一旦不再成立，這個測試就會失敗：<code>tests/test_limits.py::test_proof_executables_unsigned</code>。</p>
+          </div>
+        </div>
+      </details>
+      <p class="lim-kind"><span lang="en">What comes with Cloudflare Quick Tunnels</span><span lang="zh-Hant">Cloudflare Quick Tunnels 帶來的限制</span></p>
+      <p class="lim-intro"><span lang="en">These are Cloudflare's rules, and zinc cannot change them.</span><span lang="zh-Hant">這些是 Cloudflare 的規則，zinc 改不了。</span></p>
+      <details class="qa" id="limit-no-uptime-guarantee">
+        <summary><span lang="en">No uptime guarantee</span><span lang="zh-Hant">不保證可用時間</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>Cloudflare says quick tunnels are for testing and development only. A link can stop working at any time.</p>
+            <p class="see">From <a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/" rel="noopener">Cloudflare's documentation</a>, checked November 2026.</p>
+          </div>
+          <div lang="zh-Hant">
+            <p>Cloudflare 說 Quick Tunnel 只適合測試與開發。連結隨時可能失效。</p>
+            <p class="see">出自<a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/" rel="noopener">Cloudflare 官方文件</a>，2026 年 11 月查證。</p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="limit-200-requests-in-flight">
+        <summary><span lang="en">At most 200 requests at a time</span><span lang="zh-Hant">同時最多 200 個請求</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>Requests beyond 200 in flight get HTTP 429.</p>
+            <p class="see">From <a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/" rel="noopener">Cloudflare's documentation</a>, checked November 2026.</p>
+          </div>
+          <div lang="zh-Hant">
+            <p>同時處理中的請求超過 200 個，多出來的會收到 HTTP 429。</p>
+            <p class="see">出自<a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/" rel="noopener">Cloudflare 官方文件</a>，2026 年 11 月查證。</p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="limit-no-server-sent-events">
+        <summary><span lang="en">No Server-Sent Events</span><span lang="zh-Hant">不支援 Server-Sent Events</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>A page that streams to the browser with Server-Sent Events will not work through a quick tunnel.</p>
+            <p class="see">From <a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/" rel="noopener">Cloudflare's documentation</a>, checked November 2026.</p>
+          </div>
+          <div lang="zh-Hant">
+            <p>用 Server-Sent Events 向瀏覽器串流的頁面，透過 Quick Tunnel 不能用。</p>
+            <p class="see">出自<a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/" rel="noopener">Cloudflare 官方文件</a>，2026 年 11 月查證。</p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="limit-config-yaml-blocks-quick-tunnels">
+        <summary><span lang="en">Nothing works while <code>~/.cloudflared/config.yaml</code> exists</span><span lang="zh-Hant">只要 <code>~/.cloudflared/config.yaml</code> 存在就不能用</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>zinc checks for the file and warns you before it starts a tunnel.</p>
+            <p class="see">From <a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/" rel="noopener">Cloudflare's documentation</a>, checked November 2026. What zinc does about it is tested by <code>tests/test_tunnel_manager.py::test_preflight_flags_config_yaml</code>.</p>
+          </div>
+          <div lang="zh-Hant">
+            <p>zinc 會檢查這個檔案，並在開隧道之前提醒你。</p>
+            <p class="see">出自<a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/" rel="noopener">Cloudflare 官方文件</a>，2026 年 11 月查證。zinc 的因應有測試：<code>tests/test_tunnel_manager.py::test_preflight_flags_config_yaml</code>。</p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="limit-address-changes-every-time">
+        <summary><span lang="en">The address is random and changes every time</span><span lang="zh-Hant">網址是隨機的，每次都不同</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>Each link gets a new <code>trycloudflare.com</code> address whenever its tunnel starts. zinc cannot keep one.</p>
+            <p class="see">From <a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/" rel="noopener">Cloudflare's documentation</a>, checked November 2026.</p>
+          </div>
+          <div lang="zh-Hant">
+            <p>每條連結每次開隧道都會拿到新的 <code>trycloudflare.com</code> 網址，zinc 留不住它。</p>
+            <p class="see">出自<a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/" rel="noopener">Cloudflare 官方文件</a>，2026 年 11 月查證。</p>
+          </div>
+        </div>
+      </details>
+      <p class="lim-kind"><span lang="en">What nobody has checked yet</span><span lang="zh-Hant">還沒有人驗證過的事</span></p>
+      <p class="lim-intro"><span lang="en">Written from documentation or memory, or tested only against fakes. If you can check one, tell us what happened.</span><span lang="zh-Hant">這些是照文件或憑記憶寫的，或只對假伺服器測過。你要是能驗證其中一條，請告訴我們結果。</span></p>
+      <details class="qa" id="limit-macos-never-reported">
+        <summary><span lang="en">No one has reported running zinc on a Mac</span><span lang="zh-Hant">還沒有人回報在 Mac 上跑過 zinc</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>CI tests and builds it on macOS, which is not the same as a person using it. macOS developers and testers are wanted.</p>
+            <p class="see">Not checked.</p>
+          </div>
+          <div lang="zh-Hant">
+            <p>CI 會在 macOS 上測試與建置，但那和真人用過不一樣。徵求 macOS 開發者與測試者。</p>
+            <p class="see">尚未驗證。</p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="limit-reputation-services-fakes-only">
+        <summary><span lang="en">VirusTotal, Safe Browsing and URLhaus are tested against fakes only</span><span lang="zh-Hant">VirusTotal、Safe Browsing、URLhaus 只對假伺服器測過</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>Real keys and the real services have not been tried.</p>
+            <p class="see">Not checked.</p>
+          </div>
+          <div lang="zh-Hant">
+            <p>真的金鑰與真的服務還沒試過。</p>
+            <p class="see">尚未驗證。</p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="limit-urlhaus-names-from-memory">
+        <summary><span lang="en">URLhaus's endpoint and field names are from memory</span><span lang="zh-Hant">URLhaus 的端點與欄位名稱是憑記憶寫的</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>The code marks them <code>UNVERIFIED</code>: the official page blocks fetching, so they could not be confirmed.</p>
+            <p class="see">Not checked. Marked in <code>zinc/reputation.py</code>.</p>
+          </div>
+          <div lang="zh-Hant">
+            <p>程式碼裡標了 <code>UNVERIFIED</code>：官方頁面擋掉了抓取，所以沒辦法確認。</p>
+            <p class="see">尚未驗證。程式裡標在 <code>zinc/reputation.py</code>。</p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="limit-locale-rules-from-memory">
+        <summary><span lang="en">The locale rule table is from memory</span><span lang="zh-Hant">語系規則表是憑記憶寫的</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>The rules for google, youtube, microsoft, wikipedia and apple are marked <code>UNVERIFIED_RULES</code>. The target's own <code>hreflang</code> is always tried first.</p>
+            <p class="see">Not checked. Marked in <code>zinc/locale.py</code>.</p>
+          </div>
+          <div lang="zh-Hant">
+            <p>google、youtube、microsoft、wikipedia、apple 的規則標為 <code>UNVERIFIED_RULES</code>。永遠先試目標自己的 <code>hreflang</code>。</p>
+            <p class="see">尚未驗證。程式裡標在 <code>zinc/locale.py</code>。</p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="limit-protected-quick-tunnels-not-run">
+        <summary><span lang="en">The Protected Quick Tunnels recipe has not been run</span><span lang="zh-Hant">Protected Quick Tunnels 的做法還沒實跑過</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>Limiting a tunnel to some email addresses is written from Cloudflare's documentation. Treat it as a recipe, not a promise.</p>
+            <p class="see">Not checked.</p>
+          </div>
+          <div lang="zh-Hant">
+            <p>把隧道限制給特定信箱使用，是照 Cloudflare 文件寫的。請把它當成食譜，不是保證。</p>
+            <p class="see">尚未驗證。</p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="limit-hundreds-of-tunnels-untested">
+        <summary><span lang="en">Hundreds of tunnels at once is untested</span><span lang="zh-Hant">一次開上百條隧道沒測過</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>Each link runs its own tunnel process. A few dozen is fine; hundreds has not been tried.</p>
+            <p class="see">Not checked.</p>
+          </div>
+          <div lang="zh-Hant">
+            <p>每條連結各開一個隧道程序。幾十條沒問題，上百條還沒試過。</p>
+            <p class="see">尚未驗證。</p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="limit-kmscon-not-run">
+        <summary><span lang="en">zinc under kmscon, to read Chinese on the Linux console, is unverified</span><span lang="zh-Hant">在 Linux 主控台用 kmscon 讀中文，還沒驗證過</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>The package names and the option come from documentation, and no one has run zinc under kmscon yet.</p>
+            <p class="see">Not checked.</p>
+          </div>
+          <div lang="zh-Hant">
+            <p>套件名稱和選項來自文件，還沒有人在 kmscon 下跑過 zinc。</p>
+            <p class="see">尚未驗證。</p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="limit-real-cloudflared-mostly-faked">
+        <summary><span lang="en">Real cloudflared is mostly tested through a fake</span><span lang="zh-Hant">真的 cloudflared 大多是透過假程式測的</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>The tunnel handling runs against a faithful fake. By hand, the author confirmed only that real quick tunnels pass the visitor's country (<code>CF-IPCountry</code>).</p>
+            <p class="see">Not checked.</p>
+          </div>
+          <div lang="zh-Hant">
+            <p>隧道處理是對擬真的假程式測的。作者手動確認過的，只有真的 Quick Tunnel 會傳訪客的國家（<code>CF-IPCountry</code>）。</p>
+            <p class="see">尚未驗證。</p>
+          </div>
+        </div>
+      </details>
+    </div>
+    <!-- /sync:limits -->
 
     <details class="lock">
       <summary><span lang="en">How do I keep the target behind the link?</span><span lang="zh-Hant">怎麼讓目標只能從這條連結進去？</span></summary>

@@ -1,0 +1,153 @@
+{
+ "schema": 1,
+ "_help": "Everything zinc does not do, everything it inherits from Cloudflare, and everything nobody has checked: written once here. tools/sync_docs.py copies it into the 'Known limits' section of both READMEs, and the full list on the website, and refuses to run if a claim has lost its proof. kind 'cannot' needs a test named test_proof_<id with underscores> in tests/test_limits.py, which fails on the day the limit stops being true. kind 'inherited' names where Cloudflare says so (source, checked as YYYY-MM) and may name a test for what zinc does about it. kind 'unverified' names the exact words, in a file, that say nobody has checked; when someone does check it, those words go and so does the entry. Every UNVERIFIED marker in zinc/ must be named by an entry. Texts are {en, zh} and may use `code` and *emphasis*.",
+ "kinds": {
+  "cannot": {
+   "title": {"en": "What zinc does not do, on purpose or by design", "zh": "zinc 不做的事（刻意，或設計如此）"},
+   "intro": {"en": "Each one has a test that fails on the day it stops being true, so this list cannot quietly go out of date.", "zh": "每一條都有一個測試：哪天它不再成立，測試就會失敗，所以這份清單不會悄悄過期。"}
+  },
+  "inherited": {
+   "title": {"en": "What comes with Cloudflare Quick Tunnels", "zh": "Cloudflare Quick Tunnels 帶來的限制"},
+   "intro": {"en": "These are Cloudflare's rules, and zinc cannot change them.", "zh": "這些是 Cloudflare 的規則，zinc 改不了。"}
+  },
+  "unverified": {
+   "title": {"en": "What nobody has checked yet", "zh": "還沒有人驗證過的事"},
+   "intro": {"en": "Written from documentation or memory, or tested only against fakes. If you can check one, tell us what happened.", "zh": "這些是照文件或憑記憶寫的，或只對假伺服器測過。你要是能驗證其中一條，請告訴我們結果。"}
+  }
+ },
+ "items": [
+  {
+   "id": "rules-do-not-combine",
+   "kind": "cannot",
+   "title": {"en": "Routing rules do not combine", "zh": "路由規則不能疊加"},
+   "text": {"en": "A rule looks at one thing: the visitor's country, language or device. They cannot be joined (no \"Taiwan and iOS\") or chained (no \"Taiwan, then split by device\"). The first kind in the rule order that has a match decides.", "zh": "一條規則一次只看一件事：訪客的國家、語言或裝置。不能串在一起（沒有「台灣而且是 iOS」），也不能接力（沒有「先看台灣，再依裝置分流」）。規則順序裡第一個有命中的種類說了算。"},
+   "proof": {"test": "tests/test_limits.py::test_proof_rules_do_not_combine"}
+  },
+  {
+   "id": "zinc-link-in-zinc-link",
+   "kind": "cannot",
+   "title": {"en": "A zinc link does not forward to another zinc link", "zh": "zinc 連結不會自動轉到另一條 zinc 連結"},
+   "text": {"en": "A target on `trycloudflare.com` is flagged by the `tunnel_loop` check, and a flagged target always gets the confirmation page, even when the host has switched that check off on their own screen. Chained tunnels can loop, and each extra one is one more thing that can drop.", "zh": "目標在 `trycloudflare.com` 上會被 `tunnel_loop` 檢查標出來，而被標出來的目標一律先看到確認頁，就算主機端在自己的畫面上把這項檢查關掉也一樣。隧道串隧道可能繞圈，每多一條就多一個可能掉線的環節。"},
+   "proof": {"test": "tests/test_limits.py::test_proof_zinc_link_in_zinc_link"}
+  },
+  {
+   "id": "terminal-traditional-chinese",
+   "kind": "cannot",
+   "title": {"en": "The terminal screen is in Traditional Chinese only", "zh": "終端機畫面只有繁體中文"},
+   "text": {"en": "There is no language setting for it, on purpose: one language keeps every screen, help text and test in step. The pages visitors see, and the website, are bilingual.", "zh": "刻意不提供語言設定：只有一種語言，才能讓每個畫面、說明和測試保持一致。訪客看到的頁面和網站則是雙語。"},
+   "proof": {"test": "tests/test_limits.py::test_proof_terminal_traditional_chinese"}
+  },
+  {
+   "id": "target-known-after-gate",
+   "kind": "cannot",
+   "title": {"en": "Whoever gets through the gate learns the target", "zh": "通過那道門的人就知道目標"},
+   "text": {"en": "A redirect hands the browser the real address and zinc cannot take it back, so a person who passes can pass the target on. zinc can close the link itself (one-time passes, a password, a deadline); keeping the target private is the target's job.", "zh": "跳轉會把真正的網址交給瀏覽器，zinc 收不回來，所以通關的人可以把目標轉給別人。zinc 能做的是把連結本身關掉（一次性通關、密碼、期限）；要讓目標不外流，得靠目標自己上鎖。"},
+   "proof": {"test": "tests/test_limits.py::test_proof_target_known_after_gate"}
+  },
+  {
+   "id": "hides-nothing",
+   "kind": "cannot",
+   "title": {"en": "It does not hide where a link goes", "zh": "它不會藏起連結要去哪"},
+   "text": {"en": "zinc is not an anonymity tool and not a way to hide a phishing page. The confirmation page names the address the visitor is about to open, and every visitor page says that zinc only forwards.", "zh": "zinc 不是匿名工具，也不是用來藏釣魚頁的東西。確認頁會寫出訪客即將打開的網址，每個訪客頁面也都說明 zinc 只負責轉送。"},
+   "proof": {"test": "tests/test_limits.py::test_proof_hides_nothing"}
+  },
+  {
+   "id": "executables-unsigned",
+   "kind": "cannot",
+   "title": {"en": "The single-file programs are unsigned", "zh": "單一執行檔沒有簽章"},
+   "text": {"en": "Windows and macOS warn you before running them. Nothing in the release workflow signs or notarizes a file.", "zh": "Windows 和 macOS 在執行前都會警告你。發行流程裡沒有任何一步會替檔案簽章或公證。"},
+   "proof": {"test": "tests/test_limits.py::test_proof_executables_unsigned"}
+  },
+  {
+   "id": "no-uptime-guarantee",
+   "kind": "inherited",
+   "title": {"en": "No uptime guarantee", "zh": "不保證可用時間"},
+   "text": {"en": "Cloudflare says quick tunnels are for testing and development only. A link can stop working at any time.", "zh": "Cloudflare 說 Quick Tunnel 只適合測試與開發。連結隨時可能失效。"},
+   "proof": {"source": "https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/", "checked": "2026-11"}
+  },
+  {
+   "id": "200-requests-in-flight",
+   "kind": "inherited",
+   "title": {"en": "At most 200 requests at a time", "zh": "同時最多 200 個請求"},
+   "text": {"en": "Requests beyond 200 in flight get HTTP 429.", "zh": "同時處理中的請求超過 200 個，多出來的會收到 HTTP 429。"},
+   "proof": {"source": "https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/", "checked": "2026-11"}
+  },
+  {
+   "id": "no-server-sent-events",
+   "kind": "inherited",
+   "title": {"en": "No Server-Sent Events", "zh": "不支援 Server-Sent Events"},
+   "text": {"en": "A page that streams to the browser with Server-Sent Events will not work through a quick tunnel.", "zh": "用 Server-Sent Events 向瀏覽器串流的頁面，透過 Quick Tunnel 不能用。"},
+   "proof": {"source": "https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/", "checked": "2026-11"}
+  },
+  {
+   "id": "config-yaml-blocks-quick-tunnels",
+   "kind": "inherited",
+   "title": {"en": "Nothing works while `~/.cloudflared/config.yaml` exists", "zh": "只要 `~/.cloudflared/config.yaml` 存在就不能用"},
+   "text": {"en": "zinc checks for the file and warns you before it starts a tunnel.", "zh": "zinc 會檢查這個檔案，並在開隧道之前提醒你。"},
+   "proof": {"source": "https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/", "checked": "2026-11", "test": "tests/test_tunnel_manager.py::test_preflight_flags_config_yaml"}
+  },
+  {
+   "id": "address-changes-every-time",
+   "kind": "inherited",
+   "title": {"en": "The address is random and changes every time", "zh": "網址是隨機的，每次都不同"},
+   "text": {"en": "Each link gets a new `trycloudflare.com` address whenever its tunnel starts. zinc cannot keep one.", "zh": "每條連結每次開隧道都會拿到新的 `trycloudflare.com` 網址，zinc 留不住它。"},
+   "proof": {"source": "https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/", "checked": "2026-11"}
+  },
+  {
+   "id": "macos-never-reported",
+   "kind": "unverified",
+   "title": {"en": "No one has reported running zinc on a Mac", "zh": "還沒有人回報在 Mac 上跑過 zinc"},
+   "text": {"en": "CI tests and builds it on macOS, which is not the same as a person using it. macOS developers and testers are wanted.", "zh": "CI 會在 macOS 上測試與建置，但那和真人用過不一樣。徵求 macOS 開發者與測試者。"},
+   "proof": {"file": "README.md", "text": "No one has reported running it on a Mac yet", "text_zh": "還沒有人回報在 Mac 上跑過"}
+  },
+  {
+   "id": "reputation-services-fakes-only",
+   "kind": "unverified",
+   "title": {"en": "VirusTotal, Safe Browsing and URLhaus are tested against fakes only", "zh": "VirusTotal、Safe Browsing、URLhaus 只對假伺服器測過"},
+   "text": {"en": "Real keys and the real services have not been tried.", "zh": "真的金鑰與真的服務還沒試過。"},
+   "proof": {"file": "README.md", "text": "Tested against fakes", "text_zh": "只對假伺服器測過"}
+  },
+  {
+   "id": "urlhaus-names-from-memory",
+   "kind": "unverified",
+   "title": {"en": "URLhaus's endpoint and field names are from memory", "zh": "URLhaus 的端點與欄位名稱是憑記憶寫的"},
+   "text": {"en": "The code marks them `UNVERIFIED`: the official page blocks fetching, so they could not be confirmed.", "zh": "程式碼裡標了 `UNVERIFIED`：官方頁面擋掉了抓取，所以沒辦法確認。"},
+   "proof": {"file": "zinc/reputation.py", "text": "UNVERIFIED: endpoint and field names are from memory"}
+  },
+  {
+   "id": "locale-rules-from-memory",
+   "kind": "unverified",
+   "title": {"en": "The locale rule table is from memory", "zh": "語系規則表是憑記憶寫的"},
+   "text": {"en": "The rules for google, youtube, microsoft, wikipedia and apple are marked `UNVERIFIED_RULES`. The target's own `hreflang` is always tried first.", "zh": "google、youtube、microsoft、wikipedia、apple 的規則標為 `UNVERIFIED_RULES`。永遠先試目標自己的 `hreflang`。"},
+   "proof": {"file": "zinc/locale.py", "text": "UNVERIFIED_RULES = {"}
+  },
+  {
+   "id": "protected-quick-tunnels-not-run",
+   "kind": "unverified",
+   "title": {"en": "The Protected Quick Tunnels recipe has not been run", "zh": "Protected Quick Tunnels 的做法還沒實跑過"},
+   "text": {"en": "Limiting a tunnel to some email addresses is written from Cloudflare's documentation. Treat it as a recipe, not a promise.", "zh": "把隧道限制給特定信箱使用，是照 Cloudflare 文件寫的。請把它當成食譜，不是保證。"},
+   "proof": {"file": "README.md", "text": "We have not run this", "text_zh": "我們還沒拿真的 cloudflared 實測過"}
+  },
+  {
+   "id": "hundreds-of-tunnels-untested",
+   "kind": "unverified",
+   "title": {"en": "Hundreds of tunnels at once is untested", "zh": "一次開上百條隧道沒測過"},
+   "text": {"en": "Each link runs its own tunnel process. A few dozen is fine; hundreds has not been tried.", "zh": "每條連結各開一個隧道程序。幾十條沒問題，上百條還沒試過。"},
+   "proof": {"file": "README.md", "text": "hundreds is untested", "text_zh": "上百條未測過"}
+  },
+  {
+   "id": "kmscon-not-run",
+   "kind": "unverified",
+   "title": {"en": "zinc under kmscon, to read Chinese on the Linux console, is unverified", "zh": "在 Linux 主控台用 kmscon 讀中文，還沒驗證過"},
+   "text": {"en": "The package names and the option come from documentation, and no one has run zinc under kmscon yet.", "zh": "套件名稱和選項來自文件，還沒有人在 kmscon 下跑過 zinc。"},
+   "proof": {"file": "README.md", "text": "No one has run zinc under kmscon yet", "text_zh": "還沒有人在 kmscon 下跑過 zinc"}
+  },
+  {
+   "id": "real-cloudflared-mostly-faked",
+   "kind": "unverified",
+   "title": {"en": "Real cloudflared is mostly tested through a fake", "zh": "真的 cloudflared 大多是透過假程式測的"},
+   "text": {"en": "The tunnel handling runs against a faithful fake. By hand, the author confirmed only that real quick tunnels pass the visitor's country (`CF-IPCountry`).", "zh": "隧道處理是對擬真的假程式測的。作者手動確認過的，只有真的 Quick Tunnel 會傳訪客的國家（`CF-IPCountry`）。"},
+   "proof": {"file": "README.md", "text": "tested against a faithful fake", "text_zh": "對擬真的假程式測過"}
+  }
+ ]
+}

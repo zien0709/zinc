@@ -23,6 +23,8 @@ Where each fact comes from (so there is exactly one place to change it):
     how many tests / deliberate bugs / PBKDF2 rounds .......... tests/*.py, tools/mutate.py, zinc/secret.py  (counted)
     the FQA on the website (questions, answers, which
       document each one points to) ......................... docs/data/faq.json  (every pointer is checked against the real document)
+    what zinc does not do, what it inherits from Cloudflare,
+      what nobody has checked ............................... docs/data/limits.json  (every claim has to name its proof, and the proof is looked for)
     the number of GitHub stars ................................ nowhere in the repository: the page fills it in from data/site.json
 
 Standard library only, and it runs on every Python zinc supports (no tomllib: the few pyproject fields it needs are read with
@@ -33,6 +35,7 @@ from __future__ import annotations
 import argparse
 import ast
 import html
+import importlib.util
 import json
 import re
 import sys
@@ -611,6 +614,202 @@ def html_faq(faq: dict[str, Any], ctx: dict[str, Any]) -> str:
     return "\n".join(out + ["</div>"])
 
 
+# ------------------------------------------------------------------------------------------------------------- the limits
+LIMIT_KINDS = ("cannot", "inherited", "unverified")
+PROOF_FILE = "tests/test_limits.py"
+PROOF_PREFIX = "test_proof_"
+SOURCE_URL = re.compile(r"https://[a-z0-9.-]+\.[a-z]{2,}(/[A-Za-z0-9._~/%-]*)?")
+PROOF_PATH = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)*")
+LIMITS_REGION = re.compile(r"<!-- sync:limits -->.*?<!-- /sync:limits -->", re.S)
+README_OF = {"en": "README.md", "zh": "README.zh-Hant.md"}
+MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+
+
+def load_limits(root: Path) -> dict[str, Any]:
+    try:
+        return json.loads((root / "docs" / "data" / "limits.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise SyncError(f"docs/data/limits.json: {e}") from e
+
+
+def proof_test_name(ident: str) -> str:
+    """Where the proof of a 'cannot' lives: the limit `rules-do-not-combine` is proved by `test_proof_rules_do_not_combine`."""
+    return PROOF_PREFIX + ident.replace("-", "_")
+
+
+def _proof_shape(where: str, ident: str, kind: str, proof: Any) -> list[str]:
+    if not isinstance(proof, dict):
+        return [f"{where}.proof: needs an object"]
+    keys, errors = set(proof), []
+    strings = all(isinstance(v, str) and v.strip() and "\n" not in v for v in proof.values())
+    if not strings:
+        return [f"{where}.proof: every value must be a one-line text"]
+    if kind == "cannot":
+        if keys != {"test"}:
+            errors.append(f"{where}.proof: a 'cannot' is proved by a test, and by nothing else: {{\"test\": ...}}")
+        elif proof["test"] != f"{PROOF_FILE}::{proof_test_name(ident)}":
+            errors.append(f"{where}.proof.test: must be {PROOF_FILE}::{proof_test_name(ident)}")
+    elif kind == "inherited":
+        if not {"source", "checked"} <= keys <= {"source", "checked", "test"}:
+            errors.append(f"{where}.proof: needs source and checked (and may name the test of what zinc does about it)")
+        else:
+            if not SOURCE_URL.fullmatch(proof["source"]):
+                errors.append(f"{where}.proof.source: a plain https:// address")
+            if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", proof["checked"]):
+                errors.append(f"{where}.proof.checked: the month it was read, as YYYY-MM")
+    else:
+        if keys not in ({"file", "text"}, {"file", "text", "text_zh"}):
+            errors.append(f"{where}.proof: needs file and text (and text_zh when the file is README.md)")
+        elif not PROOF_PATH.fullmatch(proof["file"]) or ".." in proof["file"]:
+            errors.append(f"{where}.proof.file: a path inside the repository")
+        elif (proof["file"] == README_OF["en"]) != ("text_zh" in proof):
+            errors.append(f"{where}.proof: text_zh goes with README.md, and only with it")
+    return errors
+
+
+def validate_limits(limits: Any, root: Optional[Path] = None) -> list[str]:
+    """Every problem in docs/data/limits.json as a readable sentence. With `root`, also that each claim's proof exists in the repository."""
+    if not isinstance(limits, dict) or limits.get("schema") != 1:
+        return ["limits.json: schema must be 1"]
+    errors: list[str] = []
+    kinds, items = limits.get("kinds"), limits.get("items")
+    if not isinstance(kinds, dict) or set(kinds) != set(LIMIT_KINDS):
+        errors.append(f"kinds: needs exactly {list(LIMIT_KINDS)}")
+        kinds = {}
+    for k, v in kinds.items():
+        if not isinstance(v, dict) or set(v) != {"title", "intro"}:
+            errors.append(f"kinds.{k}: needs title and intro")
+            continue
+        _pair(f"kinds.{k}.title", v["title"], errors, allowed=())
+        _pair(f"kinds.{k}.intro", v["intro"], errors, allowed=())
+    if not isinstance(items, list) or not items:
+        return errors + ["items: needs a non-empty list"]
+    seen: set[str] = set()
+    for i, item in enumerate(items):
+        ident = item.get("id") if isinstance(item, dict) else None
+        if not isinstance(ident, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", ident):
+            errors.append(f"items[{i}]: the id must be lowercase letters, digits and dashes")
+            continue
+        if ident in seen:
+            errors.append(f"items: id {ident!r} appears twice")
+        seen.add(ident)
+        where = f"items.{ident}"
+        if set(item) - {"id", "kind", "title", "text", "proof"}:
+            errors.append(f"{where}: unknown keys {sorted(set(item) - {'id', 'kind', 'title', 'text', 'proof'})}")
+        _pair(f"{where}.title", item.get("title"), errors, allowed=())
+        _pair(f"{where}.text", item.get("text"), errors, allowed=())
+        if item.get("kind") not in LIMIT_KINDS:
+            errors.append(f"{where}.kind: one of {list(LIMIT_KINDS)}")
+            continue
+        errors += _proof_shape(where, ident, item["kind"], item.get("proof"))
+    if root is not None and not errors:
+        errors += check_limits_against_repository(limits, root)
+    return errors
+
+
+def _trace_tools() -> Any:
+    """tools/trace.py under a name of its own: `import trace` would shadow the standard library's module of that name."""
+    spec = importlib.util.spec_from_file_location("zinc_trace_for_limits", HERE / "trace.py")
+    mod = importlib.util.module_from_spec(spec)           # type: ignore[arg-type]
+    spec.loader.exec_module(mod)                          # type: ignore[union-attr]
+    return mod
+
+
+def check_limits_against_repository(limits: dict[str, Any], root: Path) -> list[str]:
+    """Each claim must still have what it says it rests on: the test is there, the words are still in the file, and no UNVERIFIED
+    marker in the code is left without an entry."""
+    errors: list[str] = []
+    trace = _trace_tools()
+    index = trace.index_tests(root)
+    proved = set()
+    for item in limits["items"]:
+        proof, where = item["proof"], f"items.{item['id']}"
+        if "test" in proof:
+            why = trace.check_test_id(proof["test"], index)
+            if why:
+                errors.append(f"{where}: its test is gone ({why})")
+        if item["kind"] == "cannot":
+            proved.add(proof_test_name(item["id"]))
+        if item["kind"] != "unverified":
+            continue
+        for lang, key in (("en", "text"), ("zh", "text_zh")):
+            if key not in proof and lang == "zh":
+                continue
+            rel = README_OF[lang] if proof["file"] == README_OF["en"] else proof["file"]
+            try:
+                text = (root / rel).read_text(encoding="utf-8")
+            except OSError:
+                errors.append(f"{where}: {rel} does not exist")
+                continue
+            if rel in README_OF.values():
+                text = LIMITS_REGION.sub("", text)                  # the generated list repeats the claim, so it cannot be what vouches for it
+            if proof[key] not in text:
+                errors.append(f"{where}: {rel} no longer says {proof[key]!r}; if someone has checked it, remove the entry")
+    stray = sorted(n for n in index.get(PROOF_FILE, (set(), {}))[0] if n.startswith(PROOF_PREFIX) and n not in proved)
+    errors += [f"{PROOF_FILE}::{n} proves a limit that limits.json does not list" for n in stray]
+    named = {item["proof"]["file"] for item in limits["items"] if item["kind"] == "unverified"}
+    for path in sorted((root / "zinc").glob("*.py")):
+        rel = f"zinc/{path.name}"
+        if "UNVERIFIED" in path.read_text(encoding="utf-8") and rel not in named:
+            errors.append(f"{rel} says UNVERIFIED, but no 'unverified' entry in limits.json names that file")
+    return errors
+
+
+def checked_in(checked: str, lang: str) -> str:
+    year, month = checked.split("-")
+    return f"{MONTHS[int(month) - 1]} {year}" if lang == "en" else f"{year} 年 {int(month)} 月"
+
+
+def limit_how(item: dict[str, Any], lang: str, html_mode: bool) -> str:
+    """One sentence on how we know, in Markdown or in HTML."""
+    p = item["proof"]
+    code = (lambda t: f"<code>{html.escape(t, quote=False)}</code>") if html_mode else (lambda t: f"`{t}`")
+    if item["kind"] == "cannot":
+        return (f"A test fails on the day this stops being true: {code(p['test'])}." if lang == "en"
+                else f"這件事一旦不再成立，這個測試就會失敗：{code(p['test'])}。")
+    if item["kind"] == "inherited":
+        cloud = ({"en": "Cloudflare's documentation", "zh": "Cloudflare 官方文件"})[lang]
+        link = f'<a href="{html.escape(p["source"])}" rel="noopener">{cloud}</a>' if html_mode else f"[{cloud}]({p['source']})"
+        out = f"From {link}, checked {checked_in(p['checked'], lang)}." if lang == "en" else f"出自{link}，{checked_in(p['checked'], lang)}查證。"
+        if "test" in p:
+            out += f" What zinc does about it is tested by {code(p['test'])}." if lang == "en" else f"zinc 的因應有測試：{code(p['test'])}。"
+        return out
+    where = "" if p["file"] == "README.md" else (f" Marked in {code(p['file'])}." if lang == "en" else f"程式裡標在 {code(p['file'])}。")
+    return ("Not checked." if lang == "en" else "尚未驗證。") + where
+
+
+def _lead(title: str, lang: str) -> str:
+    return f"**{title}.**" if lang == "en" else f"**{title}。**"
+
+
+def md_limits(project: dict[str, Any], ctx: dict[str, Any], lang: str) -> str:
+    limits, out = ctx["limits"], []
+    for kind in LIMIT_KINDS:
+        items = [i for i in limits["items"] if i["kind"] == kind]
+        if items:
+            k = limits["kinds"][kind]
+            out.append(_lead(k["title"][lang], lang) + ("" if lang == "zh" else " ") + k["intro"][lang])
+            out.append("\n".join(f"- {_lead(i['title'][lang], lang)}{'' if lang == 'zh' else ' '}{i['text'][lang]} *{limit_how(i, lang, False)}*" for i in items))
+    return "\n\n".join(out)
+
+
+def html_limits(limits: dict[str, Any], ctx: dict[str, Any]) -> str:
+    out = ['<div class="faq limits">']
+    for kind in LIMIT_KINDS:
+        items = [i for i in limits["items"] if i["kind"] == kind]
+        if not items:
+            continue
+        k = limits["kinds"][kind]
+        out += [f'  <p class="lim-kind">{pair_html(k["title"], ctx)}</p>', f'  <p class="lim-intro">{pair_html(k["intro"], ctx)}</p>']
+        for i in items:
+            out += [f'  <details class="qa" id="limit-{i["id"]}">', f'    <summary>{pair_html(i["title"], ctx)}</summary>', '    <div class="qa-body">']
+            for key, code in (("en", "en"), ("zh", "zh-Hant")):
+                out += [f'      <div lang="{code}">', f'        <p>{to_html_inline(i["text"][key], key)}</p>',
+                        f'        <p class="see">{limit_how(i, key, True)}</p>', "      </div>"]
+            out += ["    </div>", "  </details>"]
+    return "\n".join(out + ["</div>"])
+
+
 # ------------------------------------------------------------------------------------------------------------- the files we write into
 class Target:
     def __init__(self, path: str, kind: str, lang: Optional[str], inline: tuple[str, ...], blocks: tuple[str, ...] = ()):
@@ -623,10 +822,10 @@ README_INLINE = ("python-floor", "pythons-slash", "pythons-range", "pythons-chea
 def targets(project: dict[str, Any]) -> list[Target]:
     highlights = tuple(f"highlight-{h['id']}" for h in project["highlights"])
     return [
-        Target("README.md", "md", "en", README_INLINE, ("capabilities", "stack")),
-        Target("README.zh-Hant.md", "md", "zh", README_INLINE, ("capabilities", "stack")),
+        Target("README.md", "md", "en", README_INLINE, ("capabilities", "stack", "limits")),
+        Target("README.zh-Hant.md", "md", "zh", README_INLINE, ("capabilities", "stack", "limits")),
         Target("CONTRIBUTING.md", "md", "en", ("python-floor",)),
-        Target("docs/index.html", "html", None, ("python-floor", "settings", "token-default", "token-min", "token-max", "tui-version"), ("capabilities", "stack", "fqa", "keys") + highlights),
+        Target("docs/index.html", "html", None, ("python-floor", "settings", "token-default", "token-min", "token-max", "tui-version"), ("capabilities", "stack", "fqa", "keys", "limits") + highlights),
     ]
 
 
@@ -652,7 +851,7 @@ def find_regions(text: str, path: str) -> list[tuple[str, int, int, int, int]]:
 
 def render_block(target: Target, name: str, project: dict[str, Any], ctx: dict[str, Any], indent: str) -> str:
     if target.kind == "md":
-        body = {"capabilities": md_capabilities, "stack": md_stack}[name](project, ctx, target.lang or "en")
+        body = {"capabilities": md_capabilities, "stack": md_stack, "limits": md_limits}[name](project, ctx, target.lang or "en")
         return f"\n\n{body}\n\n"
     if name == "capabilities":
         body = html_capabilities(project, ctx)
@@ -660,6 +859,8 @@ def render_block(target: Target, name: str, project: dict[str, Any], ctx: dict[s
         body = html_faq(ctx["faq"], ctx)
     elif name == "keys":
         body = html_keys(project, ctx)
+    elif name == "limits":
+        body = html_limits(ctx["limits"], ctx)
     elif name == "stack":
         body = html_stack(project, ctx)
     else:
@@ -718,11 +919,16 @@ def run(root: Path, check: bool, say: Callable[[str], None] = print) -> list[str
     errors = validate_faq(faq, root)
     if errors:
         raise SyncError("docs/data/faq.json is not valid:\n  - " + "\n  - ".join(errors))
+    limits = load_limits(root)
+    errors = validate_limits(limits, root)
+    if errors:
+        raise SyncError("docs/data/limits.json is not valid:\n  - " + "\n  - ".join(errors))
     ctx = derive(root)
     errors = check_tui_help(project, ctx["tui"])
     if errors:
         raise SyncError("docs/data/project.json does not explain every key:\n  - " + "\n  - ".join(errors))
     ctx["faq"] = faq
+    ctx["limits"] = limits
     changed = []
     for t in targets(project):
         path = root / t.path
