@@ -15,6 +15,11 @@ What you changed, and why this way and not another.
 - [ ] Mutants: I ran `python tools/mutate.py` with the ids I added, or I say here why none applies
 - [ ] `python tools/sync_docs.py --check` passes, and the files it generates are committed with the change
 
+## Voice and limits
+
+- [ ] Before I changed anything I wrote three sentences, below, about how the project sounds
+- [ ] If this adds or lifts something zinc cannot do, I changed `docs/data/limits.json` and its proof test in `tests/test_limits.py`
+
 ## Commits
 
 - [ ] First lines are Conventional Commits

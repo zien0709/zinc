@@ -584,7 +584,10 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ('LM9', 'tools/sync_docs.py', 'proved.add(proof_test_name(item["id"]))', 'pass', 'no proof test is ever recognised as belonging to a limit', LIMITS),
     ('LM10', 'tools/sync_docs.py', 'f\'  <details class="qa" id="limit-{i["id"]}">\'', 'f\'  <details class="qa">\'', 'a limit on the website cannot be linked to', LIMITS),
     ('LM11', 'tools/sync_docs.py', 'MONTHS[int(month) - 1]', 'MONTHS[int(month)]', "the month Cloudflare's page was read is off by one", LIMITS),
+    ('LM12', 'tools/sync_docs.py', '    if len(voices) != VOICE_COUNT:', '    if False:', 'AGENTS.md may quote any number of answers', LIMITS),
+    ('LM13', 'tools/sync_docs.py', 'for i in ctx["faq"]["items"] if i.get("voice") is True)', 'for i in ctx["faq"]["items"])', 'AGENTS.md quotes every answer, not the five marked', LIMITS),
     ('LM14', 'tools/sync_docs.py', '        if "test" in proof:\n            why =', '        if False:\n            why =', 'a test named by a claim may have been deleted without anyone noticing', LIMITS),
+    ('LM15', 'tools/sync_docs.py', '(`{i[\'id\']}`)"', '"', 'the list for agents no longer says which entry of limits.json a claim is', LIMITS),
     ('LP1', 'zinc/tui.py', 'from __future__ import annotations\n\nimport time\n', 'from __future__ import annotations\n\nfrom .i18n import tr  # noqa: F401\nimport time\n', "the terminal screen starts reading the translations of the visitor pages (the limit 'Traditional Chinese only' is lifted)", LIMITS),
     ('LP2', '.github/workflows/ci.yml', '        run: python tools/build_binary.py --tool "$TOOL" --mode "$MODE" --name "$NAME"\n', '        run: python tools/build_binary.py --tool "$TOOL" --mode "$MODE" --name "$NAME"\n      - name: Sign it\n        run: codesign --force --sign - "dist/$NAME"\n', "a workflow signs the program it built (the limit 'unsigned' is lifted)", LIMITS),
     ('LP3', 'zinc/reputation.py', 'if cid in REVIEW_IDS and not (cid == "redirects" and level == "info")]', 'if cid in REVIEW_IDS and cid != "tunnel_loop" and not (cid == "redirects" and level == "info")]', "a link to another quick tunnel is forwarded without the confirmation page (the limit 'no zinc link in a zinc link' is lifted)", LIMITS),
@@ -592,7 +595,7 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
 
 
 COPIED_DIRS = ("tools", "packaging", ".github", "docs", "changes")                       # what each mutant's throw-away copy gets besides zinc/ and tests/
-COPIED_FILES = ("pyproject.toml", "README.md", "README.zh-Hant.md", "CONTRIBUTING.md", "LICENSE")
+COPIED_FILES = ("pyproject.toml", "README.md", "README.zh-Hant.md", "CONTRIBUTING.md", "AGENTS.md", "LICENSE")
 
 
 def run_one(item) -> tuple[str, str, str]:

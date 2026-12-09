@@ -33,7 +33,8 @@ def settled_decisions(contributing: str) -> list[str]:
 def agent_problems(agents: str, contributing: str, root: Path) -> list[str]:
     found = [f"AGENTS.md does not repeat the settled decision {d!r}" for d in settled_decisions(contributing) if d not in squash(agents)]
     found += dead_references(agents, root)
-    for need in ("CONTRIBUTING.md", "python tools/trace.py", "Change: <id>", "python tools/sync_docs.py --check", "python tools/mutate.py", "pytest -q"):
+    for need in ("CONTRIBUTING.md", "python tools/trace.py", "Change: <id>", "python tools/sync_docs.py --check", "python tools/mutate.py", "pytest -q",
+                 "three sentences", "docs/data/limits.json", "tests/test_limits.py", "<!-- sync:faq-voice -->", "<!-- sync:limits-agents -->"):
         if need not in agents:
             found.append(f"AGENTS.md does not mention {need!r}")
     return found
@@ -42,7 +43,7 @@ def agent_problems(agents: str, contributing: str, root: Path) -> list[str]:
 def template_problems(template: str, root: Path) -> list[str]:
     found = dead_references(template, root)
     for need in ("- [ ] A test that fails without this change", "pytest -q", "python tools/mutate.py", "python tools/sync_docs.py --check",
-                 "python tools/trace.py", "Change: <id>", "## What I did not verify", "## Who wrote it"):
+                 "python tools/trace.py", "Change: <id>", "## What I did not verify", "## Who wrote it", "three sentences", "docs/data/limits.json"):
         if need not in template:
             found.append(f"the template does not ask for {need!r}")
     return found
@@ -92,6 +93,10 @@ def test_agents_md_notices_a_settled_decision_that_was_added_to_contributing_md(
     lambda t: t.replace("`python tools/sync_docs.py --check`", "`python tools/sync_docs.py --nothing`"),
     lambda t: t.replace("Change: <id>", "Reference: <id>"),
     lambda t: t.replace("`docs/data/tui.json`", "`docs/data/not-there.json`"),
+    lambda t: t.replace("three sentences", "a few words"),
+    lambda t: t.replace("`docs/data/limits.json`", "`docs/data/limits-gone.json`"),
+    lambda t: t.replace("<!-- sync:faq-voice -->", ""),
+    lambda t: t.replace("<!-- sync:limits-agents -->", ""),
 ])
 def test_the_agents_check_notices_a_spoiled_copy(spoil):
     text = AGENTS.read_text(encoding="utf-8")
@@ -105,6 +110,8 @@ def test_the_agents_check_notices_a_spoiled_copy(spoil):
     lambda t: t.replace("## What I did not verify", "## Notes"),
     lambda t: t.replace("`python tools/sync_docs.py --check`", "`python tools/sync_docs.py --nothing`"),
     lambda t: t.replace("Change: <id>", "Reference: <id>"),
+    lambda t: t.replace("three sentences", "a few words"),
+    lambda t: t.replace("`docs/data/limits.json`", "`docs/data/gone.json`"),
 ])
 def test_the_template_check_notices_a_spoiled_copy(spoil):
     text = TEMPLATE.read_text(encoding="utf-8")

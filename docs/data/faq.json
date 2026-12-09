@@ -509,7 +509,8 @@
             "zh": "上百條未測過"
           }
         }
-      ]
+      ],
+      "voice": true
     },
     {
       "id": "vanish",
@@ -577,7 +578,8 @@
             "zh": "關不掉別人的隧道"
           }
         }
-      ]
+      ],
+      "voice": true
     },
     {
       "id": "unsigned",
@@ -617,7 +619,8 @@
             "zh": "徵求 macOS 開發者與測試者"
           }
         }
-      ]
+      ],
+      "voice": true
     },
     {
       "id": "tests",
@@ -637,7 +640,8 @@
             "zh": "UNVERIFIED"
           }
         }
-      ]
+      ],
+      "voice": true
     },
     {
       "id": "ai",
@@ -657,7 +661,8 @@
             "zh": "變異活下來代表測試太鬆"
           }
         }
-      ]
+      ],
+      "voice": true
     },
     {
       "id": "stars",

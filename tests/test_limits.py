@@ -2,7 +2,7 @@
 
 Three kinds of claim live there, and each rests on something different:
   - "cannot": a test in this file, named test_proof_<id>, that fails on the day the limit stops being true. That is the point: the
-    day someone adds the feature, this file breaks, and the list in the README and the website has to be changed with it.
+    day someone adds the feature, this file breaks, and the list in the README, the website and AGENTS.md has to be changed with it.
   - "inherited": Cloudflare's own rule, with where it says so and the month it was read (and the test of what zinc does about it).
   - "unverified": the exact words, in a file, that say nobody has checked. When someone checks, those words go, and the entry with them.
 Every UNVERIFIED marker in zinc/ must be named by an entry, so a new "I wrote this from memory" cannot hide.
@@ -11,6 +11,7 @@ The first half is the proofs. The second half checks the checker: each rule is r
 from __future__ import annotations
 
 import ast
+import copy
 import dataclasses
 import json
 import re
@@ -294,6 +295,14 @@ def test_the_markdown_list_has_the_three_groups_in_order_and_each_way_of_knowing
     assert "2026 年 11 月查證" in sync_docs.md_limits({}, ctx, "zh")
 
 
+def test_the_list_for_agents_has_the_claims_and_their_ids_and_nothing_else(ctx):
+    out = sync_docs.md_limits_agents({}, ctx, "en")
+    for it in LIMITS["items"]:
+        assert f"**{it['title']['en']}.** {it['text']['en']} (`{it['id']}`)" in out
+    assert "A test fails" not in out and "checked" not in out.split("(`")[0]
+    assert not CJK.search(out)
+
+
 def test_the_website_list_has_one_closed_question_per_claim_in_both_languages(ctx):
     out = sync_docs.html_limits(LIMITS, ctx)
     assert out.count('<details class="qa"') == out.count("</details>") == len(LIMITS["items"])
@@ -310,3 +319,25 @@ def test_a_month_is_written_out_in_each_language():
     assert sync_docs.checked_in("2026-11", "en") == "November 2026"
     assert sync_docs.checked_in("2027-01", "en") == "January 2027"
     assert sync_docs.checked_in("2026-02", "zh") == "2026 年 2 月"
+
+
+# ================================================================================ the examples AGENTS.md quotes
+def test_exactly_five_answers_are_marked_as_the_voice_and_agents_md_quotes_them(ctx):
+    marked = [i for i in ctx["faq"]["items"] if i.get("voice") is True]
+    assert len(marked) == sync_docs.VOICE_COUNT == 5
+    out = sync_docs.md_faq_voice({}, ctx, "en")
+    assert out.count("\n\n> **") + 1 == 5
+    for i in marked:
+        assert sync_docs.fill(i["q"]["en"], "en", ctx) in out
+    assert "{tests}" not in out and "{mutants}" not in out, "a placeholder was left in the examples"
+
+
+def test_the_marking_of_the_voice_examples_is_checked():
+    faq = sync_docs.load_faq(ROOT)
+    assert [p for p in sync_docs.validate_faq(faq, ROOT) if "voice" in p] == []
+    fewer = copy.deepcopy(faq)
+    next(i for i in fewer["items"] if i.get("voice")).pop("voice")
+    assert any("exactly 5 questions" in p for p in sync_docs.validate_faq(fewer, ROOT))
+    odd = copy.deepcopy(faq)
+    odd["items"][0]["voice"] = "yes"
+    assert any(".voice: true or false" in p for p in sync_docs.validate_faq(odd, ROOT))

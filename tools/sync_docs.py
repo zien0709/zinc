@@ -25,6 +25,7 @@ Where each fact comes from (so there is exactly one place to change it):
       document each one points to) ......................... docs/data/faq.json  (every pointer is checked against the real document)
     what zinc does not do, what it inherits from Cloudflare,
       what nobody has checked ............................... docs/data/limits.json  (every claim has to name its proof, and the proof is looked for)
+    the five answers AGENTS.md gives as examples of the voice  docs/data/faq.json  (the items marked "voice": true)
     the number of GitHub stars ................................ nowhere in the repository: the page fills it in from data/site.json
 
 Standard library only, and it runs on every Python zinc supports (no tomllib: the few pyproject fields it needs are read with
@@ -424,6 +425,7 @@ HEADING = re.compile(r"^(#{1,6})[ \t]+(.+?)[ \t]*$")
 PAGE_REF = re.compile(r"^page:([a-z][a-z0-9-]*)$")
 DOC_FILE = re.compile(r"^[A-Za-z0-9._-]+\.md$")
 FQA_LABELS = {"en": "Details:", "zh": "詳細請看："}
+VOICE_COUNT = 5                                      # how many answers AGENTS.md quotes
 
 
 def load_faq(root: Path) -> dict[str, Any]:
@@ -502,6 +504,10 @@ def validate_faq(faq: Any, root: Optional[Path] = None) -> list[str]:
         seen.add(ident)
         _pair(f"items.{ident}.q", item.get("q"), errors, allowed=without_stars)
         _pair(f"items.{ident}.a", item.get("a"), errors, allowed=with_stars)
+        if "voice" in item and not isinstance(item["voice"], bool):
+            errors.append(f"items.{ident}.voice: true or false")
+        if item.get("voice") is True and isinstance(item.get("a"), dict) and "{stars}" in str(item["a"].get("en", "")):
+            errors.append(f"items.{ident}: a question that AGENTS.md quotes cannot use {{stars}}, which only the website's script can fill in")
         see = item.get("see", [])
         if not isinstance(see, list):
             errors.append(f"items.{ident}.see: must be a list")
@@ -528,6 +534,9 @@ def validate_faq(faq: Any, root: Optional[Path] = None) -> list[str]:
             if quote is not None and (not isinstance(quote, dict) or set(quote) != set(LANGS)
                                       or not all(isinstance(v, str) and v.strip() for v in quote.values())):
                 errors.append(f"{where}.quote: needs a non-empty text for each of {list(LANGS)}")
+    voices = [i["id"] for i in items if isinstance(i, dict) and i.get("voice") is True]
+    if len(voices) != VOICE_COUNT:
+        errors.append(f"items: exactly {VOICE_COUNT} questions are marked \"voice\": true (AGENTS.md shows them as the examples of how the project sounds), found {len(voices)}")
     for ident in sorted(set(docs) - used_docs):
         errors.append(f"docs.{ident}: no question uses it")
     for ident in sorted(set(pages) - used_pages):
@@ -793,6 +802,22 @@ def md_limits(project: dict[str, Any], ctx: dict[str, Any], lang: str) -> str:
     return "\n\n".join(out)
 
 
+def md_limits_agents(project: dict[str, Any], ctx: dict[str, Any], lang: str) -> str:
+    """The same list for an agent: no way of knowing, just the claim and its id, so the entry can be found in limits.json."""
+    limits, out = ctx["limits"], []
+    for kind in LIMIT_KINDS:
+        items = [i for i in limits["items"] if i["kind"] == kind]
+        if items:
+            out.append(f"**{limits['kinds'][kind]['title']['en']}.**")
+            out.append("\n".join(f"- **{i['title']['en']}.** {i['text']['en']} (`{i['id']}`)" for i in items))
+    return "\n\n".join(out)
+
+
+def md_faq_voice(project: dict[str, Any], ctx: dict[str, Any], lang: str) -> str:
+    """The answers marked "voice" in faq.json, as quotations, so an agent reads how the project sounds from the current text."""
+    return "\n\n".join(f"> **{fill(i['q']['en'], 'en', ctx)}** {fill(i['a']['en'], 'en', ctx)}" for i in ctx["faq"]["items"] if i.get("voice") is True)
+
+
 def html_limits(limits: dict[str, Any], ctx: dict[str, Any]) -> str:
     out = ['<div class="faq limits">']
     for kind in LIMIT_KINDS:
@@ -825,6 +850,7 @@ def targets(project: dict[str, Any]) -> list[Target]:
         Target("README.md", "md", "en", README_INLINE, ("capabilities", "stack", "limits")),
         Target("README.zh-Hant.md", "md", "zh", README_INLINE, ("capabilities", "stack", "limits")),
         Target("CONTRIBUTING.md", "md", "en", ("python-floor",)),
+        Target("AGENTS.md", "md", "en", (), ("limits-agents", "faq-voice")),
         Target("docs/index.html", "html", None, ("python-floor", "settings", "token-default", "token-min", "token-max", "tui-version"), ("capabilities", "stack", "fqa", "keys", "limits") + highlights),
     ]
 
@@ -851,7 +877,8 @@ def find_regions(text: str, path: str) -> list[tuple[str, int, int, int, int]]:
 
 def render_block(target: Target, name: str, project: dict[str, Any], ctx: dict[str, Any], indent: str) -> str:
     if target.kind == "md":
-        body = {"capabilities": md_capabilities, "stack": md_stack, "limits": md_limits}[name](project, ctx, target.lang or "en")
+        body = {"capabilities": md_capabilities, "stack": md_stack, "limits": md_limits, "limits-agents": md_limits_agents,
+                "faq-voice": md_faq_voice}[name](project, ctx, target.lang or "en")
         return f"\n\n{body}\n\n"
     if name == "capabilities":
         body = html_capabilities(project, ctx)
