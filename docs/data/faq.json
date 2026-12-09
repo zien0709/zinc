@@ -308,8 +308,8 @@
         "zh": "可以把一條 zinc 連結指到另一條 zinc 連結嗎？"
       },
       "a": {
-        "en": "Not by default. A target that is itself a `trycloudflare.com` address is blocked by the built-in `tunnel_loop` check: chained tunnels can loop, every extra tunnel is one more thing that can drop (Quick Tunnels have no uptime guarantee), and the address shown to the visitor would be another tunnel instead of where they are really going. It is one of the built-in checks, so you can switch it off with the `l0_off` setting, but we have never tested a chain, so you would be on your own. For one link with several destinations, use routing or the `door` gate instead.",
-        "zh": "預設不行。目標本身如果是 `trycloudflare.com` 網址，會被內建的 `tunnel_loop` 檢查擋下來：疊起來的隧道可能繞圈、每多一條隧道就多一個隨時會斷的環節（Quick Tunnel 不保證可用時間），而且訪客看到的會是另一個隧道網址，不是他真正要去的地方。它是內建檢查之一，可以用 `l0_off` 設定關掉，但我們從沒測過串起來的情況，後果自負。想要一條連結去很多地方，請用分流或 `door` 玩法。"
+        "en": "Not seamlessly. A target that is itself a `trycloudflare.com` address is flagged by the built-in `tunnel_loop` check: chained tunnels can loop, every extra tunnel is one more thing that can drop (Quick Tunnels have no uptime guarantee), and the address shown to the visitor would be another tunnel instead of where they are really going. The visitor gets the confirmation page and has to press through it. Switching the check off with the `l0_off` setting only quietens your own screen; the confirmation page stays, and we have never tested a real chain of tunnels, so you would be on your own. For one link with several destinations, use routing or the `door` gate instead.",
+        "zh": "沒辦法無縫串起來。目標本身如果是 `trycloudflare.com` 網址，會被內建的 `tunnel_loop` 檢查標出來：疊起來的隧道可能繞圈、每多一條隧道就多一個隨時會斷的環節（Quick Tunnel 不保證可用時間），而且訪客看到的會是另一個隧道網址，不是他真正要去的地方。訪客會先看到確認頁，得自己按下去才會過去。用 `l0_off` 設定把這項檢查關掉，只會讓你自己的畫面安靜一點；確認頁還是在，而且我們從沒實測過真的隧道串接，後果自負。想要一條連結去很多地方，請用分流或 `door` 玩法。"
       },
       "see": []
     },

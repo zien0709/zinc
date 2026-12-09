@@ -1111,10 +1111,10 @@ python -m zinc</code>
         <summary><span lang="en">Can a link point at another zinc link?</span><span lang="zh-Hant">可以把一條 zinc 連結指到另一條 zinc 連結嗎？</span></summary>
         <div class="qa-body">
           <div lang="en">
-            <p>Not by default. A target that is itself a <code>trycloudflare.com</code> address is blocked by the built-in <code>tunnel_loop</code> check: chained tunnels can loop, every extra tunnel is one more thing that can drop (Quick Tunnels have no uptime guarantee), and the address shown to the visitor would be another tunnel instead of where they are really going. It is one of the built-in checks, so you can switch it off with the <code>l0_off</code> setting, but we have never tested a chain, so you would be on your own. For one link with several destinations, use routing or the <code>door</code> gate instead.</p>
+            <p>Not seamlessly. A target that is itself a <code>trycloudflare.com</code> address is flagged by the built-in <code>tunnel_loop</code> check: chained tunnels can loop, every extra tunnel is one more thing that can drop (Quick Tunnels have no uptime guarantee), and the address shown to the visitor would be another tunnel instead of where they are really going. The visitor gets the confirmation page and has to press through it. Switching the check off with the <code>l0_off</code> setting only quietens your own screen; the confirmation page stays, and we have never tested a real chain of tunnels, so you would be on your own. For one link with several destinations, use routing or the <code>door</code> gate instead.</p>
           </div>
           <div lang="zh-Hant">
-            <p>預設不行。目標本身如果是 <code>trycloudflare.com</code> 網址，會被內建的 <code>tunnel_loop</code> 檢查擋下來：疊起來的隧道可能繞圈、每多一條隧道就多一個隨時會斷的環節（Quick Tunnel 不保證可用時間），而且訪客看到的會是另一個隧道網址，不是他真正要去的地方。它是內建檢查之一，可以用 <code>l0_off</code> 設定關掉，但我們從沒測過串起來的情況，後果自負。想要一條連結去很多地方，請用分流或 <code>door</code> 玩法。</p>
+            <p>沒辦法無縫串起來。目標本身如果是 <code>trycloudflare.com</code> 網址，會被內建的 <code>tunnel_loop</code> 檢查標出來：疊起來的隧道可能繞圈、每多一條隧道就多一個隨時會斷的環節（Quick Tunnel 不保證可用時間），而且訪客看到的會是另一個隧道網址，不是他真正要去的地方。訪客會先看到確認頁，得自己按下去才會過去。用 <code>l0_off</code> 設定把這項檢查關掉，只會讓你自己的畫面安靜一點；確認頁還是在，而且我們從沒實測過真的隧道串接，後果自負。想要一條連結去很多地方，請用分流或 <code>door</code> 玩法。</p>
           </div>
         </div>
       </details>
