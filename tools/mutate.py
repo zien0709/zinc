@@ -643,6 +643,13 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ('GF11', 'tools/ci_plan.py', '"linux": ("ubuntu-22.04", "linux-x64", ""),', '"linux": ("ubuntu-latest", "linux-x64", ""),', 'the Linux program is built on whatever ubuntu-latest is this month', GLIBCF),
     ('GF12', 'packaging/deb/control', 'Depends: libc6 (>= 2.35)', 'Depends: libc6 (>= 2.34)', 'the package promises an older glibc than the program is checked against', GLIBCF),
     ('GF13', 'packaging/deb/control', 'single executable that carries its own Python', 'single statically-linked binary that carries its own Python', 'the package calls a frozen program static again', GLIBCF),
+    ('DV1', 'tools/ci_plan.py', 'f"{found[\'base\']}~{found[\'kind\']}.{found[\'n\']}"', 'f"{found[\'base\']}-{found[\'kind\']}.{found[\'n\']}"', 'a pre-release .deb gets a hyphen, so it sorts after the release it leads to', ["tests/test_release_tag.py"]),
+    ('DV2', 'tools/ci_plan.py', 'f"{found[\'base\']}~{found[\'kind\']}.{found[\'n\']}"', 'f"{found[\'base\']}+{found[\'kind\']}.{found[\'n\']}"', 'a pre-release .deb gets a plus, which also sorts after the release', ["tests/test_release_tag.py"]),
+    ('DV3', 'tools/ci_plan.py', 'f"{found[\'base\']}~{found[\'kind\']}.{found[\'n\']}"', 'f"{found[\'base\']}~{found[\'kind\']}"', 'beta 1 and beta 2 get the same package version', ["tests/test_release_tag.py"]),
+    ('DV4', 'tools/ci_plan.py', 'return found["base"] if not found["kind"] else', 'return found["base"] if found["kind"] else', 'a final release gets a tilde and a pre-release does not', ["tests/test_release_tag.py"]),
+    ('DV5', 'tools/ci_plan.py', '    found = RELEASE_TAG.fullmatch(tag)\n    if not found:\n        raise SystemExit(f"{tag!r} is not a release tag: write v1.2.3, or v1.2.3-rc.1 (also -beta.1, -alpha.1) for a pre-release.")\n    return found["base"]', '    found = RELEASE_TAG.fullmatch(tag)\n    if False:\n        raise SystemExit(f"{tag!r} is not a release tag: write v1.2.3, or v1.2.3-rc.1 (also -beta.1, -alpha.1) for a pre-release.")\n    return found["base"]', 'a name that is not a release tag crashes instead of being refused', ["tests/test_release_tag.py"]),
+    ('DV6', 'tools/ci_plan.py', 'if argv[:1] == ["--deb-version"]:', 'if argv[:1] == ["--debversion"]:', "the release job's command is gone", ["tests/test_release_tag.py"]),
+    ('DV7', 'tools/ci_plan.py', 'if argv[:1] in (["--help"], ["-h"]):', 'if argv[:1] in (["--hlp"], ["-h"]):', 'asking for help runs the planner instead', ["tests/test_release_tag.py"]),
 ]
 
 

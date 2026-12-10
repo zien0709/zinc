@@ -160,3 +160,92 @@ def test_the_check_can_be_run_by_hand_before_pushing_a_tag(tmp_path):
     assert spelled_wrong.returncode == 1 and NOT_A_TAG in spelled_wrong.stderr
     usage = by_hand("--check-tag", cwd=tmp_path)
     assert usage.returncode == 1 and "usage" in usage.stderr
+
+
+
+# ---- the Debian package version: a pre-release must sort BEFORE the release it leads to, or apt never upgrades from it ----------------
+
+def _order(ch: str) -> int:
+    """dpkg's character order inside a version: `~` before everything, even the end; then letters; then everything else."""
+    if ch == "~":
+        return -1
+    if ch.isalpha():
+        return ord(ch)
+    return ord(ch) + 256
+
+
+def dpkg_compare(a: str, b: str) -> int:
+    """Debian's version comparison (deb-version(7)), for versions without an epoch: <0, 0, >0. The revision after the LAST hyphen is compared second."""
+    def split(v: str) -> tuple[str, str]:
+        return (v.rsplit("-", 1) if "-" in v else (v, "0"))[0], (v.rsplit("-", 1)[1] if "-" in v else "0")
+
+    def part(x: str, y: str) -> int:
+        while x or y:
+            nx = ny = ""
+            while x and not x[0].isdigit() or y and not y[0].isdigit():
+                cx = _order(x[0]) if x and not x[0].isdigit() else 0
+                cy = _order(y[0]) if y and not y[0].isdigit() else 0
+                if cx != cy:
+                    return cx - cy
+                x, y = x[1:] if x and not x[0].isdigit() else x, y[1:] if y and not y[0].isdigit() else y
+            while x and x[0] == "0":
+                x = x[1:]
+            while y and y[0] == "0":
+                y = y[1:]
+            while x and x[0].isdigit():
+                nx, x = nx + x[0], x[1:]
+            while y and y[0].isdigit():
+                ny, y = ny + y[0], y[1:]
+            if int(nx or 0) != int(ny or 0):
+                return int(nx or 0) - int(ny or 0)
+        return 0
+
+    (ua, ra), (ub, rb) = split(a), split(b)
+    return part(ua, ub) or part(ra, rb)
+
+
+def test_the_comparison_used_here_agrees_with_dpkg_where_dpkg_is_installed():
+    import shutil
+    if not shutil.which("dpkg"):
+        pytest.skip("dpkg is not installed here; the comparison above is checked against known orders instead")
+    pairs = [("0.2.0-beta.1", "0.2.0"), ("0.2.0~beta.1", "0.2.0"), ("0.2.0~beta.1", "0.2.0~rc.1"), ("0.2.0~rc.2", "0.2.0~rc.10"), ("0.1.2", "0.2.0~alpha.1")]
+    for a, b in pairs:
+        real = subprocess.run(["dpkg", "--compare-versions", a, "lt", b]).returncode == 0
+        assert real == (dpkg_compare(a, b) < 0), (a, b)
+
+
+@pytest.mark.parametrize("tag, deb", [("v0.2.0", "0.2.0"), ("v0.2.0-beta.1", "0.2.0~beta.1"), ("v0.2.0-rc.12", "0.2.0~rc.12"),
+                                      ("v0.3.0-alpha.2", "0.3.0~alpha.2"), ("v10.20.30", "10.20.30")])
+def test_the_debian_version_names_the_tag_and_turns_a_pre_release_dash_into_a_tilde(tag, deb):
+    assert ci_plan.deb_version(tag) == deb
+
+
+def test_a_pre_release_package_sorts_before_its_release_and_after_the_one_before_it():
+    order = [ci_plan.deb_version(t) for t in ("v0.1.2", "v0.2.0-alpha.1", "v0.2.0-beta.1", "v0.2.0-beta.2", "v0.2.0-rc.1", "v0.2.0-rc.2", "v0.2.0", "v0.2.1-beta.1", "v0.2.1")]
+    for older, newer in zip(order, order[1:]):
+        assert dpkg_compare(older, newer) < 0 < dpkg_compare(newer, older), f"{older} must sort before {newer}"
+
+
+def test_the_plain_dash_would_have_been_wrong_and_this_is_why_the_helper_exists():
+    assert dpkg_compare("0.2.0-beta.1", "0.2.0") > 0, "a hyphen makes the beta NEWER than the release: apt would never upgrade from it"
+    assert dpkg_compare("0.2.0+beta.1", "0.2.0") > 0
+
+
+def test_a_tag_that_is_not_a_release_tag_gets_no_package_version():
+    for bad in ("0.2.0", "v0.2", "v0.2.0-final", "v0.2.0-rc1", ""):
+        with pytest.raises(SystemExit, match="not a release tag"):
+            ci_plan.deb_version(bad)
+
+
+def test_the_command_line_prints_the_debian_version_for_the_release_job():
+    ok = subprocess.run([sys.executable, str(ROOT / "tools" / "ci_plan.py"), "--deb-version", "v0.2.0-beta.1"], capture_output=True, text=True, encoding="utf-8", timeout=30)
+    assert ok.returncode == 0 and ok.stdout.strip() == "0.2.0~beta.1"
+    bad = subprocess.run([sys.executable, str(ROOT / "tools" / "ci_plan.py"), "--deb-version", "main"], capture_output=True, text=True, encoding="utf-8", timeout=30)
+    assert bad.returncode != 0 and "not a release tag" in bad.stderr
+    assert subprocess.run([sys.executable, str(ROOT / "tools" / "ci_plan.py"), "--deb-version"], capture_output=True, text=True, encoding="utf-8", timeout=30).returncode != 0
+
+
+def test_help_lists_what_the_command_line_understands_and_does_not_plan_a_run():
+    out = subprocess.run([sys.executable, str(ROOT / "tools" / "ci_plan.py"), "--help"], capture_output=True, text=True, encoding="utf-8", timeout=30)
+    assert out.returncode == 0 and "--check-tag" in out.stdout and "--deb-version" in out.stdout
+    assert "test_matrix" not in out.stdout, "--help must not run the planner"

@@ -81,6 +81,17 @@ def tag_for(version: str) -> str | None:
     return "v" + found.group(1) + (f"-{kinds[found.group(2)]}.{found.group(3)}" if found.group(2) else "")
 
 
+def deb_version(tag: str) -> str:
+    """The Debian package version for a release tag: v0.2.0 -> 0.2.0, v0.2.0-beta.1 -> 0.2.0~beta.1.
+
+    In Debian's ordering a hyphen starts the packaging revision, so 0.2.0-beta.1 sorts AFTER 0.2.0 and apt would never move anyone from the
+    beta to the release. A tilde sorts before everything, even before nothing, which is what a pre-release means: 0.2.0~beta.1 < 0.2.0~rc.1 < 0.2.0."""
+    found = RELEASE_TAG.fullmatch(tag)
+    if not found:
+        raise SystemExit(f"{tag!r} is not a release tag: write v1.2.3, or v1.2.3-rc.1 (also -beta.1, -alpha.1) for a pre-release.")
+    return found["base"] if not found["kind"] else f"{found['base']}~{found['kind']}.{found['n']}"
+
+
 def parse_skip(text: str | None) -> list[str]:
     """`"mutation, macos"` -> ["mutation", "macos"]; a typo is an error, never a silently ignored word."""
     words = [w.strip().lower() for w in (text or "").replace(";", ",").replace(" ", ",").split(",") if w.strip()]
@@ -189,8 +200,17 @@ def write_outputs(result: dict[str, object], path: str | None) -> None:
         sys.stdout.write(out)
 
 
+USAGE = """usage: ci_plan.py                      plan a run from the environment (REF, EVENT, ...), as the workflow's first job does
+       ci_plan.py --check-tag TAG       exit 1 with a sentence if TAG does not name the version in zinc/__init__.py
+       ci_plan.py --deb-version TAG     print the Debian package version for a release tag (v0.2.0-beta.1 -> 0.2.0~beta.1)
+"""
+
+
 def main(argv: list[str] | None = None) -> None:
     argv = argv or []
+    if argv[:1] in (["--help"], ["-h"]):
+        print(USAGE)
+        return
     if argv[:1] == ["--check-tag"]:                                   # by hand, before pushing a tag
         if len(argv) != 2:
             raise SystemExit("usage: python tools/ci_plan.py --check-tag v1.2.3")
@@ -198,6 +218,11 @@ def main(argv: list[str] | None = None) -> None:
         if problem:
             raise SystemExit(problem)
         print(f"ok: {argv[1]} matches __version__ {read_version()}")
+        return
+    if argv[:1] == ["--deb-version"]:                                 # the release job names the .deb with this
+        if len(argv) != 2:
+            raise SystemExit("usage: python tools/ci_plan.py --deb-version v1.2.3")
+        print(deb_version(argv[1]))
         return
     env = dict(os.environ)
     release = env.get("REF", "").startswith("refs/tags/v")

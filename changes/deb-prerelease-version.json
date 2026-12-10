@@ -1,0 +1,54 @@
+{
+  "id": "deb-prerelease-version",
+  "title": "A pre-release .deb gets a version that sorts before the release it leads to",
+  "kind": "fix",
+  "why": "The release job named the package's version after the tag with the leading v removed, so v0.2.0-beta.1 became 0.2.0-beta.1. In Debian's ordering a hyphen begins the packaging revision, so that string sorts after 0.2.0 (checked with dpkg --compare-versions 0.2.0-beta.1 gt 0.2.0: true): anyone who installed the beta would never be offered the release by apt. ci_plan.deb_version writes it with a tilde, 0.2.0~beta.1, which sorts before 0.2.0 and after 0.1.2. A .deb built with that version string (dpkg-deb 1.22.6) carries Version: 0.2.0~beta.1.",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "The Debian version of a release tag is the tag without its v, with a pre-release's dash and number written as ~kind.number: v0.2.0 is 0.2.0 and v0.2.0-beta.1 is 0.2.0~beta.1.",
+      "tests": [
+        "tests/test_release_tag.py::test_the_debian_version_names_the_tag_and_turns_a_pre_release_dash_into_a_tilde"
+      ],
+      "mutants": [
+        "DV1",
+        "DV2",
+        "DV3",
+        "DV4"
+      ]
+    },
+    {
+      "id": "c2",
+      "text": "Every pre-release package sorts before the release it leads to and after the release before it, in Debian's own ordering, which the test checks against dpkg where dpkg is installed; the plain hyphen is shown to get this wrong.",
+      "tests": [
+        "tests/test_release_tag.py::test_a_pre_release_package_sorts_before_its_release_and_after_the_one_before_it",
+        "tests/test_release_tag.py::test_the_plain_dash_would_have_been_wrong_and_this_is_why_the_helper_exists",
+        "tests/test_release_tag.py::test_the_comparison_used_here_agrees_with_dpkg_where_dpkg_is_installed"
+      ],
+      "mutants": [
+        "DV1",
+        "DV2",
+        "DV3"
+      ]
+    },
+    {
+      "id": "c3",
+      "text": "A name that is not a release tag gets no package version, and `python tools/ci_plan.py --deb-version TAG` prints it for the release job; `--help` lists the command line, which the workflow tests read to check every flag the workflow passes.",
+      "tests": [
+        "tests/test_release_tag.py::test_a_tag_that_is_not_a_release_tag_gets_no_package_version",
+        "tests/test_release_tag.py::test_the_command_line_prints_the_debian_version_for_the_release_job",
+        "tests/test_release_tag.py::test_help_lists_what_the_command_line_understands_and_does_not_plan_a_run"
+      ],
+      "mutants": [
+        "DV5",
+        "DV6",
+        "DV7"
+      ]
+    }
+  ],
+  "limits": [
+    "The release job does not call --deb-version until the workflow change that makes it do so is applied; it comes as a diff, so until then the job still writes the hyphen form.",
+    "The file name of the .deb keeps the tag's own spelling (zinc_0.2.0-beta.1_amd64.deb) on purpose: only the version inside the package changes. Whether GitHub keeps a tilde in an asset name was not checked.",
+    "The comparison in the test re-implements deb-version(7) for versions without an epoch; where dpkg is not installed the test that checks it against dpkg is skipped."
+  ]
+}

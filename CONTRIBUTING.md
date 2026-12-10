@@ -353,6 +353,9 @@ are about to push:
 The release workflow runs the same check before it builds anything and stops with a message when they disagree, because the
 wheel and the PyPI upload take their version from `__version__`, not from the tag. A pre-release is tagged `v0.2.0-rc.1` (also
 `-beta.1`, `-alpha.1`; Python writes that version `0.2.0rc1`). Keep the dash: it is what makes the GitHub release a pre-release.
+The `.deb` inside it is named after the tag (`zinc_0.2.0-rc.1_amd64.deb`) but its own version is `0.2.0~rc.1`, made by
+`python tools/ci_plan.py --deb-version v0.2.0-rc.1`: in Debian's ordering a hyphen would make the pre-release sort *after* `0.2.0`, and apt would
+never upgrade anyone from it; a tilde sorts before it.
 
 ### Version numbers
 
