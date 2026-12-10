@@ -43,6 +43,7 @@ PARALLEL = ["tests/test_parallel.py"]                         # the suite may ru
 DEFER = ["tests/test_site.py::test_the_try_it_script_waits_for_the_page_and_the_three_that_decide_what_it_looks_like_do_not",
          "tests/test_site_browser.py::test_the_first_paint_is_already_in_the_visitors_language_and_theme_even_when_script_js_is_slow"]     # which scripts may wait for the page
 TRACE = ["tests/test_trace.py"]                                  # the judge of commits and change records, against throw-away git repositories
+GLIBC = ["tests/test_linux_glibc.py"]                                # the warning about v0.1.2's Linux files, held to the link it is about
 WEIGHT = ["tests/test_weight.py"]                                    # what a visitor downloads to open the website, against its budget
 
 # (id, file, old, new, what a good test suite would say, test files)
@@ -622,6 +623,12 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ('WB12', 'docs/data/faq.json', '250 KB or the Chinese one passes 550 KB', '200 KB or the Chinese one passes 550 KB', 'the English answer quotes a different budget than the build enforces', WEIGHT),
     ('WB13', 'docs/data/faq.json', '英文頁超過 250 KB、或中文頁超過 550 KB', '英文頁超過 250 KB、或中文頁超過 500 KB', 'the Chinese answer quotes a different budget than the build enforces', WEIGHT),
     ('WB14', 'docs/data/faq.json', 'is another 270 KB or so.', 'is another 70 KB or so.', 'the answer undersells the Chinese font', WEIGHT),
+    ('GL1', 'README.md', '(`ldd --version`)', '(`uname -r`)', 'the English README loses its glibc warning while it still links v0.1.2', GLIBC),
+    ('GL2', 'README.zh-Hant.md', '（`ldd --version`）', '（`uname -r`）', 'the Chinese README loses its glibc warning while it still links v0.1.2', GLIBC),
+    ('GL3', 'docs/index.html', 'Check yours with <code>ldd --version</code>', 'Check yours with <code>uname -r</code>', "the website's Linux panel loses the warning", GLIBC),
+    ('GL4', 'docs/data/channels.json', 'needs glibc 2.38 to 2.42 and does not run', 'needs a recent glibc and does not run', "the .deb channel's note loses the numbers", GLIBC),
+    ('GL5', 'README.md', 'releases/download/v0.1.2/', 'releases/download/v0.2.0/', 'the install section moves to a new release and the warning stays behind', GLIBC),
+    ('GL6', 'README.md', 'and was not tried.', 'and was tried.', 'the warning claims Ubuntu 22.04 was run', GLIBC),
 ]
 
 

@@ -66,6 +66,11 @@ The executables are unsigned: Windows SmartScreen says "unknown publisher" (More
 `xattr -d com.apple.quarantine ./zinc-macos-arm64`; on Linux/macOS `chmod +x` it first. Each release lists SHA-256
 checksums (`SHA256SUMS.txt`).
 
+> **Linux, v0.1.2: check your glibc first (`ldd --version`).** The v0.1.2 executable was built on a machine with glibc 2.42, and the libraries inside it
+> ask for that: 2.38 for some, 2.42 for the two that handle the terminal. On Ubuntu 24.04 (glibc 2.39) `zinc --version` works and the dashboard then
+> fails to open (tried). Ubuntu 22.04 has glibc 2.35, which is older still, and was not tried. On Linux use Option 1 until a release is built on an older
+> system. *Found by taking the executable apart and running it; the cause is the build machine, which GitHub's `ubuntu-latest` moved to Ubuntu 26.04.*
+
 ### Option 3: Debian/Ubuntu (.deb)
 
 ```bash
@@ -73,6 +78,8 @@ wget https://github.com/zien0709/zinc/releases/download/v0.1.2/zinc_0.1.2_amd64.
 sudo dpkg -i zinc_0.1.2_amd64.deb
 zinc
 ```
+
+This package holds the same executable, so the glibc warning under Option 2 applies to it too, and the `libc6 (>= 2.34)` it declares is wrong for v0.1.2. On Ubuntu 22.04 and 24.04 use Option 1.
 
 ### Option 4: winget (Windows)
 
@@ -212,8 +219,8 @@ fine; hundreds is untested.
 
 | | Status |
 |---|---|
-| Linux, Python <!-- sync:pythons-slash -->3.10 / 3.11 / 3.12 / 3.13<!-- /sync:pythons-slash --> | The whole automated suite (<!-- sync:tests -->1028<!-- /sync:tests --> test functions, mutation-checked) passes on each. Also passes on the declared minimum dependency versions (<!-- sync:deps-min -->aiohttp 3.14.4, Textual 4.0.0, Rich 13.9.4, segno 1.6.1<!-- /sync:deps-min -->) on <!-- sync:python-floor-job -->3.13<!-- /sync:python-floor-job -->. |
-| Windows, macOS | Pure-Python code, no OS-specific calls except the config path and file permissions. The author has run zinc, and the full test suite, by hand on a Windows PC. **No one has reported running it on a Mac yet, so macOS developers and testers are wanted:** try it and tell us what happened, or send a pull request. The CI is set up to run the test suite (<!-- sync:tests -->1028<!-- /sync:tests --> test functions) on windows-latest (Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->) and macos-latest (Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->) on every tag release, and to build and smoke-test each platform's own binary. |
+| Linux, Python <!-- sync:pythons-slash -->3.10 / 3.11 / 3.12 / 3.13<!-- /sync:pythons-slash --> | The whole automated suite (<!-- sync:tests -->1031<!-- /sync:tests --> test functions, mutation-checked) passes on each. Also passes on the declared minimum dependency versions (<!-- sync:deps-min -->aiohttp 3.14.4, Textual 4.0.0, Rich 13.9.4, segno 1.6.1<!-- /sync:deps-min -->) on <!-- sync:python-floor-job -->3.13<!-- /sync:python-floor-job -->. |
+| Windows, macOS | Pure-Python code, no OS-specific calls except the config path and file permissions. The author has run zinc, and the full test suite, by hand on a Windows PC. **No one has reported running it on a Mac yet, so macOS developers and testers are wanted:** try it and tell us what happened, or send a pull request. The CI is set up to run the test suite (<!-- sync:tests -->1031<!-- /sync:tests --> test functions) on windows-latest (Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->) and macos-latest (Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->) on every tag release, and to build and smoke-test each platform's own binary. |
 | Real `cloudflared` | The tunnel handling is tested against a faithful fake. By hand, the author has confirmed that real quick tunnels do pass the visitor's country (`CF-IPCountry`). Not checked against the real thing: the Protected Quick Tunnels recipe above, and hundreds of tunnels at once. |
 | VirusTotal / Safe Browsing / URLhaus | Tested against fakes. URLhaus's endpoint and field names are from memory and flagged `UNVERIFIED` in the code. |
 | Locale rule table (google / youtube / microsoft / wikipedia / apple) | From memory, marked `UNVERIFIED_RULES`; the target's own `hreflang` is always tried first. |
@@ -345,13 +352,13 @@ The list above, the one on the [website](https://zien0709.github.io/zinc/#can) a
 
 ```bash
 pip install -e ".[dev]"
-pytest -q                       # <!-- sync:tests -->1028<!-- /sync:tests --> test functions
+pytest -q                       # <!-- sync:tests -->1031<!-- /sync:tests --> test functions
 pytest -q -n 2 --dist loadscope # the same on two workers (pytest-xdist): about twice as fast on two cores
 python tools/mutate.py          # break the code on purpose, one change at a time; every mutant must be caught
 python tools/mutate.py --list
 ```
 
-`tools/mutate.py` applies <!-- sync:mutants -->513<!-- /sync:mutants --> small deliberate bugs (an off-by-one here, a missing escape there, a loosened workflow
+`tools/mutate.py` applies <!-- sync:mutants -->519<!-- /sync:mutants --> small deliberate bugs (an off-by-one here, a missing escape there, a loosened workflow
 gate) in throw-away copies and requires the tests to fail for each one. A "SURVIVED" line means a behaviour nobody was checking.
 
 ## Responsible use
@@ -366,7 +373,7 @@ zinc is for sharing your own work with people you know: a prototype, a file, a p
 
 zinc was built with Claude. The author set the constraints (free, no account, self-hostable, nothing the browser has to trust), the taste and the final say; Claude wrote the code.
 
-What makes that believable is the checking, not anyone's word: <!-- sync:tests -->1028<!-- /sync:tests --> test functions, plus <!-- sync:mutants -->513<!-- /sync:mutants --> deliberate bugs that `tools/mutate.py` plants one at a time to see whether a test notices. A mutant that survives means a weak test, so each one is either fixed with a better test or removed with a comment saying why it changes nothing. AI-written code gets less trust here, not more: whatever we could not run is labelled `UNVERIFIED` instead of assumed.
+What makes that believable is the checking, not anyone's word: <!-- sync:tests -->1031<!-- /sync:tests --> test functions, plus <!-- sync:mutants -->519<!-- /sync:mutants --> deliberate bugs that `tools/mutate.py` plants one at a time to see whether a test notices. A mutant that survives means a weak test, so each one is either fixed with a better test or removed with a comment saying why it changes nothing. AI-written code gets less trust here, not more: whatever we could not run is labelled `UNVERIFIED` instead of assumed.
 
 ## License
 

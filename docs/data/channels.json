@@ -25,8 +25,8 @@
         "zh": ".deb 套件正在製作中。某個版本附上它之後，會出現在「下載」那一節。"
       },
       "note": {
-        "en": "Installs zinc itself. It does not install cloudflared; do that first.",
-        "zh": "只會裝 zinc 本身，不會幫你裝 cloudflared，請先裝好它。"
+        "en": "Installs zinc itself. It does not install cloudflared; do that first. v0.1.2's package needs glibc 2.38 to 2.42 and does not run on Ubuntu 22.04 or 24.04: use pipx there.",
+        "zh": "只會裝 zinc 本身，不會幫你裝 cloudflared，請先裝好它。 v0.1.2 的套件需要 glibc 2.38 到 2.42，在 Ubuntu 22.04 和 24.04 上跑不起來，請改用 pipx。"
       }
     },
     {
