@@ -1,2 +1,2 @@
 """zinc: a free, self-hosted long-URL generator on Cloudflare Quick Tunnels."""
-__version__ = "0.1.2"
+__version__ = "0.2.0b1"
