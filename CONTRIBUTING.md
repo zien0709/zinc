@@ -304,6 +304,9 @@ browser, or serve it: `python -m http.server -d docs`.
 * **Chinese text and the handwriting font.** The font holds only the characters the page uses. When you write a Chinese character that is not in it,
   `tests/test_site.py` fails and names the missing ones; `python tools/subset_font.py --from <folder>` rebuilds the font (the tool's
   docstring says where to get the slices).
+* **Weight.** `python tools/weight.py` prints what a visitor downloads to open the page, in English and in Chinese (the handwriting font is only
+  fetched for Chinese), and `--check` fails if either is over its budget: 250 KB and 550 KB, set in the tool and quoted in the FAQ answer `light`,
+  which `tests/test_weight.py` keeps in step. It finds the files by reading the page and its scripts, so a new font or script is counted by itself.
 * Tests: `pytest tests/test_site.py tests/test_site_data.py tests/test_i18n.py`. With Playwright installed (`pip install playwright`,
   `playwright install chromium`) `tests/test_site_browser.py` and `tests/test_i18n_browser.py` also drive a real browser, and so does the Pages
   workflow before anything is published.

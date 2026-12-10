@@ -1303,7 +1303,7 @@ python -m zinc</code>
         </div>
       </details>
       <details class="qa" id="fqa-tests">
-        <summary><span lang="en">You have <!-- n:tests -->1017<!-- /n:tests --> test functions and <!-- n:mutants -->499<!-- /n:mutants --> deliberate breakages, yet some things are marked UNVERIFIED. Why?</span><span lang="zh-Hant">你們有 <!-- n:tests -->1017<!-- /n:tests --> 個測試函式和 <!-- n:mutants -->499<!-- /n:mutants --> 個故意弄壞程式的變異測試，但有些規則卻標註 <code>UNVERIFIED</code>，為什麼？</span></summary>
+        <summary><span lang="en">You have <!-- n:tests -->1028<!-- /n:tests --> test functions and <!-- n:mutants -->513<!-- /n:mutants --> deliberate breakages, yet some things are marked UNVERIFIED. Why?</span><span lang="zh-Hant">你們有 <!-- n:tests -->1028<!-- /n:tests --> 個測試函式和 <!-- n:mutants -->513<!-- /n:mutants --> 個故意弄壞程式的變異測試，但有些規則卻標註 <code>UNVERIFIED</code>，為什麼？</span></summary>
         <div class="qa-body">
           <div lang="en">
             <p>Because tests can only check what we can run. VirusTotal, Safe Browsing and URLhaus need real API keys, so they are tested against fakes, and a few details (URLhaus's field names, for one) are written from memory and flagged <code>UNVERIFIED</code> in the code. Also, writing a test framework is more fun than filling in forms for API keys. If you have a key and a spare minute, a real-world test and a pull request would be very welcome.</p>
@@ -1319,11 +1319,11 @@ python -m zinc</code>
         <summary><span lang="en">Was this written by AI? Doesn't that make it cheap?</span><span lang="zh-Hant">這是 AI 寫的嗎？會不會很廉價？</span></summary>
         <div class="qa-body">
           <div lang="en">
-            <p>Yes, with Claude, and we would rather say so than make you guess. The author sets the constraints, the taste and the final say; Claude writes the code. What keeps it from being cheap is the checking: <!-- n:tests -->1017<!-- /n:tests --> test functions plus <!-- n:mutants -->499<!-- /n:mutants --> deliberate bugs that a test has to notice. AI-written code gets less trust here, not more. Who typed it matters less than what it was held to.</p>
+            <p>Yes, with Claude, and we would rather say so than make you guess. The author sets the constraints, the taste and the final say; Claude writes the code. What keeps it from being cheap is the checking: <!-- n:tests -->1028<!-- /n:tests --> test functions plus <!-- n:mutants -->513<!-- /n:mutants --> deliberate bugs that a test has to notice. AI-written code gets less trust here, not more. Who typed it matters less than what it was held to.</p>
             <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#how-it-was-made" rel="noopener">README.md: How it was made</a></p>
           </div>
           <div lang="zh-Hant">
-            <p>是，和 Claude 一起做的，與其讓你猜，不如直接說。限制、品味和最後決定由作者來，程式由 Claude 寫。讓它不廉價的是驗收：<!-- n:tests -->1017<!-- /n:tests --> 個測試函式，加上 <!-- n:mutants -->499<!-- /n:mutants --> 個故意埋的 bug，每一個都得被測試抓到。這裡對 AI 寫的程式是更不信任，不是更信任。誰在敲鍵盤沒那麼重要，重要的是它被要求達到什麼標準。</p>
+            <p>是，和 Claude 一起做的，與其讓你猜，不如直接說。限制、品味和最後決定由作者來，程式由 Claude 寫。讓它不廉價的是驗收：<!-- n:tests -->1028<!-- /n:tests --> 個測試函式，加上 <!-- n:mutants -->513<!-- /n:mutants --> 個故意埋的 bug，每一個都得被測試抓到。這裡對 AI 寫的程式是更不信任，不是更信任。誰在敲鍵盤沒那麼重要，重要的是它被要求達到什麼標準。</p>
             <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E6%80%8E%E9%BA%BC%E5%81%9A%E7%9A%84" rel="noopener">README.zh-Hant.md: 怎麼做的</a></p>
           </div>
         </div>
@@ -1332,12 +1332,23 @@ python -m zinc</code>
         <summary><span lang="en">With all those tests and automated builds, why so few stars?</span><span lang="zh-Hant">既然都寫了這麼多測試與自動化打包，為什麼現在才只有幾顆 Star？</span></summary>
         <div class="qa-body">
           <div lang="en">
-            <p>Because the author spent the time writing <!-- n:mutants -->499<!-- /n:mutants --> bugs on purpose (<code>tools/mutate.py</code>) and hasn't got round to marketing yet. Since you've read this far, how about a star at the top right? <span data-needs="stars" hidden>(right now: <b data-fact="stars"></b>)</span></p>
+            <p>Because the author spent the time writing <!-- n:mutants -->513<!-- /n:mutants --> bugs on purpose (<code>tools/mutate.py</code>) and hasn't got round to marketing yet. Since you've read this far, how about a star at the top right? <span data-needs="stars" hidden>(right now: <b data-fact="stars"></b>)</span></p>
             <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#develop" rel="noopener">README.md: Develop</a></p>
           </div>
           <div lang="zh-Hant">
-            <p>因為作者把時間都拿去寫那 <!-- n:mutants -->499<!-- /n:mutants --> 個「故意把程式碼改壞」的變異測試（<code>tools/mutate.py</code>），還沒空去社群媒體上做行銷。既然你都看到這行字了，不順手按個右上角的 ⭐ 嗎？<span data-needs="stars" hidden>（目前 <b data-fact="stars"></b> 顆）</span></p>
+            <p>因為作者把時間都拿去寫那 <!-- n:mutants -->513<!-- /n:mutants --> 個「故意把程式碼改壞」的變異測試（<code>tools/mutate.py</code>），還沒空去社群媒體上做行銷。既然你都看到這行字了，不順手按個右上角的 ⭐ 嗎？<span data-needs="stars" hidden>（目前 <b data-fact="stars"></b> 顆）</span></p>
             <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E9%96%8B%E7%99%BC" rel="noopener">README.zh-Hant.md: 開發</a></p>
+          </div>
+        </div>
+      </details>
+      <details class="qa" id="fqa-light">
+        <summary><span lang="en">The website is tiny and scores 100 on Lighthouse. Is that a brag?</span><span lang="zh-Hant">網站這麼小，Lighthouse 還拿滿分，這是在炫耀嗎？</span></summary>
+        <div class="qa-body">
+          <div lang="en">
+            <p>A little, and it comes with receipts. On 9 December 2026 DebugBear loaded the English page from US East over a throttled 12 Mbps line with a mid-range device profile (Chrome 157, Lighthouse 13.5): 206 KB over the wire, a Lighthouse score of 100, and 56 ms of main-thread blocking. In the same run <code>chatgpt.com</code> weighed 1.04 MB, the front page of <code>github.com</code> 1.84 MB, <code>claude.com</code> 3.07 MB and <code>ycombinator.com</code> 21.6 MB. That is not a fair fight: they are whole products with logins and this is one page with a pretend terminal on it, and the few pages that came out lighter were bare text. The Chinese page is heavier, because its handwriting font is another 270 KB or so. The build fails if the English page passes 250 KB or the Chinese one passes 550 KB (<code>python tools/weight.py</code> prints both), so the brag has to keep paying for itself.</p>
+          </div>
+          <div lang="zh-Hant">
+            <p>有一點，但我們有收據。2026 年 12 月 9 日，DebugBear 從美東節點、限速 12 Mbps、中階裝置設定（Chrome 157、Lighthouse 13.5）載入英文頁：傳輸量 206 KB、Lighthouse 100 分、主執行緒阻塞 56 毫秒。同一輪測試裡，<code>chatgpt.com</code> 是 1.04 MB，<code>github.com</code> 首頁 1.84 MB，<code>claude.com</code> 3.07 MB，<code>ycombinator.com</code> 21.6 MB。這不算公平的比賽：他們是有登入的完整產品，我們只是一頁，外加一個假終端機；比我們輕的幾個頁面都是純文字。中文頁比較重，因為手寫字型還要再多約 270 KB。英文頁超過 250 KB、或中文頁超過 550 KB，建置就會失敗（<code>python tools/weight.py</code> 會印出兩個數字），所以這份炫耀得持續付出代價。</p>
           </div>
         </div>
       </details>

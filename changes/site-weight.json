@@ -1,0 +1,62 @@
+{
+  "id": "site-weight",
+  "title": "The website's weight is counted, written in the FAQ, and held to a budget by the build",
+  "kind": "feat",
+  "why": "The site is a single page with a pretend terminal on it, and it is light. That is worth saying, and a number in a FAQ answer that nothing checks is the kind of claim this project does not make. tools/weight.py counts what a visitor downloads by reading the page and its scripts, the build fails when the English page passes 250 KB or the Chinese page 550 KB, and the FAQ answer `light` quotes the same two numbers. Counted this way the English page is 210 KB and the Chinese page 481 KB; a local Chromium behind a throttled connection received 211 KB and 479 KB (headers included, before the handwriting font was cut again for the new answer), and DebugBear measured 206 KB for the English page.",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "tools/weight.py finds the files a page opens with by reading the page and its scripts, counts text compressed and fonts as they are, counts a file once, refuses a page that points at a missing file, and charges only the Chinese page for the Chinese font.",
+      "tests": [
+        "tests/test_weight.py::test_text_is_counted_compressed_and_fonts_as_they_are",
+        "tests/test_weight.py::test_only_the_chinese_page_pays_for_the_chinese_font",
+        "tests/test_weight.py::test_a_data_file_is_counted_when_a_script_fetches_it_and_not_otherwise",
+        "tests/test_weight.py::test_the_stylesheet_the_icon_and_every_script_are_found_in_the_page_and_a_link_to_somewhere_else_is_not",
+        "tests/test_weight.py::test_a_file_the_page_points_to_that_is_missing_is_an_error_and_not_a_lighter_page"
+      ],
+      "mutants": [
+        "WB1",
+        "WB2",
+        "WB3",
+        "WB4",
+        "WB5",
+        "WB6",
+        "WB9"
+      ]
+    },
+    {
+      "id": "c2",
+      "text": "A page over its budget fails `python tools/weight.py --check` (a page exactly at it does not), nothing fails without --check, and the real site is within both budgets.",
+      "tests": [
+        "tests/test_weight.py::test_the_budget_is_a_ceiling_that_equal_still_meets",
+        "tests/test_weight.py::test_check_fails_the_command_only_when_asked_and_only_over_budget",
+        "tests/test_weight.py::test_the_real_pages_are_under_their_budgets",
+        "tests/test_weight.py::test_the_command_line_runs_on_the_real_site_and_prints_both_pages"
+      ],
+      "mutants": [
+        "WB7",
+        "WB8",
+        "WB11"
+      ]
+    },
+    {
+      "id": "c3",
+      "text": "The FAQ answer `light` says the same two budgets, in English and in Chinese, as the tool enforces, and says the Chinese font is about 270 KB while it is.",
+      "tests": [
+        "tests/test_weight.py::test_the_faq_answer_quotes_the_budgets_the_build_enforces",
+        "tests/test_weight.py::test_the_faq_answer_says_how_big_the_chinese_font_is_and_it_is"
+      ],
+      "mutants": [
+        "WB10",
+        "WB12",
+        "WB13",
+        "WB14"
+      ]
+    }
+  ],
+  "limits": [
+    "The 206 KB, the Lighthouse score of 100 and the 56 ms in the FAQ answer are DebugBear's, from one run on 9 December 2026. This repository cannot re-run DebugBear, so no test holds those three numbers; the tool holds the page weight, and says nothing about speed.",
+    "The figures for chatgpt.com, github.com (its front page), claude.com and ycombinator.com are quoted from that same run and are not checked here. That the few lighter pages were bare text is the word of the person who ran the test.",
+    "The budgets are bytes after gzip level 6; GitHub Pages may compress a little differently, so the real figure can differ by a few percent either way."
+  ]
+}

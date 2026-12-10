@@ -43,6 +43,7 @@ PARALLEL = ["tests/test_parallel.py"]                         # the suite may ru
 DEFER = ["tests/test_site.py::test_the_try_it_script_waits_for_the_page_and_the_three_that_decide_what_it_looks_like_do_not",
          "tests/test_site_browser.py::test_the_first_paint_is_already_in_the_visitors_language_and_theme_even_when_script_js_is_slow"]     # which scripts may wait for the page
 TRACE = ["tests/test_trace.py"]                                  # the judge of commits and change records, against throw-away git repositories
+WEIGHT = ["tests/test_weight.py"]                                    # what a visitor downloads to open the website, against its budget
 
 # (id, file, old, new, what a good test suite would say, test files)
 M: list[tuple[str, str, str, str, str, list[str]]] = [
@@ -607,6 +608,20 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ('DF3', 'docs/index.html', '<script defer src="sim.js"></script>', '<script async src="sim.js"></script>', 'the simulator runs whenever it happens to arrive', DEFER),
     ('DF4', 'docs/index.html', '<script defer src="sim.js"></script>', '<script src="sim.js"></script>', 'the try-it script holds up the first paint again', DEFER),
     ('DF5', 'docs/index.html', '<script src="typer.js"></script>', '<script defer src="typer.js"></script>', 'typer.js runs after script.js, which reads it', DEFER),
+    ('WB1', 'tools/weight.py', 'return len(gzip.compress(data, GZIP_LEVEL, mtime=0)) if path.suffix in TEXT else len(data)', 'return len(data)', 'text is counted as it is on disk, not as it is sent', WEIGHT),
+    ('WB2', 'tools/weight.py', 'if lang == "zh-Hant" or not font.stem.endswith(CHINESE_ONLY):', 'if True:', 'the English page is charged for the Chinese font', WEIGHT),
+    ('WB3', 'tools/weight.py', 'if lang == "zh-Hant" or not font.stem.endswith(CHINESE_ONLY):', 'if not font.stem.endswith(CHINESE_ONLY):', 'the Chinese page is not charged for its own font', WEIGHT),
+    ('WB4', 'tools/weight.py', 'names += FETCHED.findall(text)', 'names += []', 'the data files a script fetches are not counted', WEIGHT),
+    ('WB5', 'tools/weight.py', 'in ("stylesheet", "icon")', 'in ("icon",)', 'the stylesheet is not counted', WEIGHT),
+    ('WB6', 'tools/weight.py', 'raise FileNotFoundError(f"the page asks for {name}, which is not in {docs}")', 'continue', 'a file the page needs that is missing makes the page look lighter', WEIGHT),
+    ('WB7', 'tools/weight.py', 'if r["total"] > r["budget"]:', 'if r["total"] >= r["budget"]:', 'a page exactly at its budget fails', WEIGHT),
+    ('WB8', 'tools/weight.py', 'return 1 if (args.check and problems) else 0', 'return 1 if problems else 0', 'the command fails without being asked to', WEIGHT),
+    ('WB9', 'tools/weight.py', 'for name in dict.fromkeys(names):', 'for name in names:', 'a file two scripts ask for is counted twice', WEIGHT),
+    ('WB10', 'tools/weight.py', 'BUDGET = {"en": 250_000, "zh-Hant": 550_000}', 'BUDGET = {"en": 25_000_000, "zh-Hant": 550_000}', "the English budget is loosened without the website's answer changing", WEIGHT),
+    ('WB11', 'tools/weight.py', 'BUDGET = {"en": 250_000, "zh-Hant": 550_000}', 'BUDGET = {"en": 150_000, "zh-Hant": 550_000}', 'the English budget is tightened below what the page weighs', WEIGHT),
+    ('WB12', 'docs/data/faq.json', '250 KB or the Chinese one passes 550 KB', '200 KB or the Chinese one passes 550 KB', 'the English answer quotes a different budget than the build enforces', WEIGHT),
+    ('WB13', 'docs/data/faq.json', '英文頁超過 250 KB、或中文頁超過 550 KB', '英文頁超過 250 KB、或中文頁超過 500 KB', 'the Chinese answer quotes a different budget than the build enforces', WEIGHT),
+    ('WB14', 'docs/data/faq.json', 'is another 270 KB or so.', 'is another 70 KB or so.', 'the answer undersells the Chinese font', WEIGHT),
 ]
 
 

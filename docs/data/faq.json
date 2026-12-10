@@ -685,6 +685,17 @@
       ]
     },
     {
+      "id": "light",
+      "q": {
+        "en": "The website is tiny and scores 100 on Lighthouse. Is that a brag?",
+        "zh": "網站這麼小，Lighthouse 還拿滿分，這是在炫耀嗎？"
+      },
+      "a": {
+        "en": "A little, and it comes with receipts. On 9 December 2026 DebugBear loaded the English page from US East over a throttled 12 Mbps line with a mid-range device profile (Chrome 157, Lighthouse 13.5): 206 KB over the wire, a Lighthouse score of 100, and 56 ms of main-thread blocking. In the same run `chatgpt.com` weighed 1.04 MB, the front page of `github.com` 1.84 MB, `claude.com` 3.07 MB and `ycombinator.com` 21.6 MB. That is not a fair fight: they are whole products with logins and this is one page with a pretend terminal on it, and the few pages that came out lighter were bare text. The Chinese page is heavier, because its handwriting font is another 270 KB or so. The build fails if the English page passes 250 KB or the Chinese one passes 550 KB (`python tools/weight.py` prints both), so the brag has to keep paying for itself.",
+        "zh": "有一點，但我們有收據。2026 年 12 月 9 日，DebugBear 從美東節點、限速 12 Mbps、中階裝置設定（Chrome 157、Lighthouse 13.5）載入英文頁：傳輸量 206 KB、Lighthouse 100 分、主執行緒阻塞 56 毫秒。同一輪測試裡，`chatgpt.com` 是 1.04 MB，`github.com` 首頁 1.84 MB，`claude.com` 3.07 MB，`ycombinator.com` 21.6 MB。這不算公平的比賽：他們是有登入的完整產品，我們只是一頁，外加一個假終端機；比我們輕的幾個頁面都是純文字。中文頁比較重，因為手寫字型還要再多約 270 KB。英文頁超過 250 KB、或中文頁超過 550 KB，建置就會失敗（`python tools/weight.py` 會印出兩個數字），所以這份炫耀得持續付出代價。"
+      }
+    },
+    {
       "id": "phone",
       "q": {
         "en": "Can I watch the dashboard on my phone?",
