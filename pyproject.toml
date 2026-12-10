@@ -27,7 +27,7 @@ dependencies = [
 
 [project.optional-dependencies]
 geo = ["maxminddb>=2.0"]                    # offline country lookup (DB-IP / GeoLite2 .mmdb) when Cloudflare's header is missing
-dev = ["pytest>=8", "pytest-xdist>=3.5", "pillow>=10", "zxing-cpp>=2,<3.2", "coverage>=7", "pyyaml>=6", "fonttools>=4.40", "brotli>=1.0", "cryptography>=42"]  # 3.2.0 has no cp310 wheel and its sdist is missing zxing.cmake; fonttools + brotli: the website font checks
+dev = ["pytest>=8", "pytest-xdist>=3.5", "pillow>=10", "zxing-cpp>=2,<3.2", "coverage>=7", "pyyaml>=6", "fonttools>=4.40", "brotli>=1.0", "cryptography>=42", "pyinstaller>=6"]  # 3.2.0 has no cp310 wheel and its sdist is missing zxing.cmake; fonttools + brotli: the website font checks; pyinstaller: the tests of tools/glibc_floor.py read a real PyInstaller archive
 
 [project.scripts]
 zinc = "zinc.__main__:main"

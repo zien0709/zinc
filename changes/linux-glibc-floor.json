@@ -1,0 +1,52 @@
+{
+  "id": "linux-glibc-floor",
+  "title": "The Linux program is built on the oldest system we support, and a build that needs a newer glibc can be caught",
+  "kind": "fix",
+  "why": "v0.1.2's Linux executable needs glibc 2.42 because GitHub's ubuntu-latest had become Ubuntu 26.04 when it was built, and the program runs fine on the machine that built it, so nothing noticed. A program runs only where glibc is at least as new as the machine that built it; this builds the Linux program on ubuntu-22.04 (glibc 2.35) and adds tools/glibc_floor.py, which reads the newest glibc named anywhere inside a program, including the compressed libraries in a PyInstaller archive, and exits 1 above a ceiling. Run on the real v0.1.2 executable it reports 2.42, from libtinfo and termios, and 14 files above 2.35. The .deb declared libc6 (>= 2.34) and called the program statically linked; it now declares (>= 2.35) and says what the program is.",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "tools/glibc_floor.py reports the newest glibc a program names, comparing versions as numbers, counting only glibc, reading inside a PyInstaller archive and into every file of a folder build, and treating a program it cannot read all the way as an error and never as a pass.",
+      "tests": [
+        "tests/test_glibc_floor.py::test_versions_are_compared_as_numbers_and_only_glibc_counts",
+        "tests/test_glibc_floor.py::test_a_folder_is_read_file_by_file_including_the_ones_in_sub_folders",
+        "tests/test_glibc_floor.py::test_what_is_inside_a_pyinstaller_archive_is_found_though_it_is_compressed",
+        "tests/test_glibc_floor.py::test_a_pyinstaller_archive_that_cannot_be_opened_is_an_error_and_never_a_pass",
+        "tests/test_glibc_floor.py::test_the_exit_codes_say_pass_fail_and_could_not_tell"
+      ],
+      "mutants": [
+        "GF1",
+        "GF2",
+        "GF3",
+        "GF4",
+        "GF5",
+        "GF7",
+        "GF9",
+        "GF10"
+      ]
+    },
+    {
+      "id": "c2",
+      "text": "The ceiling is glibc 2.35, Ubuntu 22.04's; the Linux program is planned to be built on ubuntu-22.04 and not on ubuntu-latest; and the .deb declares the same 2.35 and no longer calls the program static.",
+      "tests": [
+        "tests/test_glibc_floor.py::test_the_floor_is_ubuntu_22_04_and_the_deb_says_the_same_number",
+        "tests/test_glibc_floor.py::test_the_linux_program_is_built_on_the_oldest_system_we_promise_and_not_on_latest",
+        "tests/test_glibc_floor.py::test_the_command_line_reports_the_newest_files"
+      ],
+      "mutants": [
+        "GF6",
+        "GF8",
+        "GF11",
+        "GF12",
+        "GF13"
+      ]
+    }
+  ],
+  "limits": [
+    "Nothing in CI calls tools/glibc_floor.py until the workflow step that does is applied; it comes as a diff, because workflow files are delivered that way.",
+    "It was run on the real v0.1.2 executable and found 2.42. It has not yet been run on a program built on ubuntu-22.04: that is what the release candidate is for. Passing means the program names nothing newer than 2.35, not that anyone has run it on Ubuntu 22.04.",
+    "Nuitka builds are not read, because they have no archive this tool can open; the check is for PyInstaller programs only.",
+    "GitHub retires the ubuntu-22.04 runner image on 17 April 2027, with failing test runs from 23 March; before then the build has to move to an ubuntu:22.04 container.",
+    "The experimental Linux arm build is still on ubuntu-24.04-arm, so its floor is 2.39."
+  ]
+}

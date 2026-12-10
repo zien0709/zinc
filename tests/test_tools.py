@@ -95,7 +95,7 @@ def test_skip_leaves_things_out_even_on_a_release_and_a_typo_is_an_error():
     q = plan(event="push", ref="refs/tags/v1.0.0", skip="floor,windows,security,pyinstaller,live")
     assert not q["run_security"] and not q["run_live"] and not any(j["floor"] for j in q["test_matrix"])
     assert {j["os"] for j in q["test_matrix"]} == {"ubuntu-latest", "macos-latest"}
-    assert {b["tool"] for b in q["build_matrix"]} == {"nuitka"} and {b["os"] for b in q["build_matrix"]} == {"ubuntu-latest", "macos-latest"}
+    assert {b["tool"] for b in q["build_matrix"]} == {"nuitka"} and {b["os"] for b in q["build_matrix"]} == {"ubuntu-22.04", "macos-latest"}
     with pytest.raises(SystemExit, match="mutatoin"):
         plan(event="push", ref="refs/tags/v1.0.0", skip="mutatoin")
     assert plan(event="push", ref="refs/heads/main", skip="")["skipped"] == []
@@ -117,7 +117,7 @@ def test_a_manual_run_does_only_what_was_ticked():
     p = plan(event="workflow_dispatch", ref="refs/heads/main", platforms="linux+windows", tests="full", nuitka="true",
              mutation="true", live="false")
     assert p["mode"] == "manual" and not p["run_release"] and p["run_mutation"] and not p["run_live"]
-    assert {b["os"] for b in p["build_matrix"]} == {"ubuntu-latest", "windows-latest"}      # no macOS (costs 10x)
+    assert {b["os"] for b in p["build_matrix"]} == {"ubuntu-22.04", "windows-latest"}      # no macOS (costs 10x)
     assert len(p["build_matrix"]) == 8
     q = plan(event="workflow_dispatch", ref="refs/heads/main")                              # nothing ticked
     assert q["has_builds"] and {b["tool"] for b in q["build_matrix"]} == {"pyinstaller"} and q["run_live"]

@@ -25,7 +25,10 @@ import sys
 from pathlib import Path
 
 PLATFORM_OS = {            # platform id -> (runner label, asset suffix, exe extension)
-    "linux": ("ubuntu-latest", "linux-x64", ""),
+    # A frozen program runs only where glibc is at least as new as on the machine that built it (tools/glibc_floor.py reads it back), so the
+    # Linux program is built on the oldest system we promise to run on, never on `ubuntu-latest`, which moves: it went to Ubuntu 26.04 and
+    # v0.1.2 came out needing glibc 2.42. GitHub retires this image on 2027-04-17; before then, build in an ubuntu:22.04 container instead.
+    "linux": ("ubuntu-22.04", "linux-x64", ""),
     "windows": ("windows-latest", "windows-x64", ".exe"),
     "macos": ("macos-latest", "macos-arm64", ""),
     "linux-arm": ("ubuntu-24.04-arm", "linux-arm64", ""),

@@ -252,6 +252,7 @@ def test_every_tool_in_the_tools_folder_is_used_by_the_workflow():
                             "make_screens",    # run by hand when the terminal interface changes
                             "subset_font",     # run by hand when the site's Chinese text changes: rebuilds docs/fonts/iansui-zh.woff2 (tests/test_subset_font.py)
                             "weight",          # run by hand and by tests/test_weight.py: counts what a visitor downloads to open the website, against its budget
+                            "glibc_floor",     # run by hand after a Linux build (README.md); the workflow step that calls it comes as a diff
                             "tui_data"}        # a library for sync_docs (it reads the real screen's keys and settings), not a step of its own
     assert {p.stem for p in TOOLS.glob("*.py")} <= used | by_hand_or_elsewhere
 

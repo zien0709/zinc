@@ -179,8 +179,8 @@ zinc 每條連結各開一個 tunnel 程序，幾十條沒問題，上百條未�
 
 | | 狀態 |
 |---|---|
-| Linux、Python <!-- sync:pythons-slash -->3.10／3.11／3.12／3.13<!-- /sync:pythons-slash --> | 整套自動測試（<!-- sync:tests -->1031<!-- /sync:tests --> 個測試函式，並做過突變檢查）在每個版本都通過；用宣告的最低相依版本（<!-- sync:deps-min -->aiohttp 3.14.4、Textual 4.0.0、Rich 13.9.4、segno 1.6.1<!-- /sync:deps-min -->）在 <!-- sync:python-floor-job -->3.13<!-- /sync:python-floor-job --> 也通過 |
-| Windows、macOS | 純 Python 程式碼，除了設定路徑與檔案權限外無 OS 特定呼叫。作者在 Windows 電腦上手動跑過 zinc 與完整測試套件。**還沒有人回報在 Mac 上跑過，所以徵求 macOS 開發者與測試者：**跑跑看並告訴我們結果，或直接發 PR。CI 設定為在 windows-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）與 macos-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）上跑測試套件（<!-- sync:tests -->1031<!-- /sync:tests --> 個測試函式），每個 tag release 都會跑，並建置各平台自己的執行檔、做 smoke test。 |
+| Linux、Python <!-- sync:pythons-slash -->3.10／3.11／3.12／3.13<!-- /sync:pythons-slash --> | 整套自動測試（<!-- sync:tests -->1040<!-- /sync:tests --> 個測試函式，並做過突變檢查）在每個版本都通過；用宣告的最低相依版本（<!-- sync:deps-min -->aiohttp 3.14.4、Textual 4.0.0、Rich 13.9.4、segno 1.6.1<!-- /sync:deps-min -->）在 <!-- sync:python-floor-job -->3.13<!-- /sync:python-floor-job --> 也通過 |
+| Windows、macOS | 純 Python 程式碼，除了設定路徑與檔案權限外無 OS 特定呼叫。作者在 Windows 電腦上手動跑過 zinc 與完整測試套件。**還沒有人回報在 Mac 上跑過，所以徵求 macOS 開發者與測試者：**跑跑看並告訴我們結果，或直接發 PR。CI 設定為在 windows-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）與 macos-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）上跑測試套件（<!-- sync:tests -->1040<!-- /sync:tests --> 個測試函式），每個 tag release 都會跑，並建置各平台自己的執行檔、做 smoke test。 |
 | 真實 `cloudflared` | 隧道處理對擬真的假程式測過；作者也手動確認過，真的 Quick Tunnel 會傳訪客的國家（`CF-IPCountry`）。還沒對真的東西驗證的：上面 Protected Quick Tunnels 的做法，以及一次開上百條隧道。 |
 | VirusTotal／Safe Browsing／URLhaus | 只對假伺服器測過；URLhaus 的端點與欄位名稱是憑記憶寫的，程式碼內標了 `UNVERIFIED` |
 | 語系規則表（google／youtube／microsoft／wikipedia／apple） | 憑記憶寫的，標為 `UNVERIFIED_RULES`；永遠先試目標自己的 `hreflang` |
@@ -243,12 +243,17 @@ zinc 不做的事、從 Cloudflare Quick Tunnels 繼承來的限制、還沒有�
 pip install pyinstaller
 python tools/build_binary.py --tool pyinstaller --mode onefile --name zinc     # -> dist/zinc（Windows 是 dist/zinc.exe），約 25 MB
 python tools/smoke.py -- dist/zinc                                              # 啟動、畫出介面、退出；結束碼 0 = 正常
+python tools/glibc_floor.py dist/zinc --floor                                   # Linux：要求的 glibc 比 Ubuntu 22.04 的（2.35）新就結束碼 1
 ```
 
 `tools/build_binary.py` 包裝了驗證過的作法（`packaging/entry.py` 是啟動器；zinc 用相對匯入，PyInstaller 需要它）。
 `--tool nuitka` 也接好了（`pip install "nuitka==4.3.5" ordered-set zstandard`，需要 C 編譯器），但**屬實驗性：
 旗標只對照過 `--help`，作者從沒實際跑過**。推薦 PyInstaller：已用 Textual 驗證、不用編譯器，而 zinc 瓶頸在網路，
 Nuitka 的加速看不出來。兩者都不能交叉編譯，所以每個作業系統各自打包，CI 就是這樣做。
+
+打包好的程式只能在 glibc 不比建置機器舊的系統上跑，因為裡面的函式庫就是照那個版本要求的。所以 Linux 版要在專案承諾支援的最舊系統上建
+（`ubuntu-22.04`，寫在 `tools/ci_plan.py`），不能用會一直變的 `ubuntu-latest`；`tools/glibc_floor.py` 會讀出裡面任何地方提到的最新 glibc 版本，
+包括 PyInstaller 封存檔裡壓縮過的函式庫。
 
 ## CI 與發版（`.github/workflows/ci.yml`）
 
@@ -305,13 +310,13 @@ workflow 以 actionlint + shellcheck 檢查，並在本機演練過。
 
 ```bash
 pip install -e ".[dev]"
-pytest -q                       # <!-- sync:tests -->1031<!-- /sync:tests --> 個測試函式
+pytest -q                       # <!-- sync:tests -->1040<!-- /sync:tests --> 個測試函式
 pytest -q -n 2 --dist loadscope # 同樣的測試分給兩個工作程序（pytest-xdist）：兩核心大約快一倍
 python tools/mutate.py          # 故意弄壞程式、一次一處；每個「突變」都必須被測試抓到
 python tools/mutate.py --list
 ```
 
-`tools/mutate.py` 會在拋棄式副本裡套用 <!-- sync:mutants -->519<!-- /sync:mutants --> 個小小的刻意錯誤（差一、少跳脫、放寬 workflow 閘門…），要求測試對每一個都失敗。
+`tools/mutate.py` 會在拋棄式副本裡套用 <!-- sync:mutants -->532<!-- /sync:mutants --> 個小小的刻意錯誤（差一、少跳脫、放寬 workflow 閘門…），要求測試對每一個都失敗。
 出現 `SURVIVED` 就代表有一種行為沒人在檢查。
 
 ## 負責任的使用與檢舉
@@ -326,7 +331,7 @@ zinc 是拿來把自己的作品分享給認識的人：原型、檔案、對朋
 
 zinc 是作者和 Claude 一起做的：限制（免費、免帳號、可自架、不需要瀏覽器去相信什麼）、品味和最後決定由作者來，程式由 Claude 寫。
 
-讓這件事站得住腳的是驗收，不是誰的保證：<!-- sync:tests -->1031<!-- /sync:tests --> 個測試函式，加上 `tools/mutate.py` 一次埋一個、共 <!-- sync:mutants -->519<!-- /sync:mutants --> 個故意的 bug，看測試會不會報錯。變異活下來代表測試太鬆，所以每一個都要補上更好的測試，或在程式裡註明它為什麼改了也無妨再移除。對 AI 寫的程式，這裡是更不信任，不是更信任：沒辦法實際跑過的東西，標成 `UNVERIFIED`，不假設它是對的。
+讓這件事站得住腳的是驗收，不是誰的保證：<!-- sync:tests -->1040<!-- /sync:tests --> 個測試函式，加上 `tools/mutate.py` 一次埋一個、共 <!-- sync:mutants -->532<!-- /sync:mutants --> 個故意的 bug，看測試會不會報錯。變異活下來代表測試太鬆，所以每一個都要補上更好的測試，或在程式裡註明它為什麼改了也無妨再移除。對 AI 寫的程式，這裡是更不信任，不是更信任：沒辦法實際跑過的東西，標成 `UNVERIFIED`，不假設它是對的。
 
 ## 授權
 

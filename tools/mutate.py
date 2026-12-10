@@ -43,6 +43,7 @@ PARALLEL = ["tests/test_parallel.py"]                         # the suite may ru
 DEFER = ["tests/test_site.py::test_the_try_it_script_waits_for_the_page_and_the_three_that_decide_what_it_looks_like_do_not",
          "tests/test_site_browser.py::test_the_first_paint_is_already_in_the_visitors_language_and_theme_even_when_script_js_is_slow"]     # which scripts may wait for the page
 TRACE = ["tests/test_trace.py"]                                  # the judge of commits and change records, against throw-away git repositories
+GLIBCF = ["tests/test_glibc_floor.py"]                                # which glibc a Linux program needs, read from inside it
 GLIBC = ["tests/test_linux_glibc.py"]                                # the warning about v0.1.2's Linux files, held to the link it is about
 WEIGHT = ["tests/test_weight.py"]                                    # what a visitor downloads to open the website, against its budget
 
@@ -629,6 +630,19 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ('GL4', 'docs/data/channels.json', 'needs glibc 2.38 to 2.42 and does not run', 'needs a recent glibc and does not run', "the .deb channel's note loses the numbers", GLIBC),
     ('GL5', 'README.md', 'releases/download/v0.1.2/', 'releases/download/v0.2.0/', 'the install section moves to a new release and the warning stays behind', GLIBC),
     ('GL6', 'README.md', 'and was not tried.', 'and was tried.', 'the warning claims Ubuntu 22.04 was run', GLIBC),
+    ('GF1', 'tools/glibc_floor.py', 'return max(found) if found else None', 'return found[-1] if found else None', 'the last version named is taken for the newest', GLIBCF),
+    ('GF2', 'tools/glibc_floor.py', 'return max(found) if found else None', 'return max(found, key=str) if found else None', 'versions are compared as text: 2.9 looks newer than 2.35', GLIBCF),
+    ('GF3', 'tools/glibc_floor.py', 'rb"GLIBC_(\\d+)\\.(\\d+)(?:\\.(\\d+))?(?![\\w.])"', 'rb"GLIBC\\w*_(\\d+)\\.(\\d+)(?:\\.(\\d+))?(?![\\w.])"', "the C++ library's GLIBCXX numbers are read as glibc's", GLIBCF),
+    ('GF4', 'tools/glibc_floor.py', 'if data.rfind(PYINSTALLER_MAGIC) < 0:', 'if True:', 'the files inside a PyInstaller archive are never read', GLIBCF),
+    ('GF5', 'tools/glibc_floor.py', 'raise Unreadable(f"{path.name} is a PyInstaller archive and PyInstaller is not installed here, so its libraries cannot be read") from e', 'return', 'an archive that cannot be opened for lack of PyInstaller passes', GLIBCF),
+    ('GF6', 'tools/glibc_floor.py', 'if args.max is not None and top > args.max:', 'if args.max is not None and top >= args.max:', 'a program that needs exactly the allowed glibc fails', GLIBCF),
+    ('GF7', 'tools/glibc_floor.py', '    if not found:\n', '    if False:\n', 'a file with no glibc names at all is neither passed nor refused', GLIBCF),
+    ('GF8', 'tools/glibc_floor.py', 'FLOOR = (2, 35)', 'FLOOR = (2, 39)', "the floor is Ubuntu 24.04's glibc", GLIBCF),
+    ('GF9', 'tools/glibc_floor.py', 'path.rglob("*")', 'path.glob("*")', 'files in sub-folders of a folder build are not read', GLIBCF),
+    ('GF10', 'tools/glibc_floor.py', '    except Exception as e:\n        raise Unreadable(f"{path.name}: cannot open the PyInstaller archive: {e}") from e\n', '    except Exception:\n        return\n', 'an archive that is not one passes quietly', GLIBCF),
+    ('GF11', 'tools/ci_plan.py', '"linux": ("ubuntu-22.04", "linux-x64", ""),', '"linux": ("ubuntu-latest", "linux-x64", ""),', 'the Linux program is built on whatever ubuntu-latest is this month', GLIBCF),
+    ('GF12', 'packaging/deb/control', 'Depends: libc6 (>= 2.35)', 'Depends: libc6 (>= 2.34)', 'the package promises an older glibc than the program is checked against', GLIBCF),
+    ('GF13', 'packaging/deb/control', 'single executable that carries its own Python', 'single statically-linked binary that carries its own Python', 'the package calls a frozen program static again', GLIBCF),
 ]
 
 
