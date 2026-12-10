@@ -365,6 +365,21 @@ never upgrade anyone from it; a tilde sorts before it.
 - `1.0.0`: only when the settings file and the stored data (links, visit counts) are stable enough that an upgrade is expected to
   never break them, and a tagged release has been run end to end (executables, report, PyPI upload, draft release) at least once.
 
+### Hand testers a beta
+
+A beta gives people the newest features without building from source. It is the same run as a release, with three differences: the tag
+carries a pre-release word, nothing goes to PyPI, and the release stays a pre-release after you publish it.
+
+1. Set `__version__` to `0.2.0b1`, commit it, then check the tag: `python tools/ci_plan.py --check-tag v0.2.0-beta.1`.
+2. Leave the repository variable `PUBLISH_PYPI` unset. Testers do not need PyPI, because the wheel is on the release page.
+3. Push the tag `v0.2.0-beta.1`. The run writes a **draft** pre-release. Read `REPORT.md`. After re-running the same tag, check that there is
+   still one draft and not two: that `gh release view` finds a draft by its tag is **UNVERIFIED**.
+4. Press *Publish* on the draft. A pre-release is never marked "Latest", so `/releases/latest`, and the website that reads it, keep showing
+   the last full release.
+5. Tell testers: `pipx install https://github.com/zien0709/zinc/releases/download/v0.2.0-beta.1/zinc_link-0.2.0b1-py3-none-any.whl`, or
+   download the program from the release page, and report what `zinc --version` prints (`zinc 0.2.0b1`).
+6. The next beta is `0.2.0b2` and `v0.2.0-beta.2`. Never move or reuse a tag: it names what was built. The real release is `0.2.0`.
+
 ### Rehearse with a release candidate
 
 Nothing after `pytest` has run on a real tag yet: the executable builds, the report, the PyPI upload and the draft release are written
