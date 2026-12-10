@@ -118,6 +118,29 @@ jobs:
           retention-days: 30
 
   # ------------------------------------------------------------------------------------------------------------
+  trace:
+    name: commits and change records
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0              # the check reads the pull request's own commits, so it needs the history
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - name: Check this pull request's commits against the change records
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # while changes/_config.json says "shadow" this only reports; with "enforce" a finding turns this job red
+          python tools/trace.py --range "$BASE..$HEAD" --markdown >> "$GITHUB_STEP_SUMMARY" || true
+          python tools/trace.py --range "$BASE..$HEAD"
+
+  # ------------------------------------------------------------------------------------------------------------
   test:
     name: tests (${{ matrix.label }}, py${{ matrix.python }})
     needs: plan

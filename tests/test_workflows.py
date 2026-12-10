@@ -66,9 +66,23 @@ def test_every_needs_names_a_real_job_and_there_is_no_cycle():
 
 
 def test_the_report_waits_for_every_job_that_produces_something_for_it():
-    producers = set(JOBS) - {"report", "release", "pypi"}
+    producers = set(JOBS) - {"report", "release", "pypi", "trace"}          # trace is a check on pull requests: it produces nothing for the report
     assert producers == set(JOBS["report"]["needs"])
     assert set(JOBS["release"]["needs"]) == {"plan", "report"}
+
+
+def test_the_trace_job_judges_a_pull_requests_own_commits_with_their_history_and_nothing_waits_for_it():
+    job = JOBS["trace"]
+    assert job["if"] == "${{ github.event_name == 'pull_request' }}", "it is about pull requests, not about every push"
+    assert "needs" not in job, "a plan that fails must not hide this verdict"
+    assert [n for n, j in JOBS.items() if "trace" in ([j["needs"]] if isinstance(j.get("needs"), str) else j.get("needs", []))] == []
+    checkout = next(s for s in job["steps"] if str(s.get("uses", "")).startswith("actions/checkout@"))
+    assert checkout["with"]["fetch-depth"] == 0, "without the history there is no range to judge"
+    step = next(s for s in job["steps"] if "tools/trace.py" in s.get("run", ""))
+    assert step["env"] == {"BASE": "${{ github.event.pull_request.base.sha }}", "HEAD": "${{ github.event.pull_request.head.sha }}"}
+    calls = [ln for ln in logical_lines(step["run"]) if "tools/trace.py" in ln]
+    assert len(calls) == 2 and all('--range "$BASE..$HEAD"' in c for c in calls)
+    assert "|| true" in calls[0] and "|| true" not in calls[1], "the last call is the verdict: it is the one allowed to fail the job"
 
 
 def test_every_job_has_a_timeout_so_a_hang_cannot_eat_the_monthly_minutes():
@@ -226,7 +240,7 @@ def test_every_tool_the_workflow_calls_exists_and_understands_every_flag_given_t
         helptext = subprocess.run([sys.executable, str(path), "--help"], capture_output=True, text=True, timeout=60, encoding="utf-8").stdout
         for flag in flags:
             assert flag in helptext, f"{job}: {tool}.py has no {flag}"
-    assert seen == {"ci_plan", "floor_requirements", "mutate", "live_check", "smoke", "build_binary", "assemble", "report"}
+    assert seen == {"ci_plan", "floor_requirements", "mutate", "live_check", "smoke", "build_binary", "assemble", "report", "trace"}
 
 
 def test_every_tool_in_the_tools_folder_is_used_by_the_workflow():
@@ -237,8 +251,7 @@ def test_every_tool_in_the_tools_folder_is_used_by_the_workflow():
                             "i18n",            # pages.yml runs `check`; by hand: `new`, `update`, `pseudo` when someone adds or updates a language (CONTRIBUTING.md)
                             "make_screens",    # run by hand when the terminal interface changes
                             "subset_font",     # run by hand when the site's Chinese text changes: rebuilds docs/fonts/iansui-zh.woff2 (tests/test_subset_font.py)
-                            "tui_data",        # a library for sync_docs (it reads the real screen's keys and settings), not a step of its own
-                            "trace"}           # run by hand: in shadow mode it only reports, so no workflow runs it yet (CONTRIBUTING.md, "Commits and change records")
+                            "tui_data"}        # a library for sync_docs (it reads the real screen's keys and settings), not a step of its own
     assert {p.stem for p in TOOLS.glob("*.py")} <= used | by_hand_or_elsewhere
 
 
