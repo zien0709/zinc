@@ -150,7 +150,7 @@ jobs:
           pip-audit -f json -o reports/pip-audit-floor.json --progress-spinner off \
             --path "$(.floor/bin/python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')" || true
           .floor/bin/python -m pip install -e . --no-deps
-          .floor/bin/python -m pip install "pytest>=8" "pillow>=10" "zxing-cpp>=2,<3.2" "pyyaml>=6"
+          .floor/bin/python -m pip install "pytest>=8" "pytest-xdist>=3.5" "pillow>=10" "zxing-cpp>=2,<3.2" "pyyaml>=6"
       - name: Run the tests
         env:
           LABEL: ${{ matrix.label }}
@@ -162,9 +162,11 @@ jobs:
           PY=python
           if [ "$FLOOR" = "true" ]; then PY=.floor/bin/python; fi
           if [ "$COV" = "true" ]; then
+            # one process on purpose: `coverage run` only measures the process it starts, not the workers xdist would start
             "$PY" -m coverage run --branch --source=zinc -m pytest -p no:cacheprovider --junitxml="reports/junit-$LABEL-$PYV.xml"
           else
-            "$PY" -m pytest -p no:cacheprovider --junitxml="reports/junit-$LABEL-$PYV.xml"
+            # two workers (what was measured); loadscope keeps one file on one worker, so each browser starts once per file
+            "$PY" -m pytest -p no:cacheprovider -n 2 --dist loadscope --junitxml="reports/junit-$LABEL-$PYV.xml"
           fi
       - name: Coverage report
         if: ${{ always() && matrix.cov }}
