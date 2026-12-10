@@ -40,6 +40,8 @@ I18N_PAGE = ["tests/test_i18n.py", "tests/test_i18n_browser.py"]        # the pa
 PURE = ["tests/test_site.py::test_the_pure_helpers_in_script_js_behave"]     # the typewriter and the word list, under node
 LIMITS = ["tests/test_limits.py"]                              # what zinc cannot do, written once, and the proof that each claim holds
 PARALLEL = ["tests/test_parallel.py"]                         # the suite may run on several cores: nothing in it may assume it is alone
+DEFER = ["tests/test_site.py::test_the_try_it_script_waits_for_the_page_and_the_three_that_decide_what_it_looks_like_do_not",
+         "tests/test_site_browser.py::test_the_first_paint_is_already_in_the_visitors_language_and_theme_even_when_script_js_is_slow"]     # which scripts may wait for the page
 TRACE = ["tests/test_trace.py"]                                  # the judge of commits and change records, against throw-away git repositories
 
 # (id, file, old, new, what a good test suite would say, test files)
@@ -600,6 +602,11 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ('LP1', 'zinc/tui.py', 'from __future__ import annotations\n\nimport time\n', 'from __future__ import annotations\n\nfrom .i18n import tr  # noqa: F401\nimport time\n', "the terminal screen starts reading the translations of the visitor pages (the limit 'Traditional Chinese only' is lifted)", LIMITS),
     ('LP2', '.github/workflows/ci.yml', '        run: python tools/build_binary.py --tool "$TOOL" --mode "$MODE" --name "$NAME"\n', '        run: python tools/build_binary.py --tool "$TOOL" --mode "$MODE" --name "$NAME"\n      - name: Sign it\n        run: codesign --force --sign - "dist/$NAME"\n', "a workflow signs the program it built (the limit 'unsigned' is lifted)", LIMITS),
     ('LP3', 'zinc/reputation.py', 'if cid in REVIEW_IDS and not (cid == "redirects" and level == "info")]', 'if cid in REVIEW_IDS and cid != "tunnel_loop" and not (cid == "redirects" and level == "info")]', "a link to another quick tunnel is forwarded without the confirmation page (the limit 'no zinc link in a zinc link' is lifted)", LIMITS),
+    ('DF1', 'docs/index.html', '<script src="script.js"></script>', '<script defer src="script.js"></script>', 'script.js runs after the first paint: a Chinese or dark-mode visitor sees the English, light page first', DEFER),
+    ('DF2', 'docs/index.html', '<script src="words.js"></script>\n<script src="typer.js"></script>', '<script src="typer.js"></script>\n<script src="words.js"></script>', 'the helper scripts run in the wrong order', DEFER),
+    ('DF3', 'docs/index.html', '<script defer src="sim.js"></script>', '<script async src="sim.js"></script>', 'the simulator runs whenever it happens to arrive', DEFER),
+    ('DF4', 'docs/index.html', '<script defer src="sim.js"></script>', '<script src="sim.js"></script>', 'the try-it script holds up the first paint again', DEFER),
+    ('DF5', 'docs/index.html', '<script src="typer.js"></script>', '<script defer src="typer.js"></script>', 'typer.js runs after script.js, which reads it', DEFER),
 ]
 
 

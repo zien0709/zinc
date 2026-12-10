@@ -167,6 +167,22 @@ def test_a_strict_content_security_policy_is_set_and_the_page_obeys_it():
     assert 'name="referrer" content="no-referrer"' in HTML
 
 
+def test_the_try_it_script_waits_for_the_page_and_the_three_that_decide_what_it_looks_like_do_not():
+    """script.js sets the language, the theme and the system before anything is painted (its boot() says so): a visitor whose browser is in
+    Chinese must never see the English page first and then watch it rewrite itself, nor a dark-mode visitor a light one. So words.js,
+    typer.js and script.js stay plain scripts in the head, and the first paint waits for them. sim.js, the "try it" screen, has its own
+    data and nothing the first screen needs: `defer` fetches it beside the others and runs it once the page is parsed, still after them
+    because it reads what they put on the window. (`async` would run it whenever it arrived.)"""
+    scripts = by_tag("script")
+    assert [s.attrs["src"] for s in scripts] == ["words.js", "typer.js", "script.js", "sim.js"]
+    for s in scripts:
+        assert s.parent.tag == "head"
+        assert "async" not in s.attrs and s.attrs.get("type") in (None, ""), f"{s.attrs['src']} must run in order, as a plain script"
+    for s in scripts[:3]:
+        assert "defer" not in s.attrs, f"{s.attrs['src']} must run before the first paint: it decides the language and the theme"
+    assert "defer" in scripts[3].attrs, "sim.js holds up the parser for nothing the first screen needs"
+
+
 def external_urls(text):
     return set(re.findall(r"https?://[^\s\"'<>)\\]+", text))
 

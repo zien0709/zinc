@@ -1,0 +1,36 @@
+{
+  "id": "defer-scripts",
+  "title": "The page no longer waits for the try-it script before it is first painted",
+  "kind": "perf",
+  "why": "sim.js, the script behind the \"try it\" screen, was a plain <script src> in the head, so the browser stopped reading the page until it had been fetched and run, and asked for it only when the three before it had run. It has its own data and nothing the first screen needs, so it is now `defer`red: fetched beside the others, run once the page is parsed, still after them. The other three are deliberately not deferred: script.js sets the language, the theme and the system before anything is painted, and a first version of this change deferred all four and let a Chinese-speaking visitor see the English page first and then rewrite itself (a layout shift of about half a screen in this repository's own probe). Measured here in Chromium behind a local server that compresses like GitHub Pages does, with 70 ms round trip and 12 Mbps, the median of nine loads: first paint 524 ms to 432 ms at full processor speed, 704 ms to 604 ms with the processor four times slower; DOMContentLoaded 507 ms to 461 ms and 838 ms to 742 ms.",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "words.js, typer.js and script.js are plain scripts in the head, in that order, and sim.js comes after them with `defer`; none is `async` or a module.",
+      "tests": [
+        "tests/test_site.py::test_the_try_it_script_waits_for_the_page_and_the_three_that_decide_what_it_looks_like_do_not"
+      ],
+      "mutants": [
+        "DF1",
+        "DF2",
+        "DF3",
+        "DF4",
+        "DF5"
+      ]
+    },
+    {
+      "id": "c2",
+      "text": "The first paint of the page is already in the visitor's language and theme, even when script.js arrives late.",
+      "tests": [
+        "tests/test_site_browser.py::test_the_first_paint_is_already_in_the_visitors_language_and_theme_even_when_script_js_is_slow"
+      ],
+      "mutants": [
+        "DF1"
+      ]
+    }
+  ],
+  "limits": [
+    "The timings come from this repository's own throttled Chromium run, not from DebugBear or a real phone; they show the direction and the rough size, not what any one visitor will see.",
+    "The page still has three render-blocking scripts (about 21 KB) and the stylesheet, which PageSpeed Insights lists. Moving the few lines of boot() into a file of their own would let the other scripts wait too; that is a separate change."
+  ]
+}

@@ -861,6 +861,30 @@ def test_a_newer_release_than_the_screen_shows_is_announced_and_an_older_one_is_
     assert page.locator("#sim-newer").is_visible() and newer in page.inner_text("#sim-newer")
 
 
+def test_the_first_paint_is_already_in_the_visitors_language_and_theme_even_when_script_js_is_slow(open_page):
+    """boot() in script.js decides the language and the theme before anything is painted. If a slow script.js were allowed to arrive after
+    the first paint (a `defer`, an `async`), a Chinese-speaking, dark-mode visitor would see the English light page first and then watch it
+    rewrite itself, which is also a layout shift of half a screen. What the page looks like is read at the moment of the first paint."""
+    import time
+    page, _ = open_page(locale="zh-TW", visit=False)
+    page.add_init_script("""
+      window.__first = null;
+      try { localStorage.setItem("zinc-theme", "dark"); } catch (e) {}
+      new PerformanceObserver(function (list) {
+        for (const e of list.getEntries()) if (e.name === "first-contentful-paint" && window.__first === null)
+          window.__first = document.documentElement.lang + "/" + document.documentElement.getAttribute("data-theme");
+      }).observe({ type: "paint", buffered: true });""")
+
+    def slow(route):
+        time.sleep(0.6)
+        route.continue_()
+
+    page.route("**/script.js", slow)
+    page.goto(f"{open_page.server_url}/index.html")
+    wait_until(page, "window.__first !== null", timeout=8.0)
+    assert page.evaluate("window.__first") == "zh-Hant/dark"
+
+
 def test_the_try_it_screen_makes_no_request_beyond_this_site(open_page):
     page, problems = open_page()
     sim_make_link(page)
