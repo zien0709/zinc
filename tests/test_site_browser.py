@@ -856,7 +856,8 @@ def test_a_newer_release_than_the_screen_shows_is_announced_and_an_older_one_is_
     shown = json.loads((DOCS / "data" / "tui.json").read_text(encoding="utf-8"))["version"]
     page.evaluate("v => document.dispatchEvent(new CustomEvent('zinc:latest', {detail: v}))", shown)
     assert page.locator("#sim-newer").is_hidden()
-    newer = ".".join(str(int(x) + (1 if i == 2 else 0)) for i, x in enumerate(shown.split(".")))
+    _, major, minor, patch = re.match(r"((\d+)\.(\d+)\.(\d+))", shown).groups()         # "0.2.0b1" -> "0.2.0": the screen may be made from a beta
+    newer = f"{major}.{minor}.{int(patch) + 1}"
     page.evaluate("v => document.dispatchEvent(new CustomEvent('zinc:latest', {detail: v}))", newer)
     assert page.locator("#sim-newer").is_visible() and newer in page.inner_text("#sim-newer")
 
@@ -883,6 +884,18 @@ def test_the_first_paint_is_already_in_the_visitors_language_and_theme_even_when
     page.goto(f"{open_page.server_url}/index.html")
     wait_until(page, "window.__first !== null", timeout=8.0)
     assert page.evaluate("window.__first") == "zh-Hant/dark"
+
+
+def test_a_screen_made_from_a_beta_announces_the_release_that_follows_it(open_page):
+    page, _ = open_page()
+    page.evaluate("() => { const n = document.getElementById('sim-newer'); if (n) n.hidden = true; }")
+    shown = json.loads((DOCS / "data" / "tui.json").read_text(encoding="utf-8"))["version"]
+    release = re.match(r"(\d+\.\d+\.\d+)", shown).group(1)
+    page.evaluate("v => document.dispatchEvent(new CustomEvent('zinc:latest', {detail: v}))", release)
+    if shown == release:
+        assert page.locator("#sim-newer").is_hidden()                    # a release is not newer than itself
+    else:
+        assert page.locator("#sim-newer").is_visible() and release in page.inner_text("#sim-newer")   # a beta is older than its own release
 
 
 def test_the_try_it_screen_makes_no_request_beyond_this_site(open_page):

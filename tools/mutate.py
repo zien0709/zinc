@@ -45,6 +45,7 @@ DEFER = ["tests/test_site.py::test_the_try_it_script_waits_for_the_page_and_the_
 TRACE = ["tests/test_trace.py"]                                  # the judge of commits and change records, against throw-away git repositories
 GLIBCF = ["tests/test_glibc_floor.py"]                                # which glibc a Linux program needs, read from inside it
 GLIBC = ["tests/test_linux_glibc.py"]                                # the warning about v0.1.2's Linux files, held to the link it is about
+SITEVER = ["tests/test_site_version.py"]                           # which release is newer, pre-releases included
 WEIGHT = ["tests/test_weight.py"]                                    # what a visitor downloads to open the website, against its budget
 
 # (id, file, old, new, what a good test suite would say, test files)
@@ -650,6 +651,12 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ('DV5', 'tools/ci_plan.py', '    found = RELEASE_TAG.fullmatch(tag)\n    if not found:\n        raise SystemExit(f"{tag!r} is not a release tag: write v1.2.3, or v1.2.3-rc.1 (also -beta.1, -alpha.1) for a pre-release.")\n    return found["base"]', '    found = RELEASE_TAG.fullmatch(tag)\n    if False:\n        raise SystemExit(f"{tag!r} is not a release tag: write v1.2.3, or v1.2.3-rc.1 (also -beta.1, -alpha.1) for a pre-release.")\n    return found["base"]', 'a name that is not a release tag crashes instead of being refused', ["tests/test_release_tag.py"]),
     ('DV6', 'tools/ci_plan.py', 'if argv[:1] == ["--deb-version"]:', 'if argv[:1] == ["--debversion"]:', "the release job's command is gone", ["tests/test_release_tag.py"]),
     ('DV7', 'tools/ci_plan.py', 'if argv[:1] in (["--help"], ["-h"]):', 'if argv[:1] in (["--hlp"], ["-h"]):', 'asking for help runs the planner instead', ["tests/test_release_tag.py"]),
+    ('SV1', 'docs/sim.js', 'return !p[2] && !!q[2];', 'return false;', "a release is never newer than its own beta, so a screen made from a beta stays quiet when the release arrives", SITEVER),
+    ('SV2', 'docs/sim.js', 'return !p[2] && !!q[2];', 'return !!p[2] && !q[2];', 'a beta counts as newer than the release it leads to', SITEVER),
+    ('SV3', 'docs/sim.js', 'var PRE = { a: 0, b: 1, rc: 2 };', 'var PRE = { a: 0, b: 2, rc: 1 };', 'a release candidate is older than a beta', SITEVER),
+    ('SV4', 'docs/sim.js', 'return Number(p[3]) > Number(q[3]);', 'return p[3] > q[3];', 'beta 10 is older than beta 9 (compared as text)', SITEVER),
+    ('SV5', 'docs/sim.js', r'(?:(a|b|rc)(\d+))?$/;', r'(?:(a|b|rc)(\d+))?/;', 'a version with trailing nonsense ("0.2.0dev1") is read as if it were plain', SITEVER),
+    ('SV6', 'docs/sim.js', 'return PRE[p[2]] > PRE[q[2]];', 'return PRE[p[2]] < PRE[q[2]];', 'alpha is newer than beta', SITEVER),
 ]
 
 

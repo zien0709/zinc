@@ -969,16 +969,22 @@
     }).catch(fail);
   }
 
-  /* is version `a` newer than `b`? Plain dotted numbers only ("0.1.2"); anything else (a pre-release, nonsense) is "not newer". */
+  /* is version `a` newer than `b`? Dotted numbers, optionally with a pre-release the way Python spells it ("0.2.0b1", "0.2.0rc2");
+     a pre-release comes before the release it leads to (0.2.0b1 < 0.2.0), and a < b < rc. Anything else is "not newer". */
+  var VERSION = /^(\d+(?:\.\d+){0,3})(?:(a|b|rc)(\d+))?$/;
+  var PRE = { a: 0, b: 1, rc: 2 };
   function isNewer(a, b) {
-    var ok = /^\d+(\.\d+){0,3}$/;
-    if (typeof a !== "string" || typeof b !== "string" || !ok.test(a) || !ok.test(b)) return false;
-    var x = a.split(".").map(Number), y = b.split(".").map(Number);
+    if (typeof a !== "string" || typeof b !== "string") return false;
+    var p = VERSION.exec(a), q = VERSION.exec(b);
+    if (!p || !q) return false;
+    var x = p[1].split(".").map(Number), y = q[1].split(".").map(Number);
     for (var i = 0; i < Math.max(x.length, y.length); i++) {
       var d = (x[i] || 0) - (y[i] || 0);
       if (d !== 0) return d > 0;
     }
-    return false;
+    if (!p[2] || !q[2]) return !p[2] && !!q[2];                          // the release is newer than its own pre-release; two releases are equal
+    if (PRE[p[2]] !== PRE[q[2]]) return PRE[p[2]] > PRE[q[2]];
+    return Number(p[3]) > Number(q[3]);
   }
 
   function noteVersion(shown, latest) {

@@ -1,0 +1,31 @@
+{
+  "id": "site-beta-version",
+  "title": "The try-it screen understands a beta version, and says so when the release that follows it is out",
+  "kind": "fix",
+  "why": "The try-it screen compares the version it was made from with the newest release and shows a note when there is a newer one. It only understood plain dotted numbers, so a screen made from a beta (0.2.0b1) was read as nonsense: the browser test that parses the version crashed, and the screen would have stayed silent for ever once 0.2.0 came out. isNewer now reads the pre-release label the way Python orders it (a < b < rc, each before the release it leads to) and still refuses anything else.",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "A version is newer than another by its numbers first and its pre-release label second: a release is newer than its own beta, a higher beta than a lower one (numerically, so beta 10 is newer than beta 9), rc than beta than alpha, and anything that is not a version, or has trailing text, is never newer.",
+      "tests": [
+        "tests/test_site_version.py::test_versions_are_compared_the_way_python_orders_them",
+        "tests/test_site_version.py::test_the_table_has_both_kinds_of_answer_for_every_part_of_the_rule"
+      ],
+      "mutants": ["SV1", "SV2", "SV3", "SV4", "SV5", "SV6"]
+    },
+    {
+      "id": "c2",
+      "text": "In the page, a screen made from a beta shows the 'newer release' note when the release it leads to is announced, a screen made from a release does not announce itself, and the version the screen is made from is always one the comparison understands.",
+      "tests": [
+        "tests/test_site_browser.py::test_a_screen_made_from_a_beta_announces_the_release_that_follows_it",
+        "tests/test_site_browser.py::test_a_newer_release_than_the_screen_shows_is_announced_and_an_older_one_is_not",
+        "tests/test_site_version.py::test_the_version_the_screen_was_made_from_is_one_the_comparison_understands"
+      ],
+      "mutants": []
+    }
+  ],
+  "limits": [
+    "The newest release the screen knows about comes from PyPI's latest version, which never names a pre-release, so a beta handed out as a GitHub pre-release does not make the note appear for anyone; only the release after it does.",
+    "Only Python's own spelling of a pre-release is read (a, b, rc); dev and post releases, and git tags such as 0.2.0-beta.1, are treated as 'not a version' and never announced."
+  ]
+}
