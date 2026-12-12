@@ -672,6 +672,12 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ('RL1', 'docs/index.html', '<div class="shot is-on" role="tabpanel" id="shot-list"', '<figure class="shot is-on" role="tabpanel" id="shot-list"', 'a screenshot panel is a figure with a role it may not have: the accessibility tree is malformed', ROLES),
     ('RL2', 'docs/index.html', '<button type="button" class="tab" role="tab" id="tab-new"', '<button type="button" class="tab" role="tabpanel" id="tab-new"', 'a button is given the role of a tab panel', ROLES),
     ('RL3', 'docs/index.html', 'role="tabpanel" id="shot-settings" aria-labelledby="tab-settings"', 'role="tabpanel" id="shot-settings" aria-labelledby="tab-nowhere"', 'a tab panel is labelled by a tab that does not exist', ROLES),
+    ('WF23', '.github/workflows/ci.yml', 'python tools/glibc_floor.py "$target" --floor\n', 'python tools/glibc_floor.py "$target"\n', 'the glibc check runs without a ceiling and cannot fail', WFT),
+    ('WF24', '.github/workflows/ci.yml', "matrix.tool == 'pyinstaller' && contains(matrix.name, 'linux-x64')", "contains(matrix.name, 'linux-x64')", 'the check also runs on Nuitka archives it cannot read, and would pass them', WFT),
+    ('WF25', '.github/workflows/ci.yml', 'python tools/glibc_floor.py "$target" --floor\n', 'python tools/glibc_floor.py "$target" --floor || true\n', 'a program that needs too much glibc does not fail the job', WFT),
+    ('WF26', '.github/workflows/ci.yml', '          case "$NAME" in *.zip) target="$(dirname "$EXE")" ;; esac\n', '', 'a folder build is checked by its launcher alone, not by the libraries beside it', WFT),
+    ('WF27', '.github/workflows/ci.yml', 'build-deb.sh bundle/zinc-linux-x64 "$DEB_VERSION" amd64', 'build-deb.sh bundle/zinc-linux-x64 "$VERSION" amd64', 'the pre-release package gets the hyphen version again', WFT),
+    ('WF28', '.github/workflows/ci.yml', '"release/zinc_${VERSION}_amd64.deb"', '"release/zinc_${DEB_VERSION}_amd64.deb"', 'the package file name carries a tilde that GitHub may rewrite', WFT),
 ]
 
 

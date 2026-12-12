@@ -413,6 +413,15 @@ jobs:
           args=()
           if [ "$NO_TUI" = "true" ]; then args+=(--no-tui); fi
           python tools/smoke.py --json "reports/smoke-$NAME.json" "${args[@]}" -- "$EXE"
+      - name: The Linux program must not need a newer glibc than Ubuntu 22.04 has
+        if: ${{ steps.build.outcome == 'success' && matrix.tool == 'pyinstaller' && contains(matrix.name, 'linux-x64') }}
+        env:
+          NAME: ${{ matrix.name }}
+          EXE: ${{ steps.build.outputs.exe }}
+        run: |
+          target="$EXE"
+          case "$NAME" in *.zip) target="$(dirname "$EXE")" ;; esac
+          python tools/glibc_floor.py "$target" --floor
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: ${{ always() }}
         with:
@@ -506,7 +515,8 @@ jobs:
         run: |
           chmod +x packaging/deb/build-deb.sh
           VERSION="${GITHUB_REF_NAME#v}"
-          packaging/deb/build-deb.sh bundle/zinc-linux-x64 "$VERSION" amd64 "release/zinc_${VERSION}_amd64.deb"
+          DEB_VERSION="$(python3 tools/ci_plan.py --deb-version "$GITHUB_REF_NAME")"
+          packaging/deb/build-deb.sh bundle/zinc-linux-x64 "$DEB_VERSION" amd64 "release/zinc_${VERSION}_amd64.deb"
       - name: Create (or refresh) the DRAFT release
         env:
           GH_TOKEN: ${{ github.token }}

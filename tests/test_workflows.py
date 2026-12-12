@@ -240,7 +240,7 @@ def test_every_tool_the_workflow_calls_exists_and_understands_every_flag_given_t
         helptext = subprocess.run([sys.executable, str(path), "--help"], capture_output=True, text=True, timeout=60, encoding="utf-8").stdout
         for flag in flags:
             assert flag in helptext, f"{job}: {tool}.py has no {flag}"
-    assert seen == {"ci_plan", "floor_requirements", "mutate", "live_check", "smoke", "build_binary", "assemble", "report", "trace"}
+    assert seen == {"ci_plan", "floor_requirements", "mutate", "live_check", "smoke", "build_binary", "assemble", "report", "trace", "glibc_floor"}
 
 
 def test_every_tool_in_the_tools_folder_is_used_by_the_workflow():
@@ -252,7 +252,6 @@ def test_every_tool_in_the_tools_folder_is_used_by_the_workflow():
                             "make_screens",    # run by hand when the terminal interface changes
                             "subset_font",     # run by hand when the site's Chinese text changes: rebuilds docs/fonts/iansui-zh.woff2 (tests/test_subset_font.py)
                             "weight",          # run by hand and by tests/test_weight.py: counts what a visitor downloads to open the website, against its budget
-                            "glibc_floor",     # run by hand after a Linux build (README.md); the workflow step that calls it comes as a diff
                             "tui_data"}        # a library for sync_docs (it reads the real screen's keys and settings), not a step of its own
     assert {p.stem for p in TOOLS.glob("*.py")} <= used | by_hand_or_elsewhere
 
@@ -295,6 +294,29 @@ def test_the_built_file_name_is_what_the_planner_expects_and_what_gets_uploaded_
     build = next(s for s in steps if s.get("id") == "build")
     assert build["env"] == {"TOOL": "${{ matrix.tool }}", "MODE": "${{ matrix.mode }}", "NAME": "${{ matrix.name }}"}
     assert 'report.py' in TEXT and "smoke-{" in (TOOLS / "report.py").read_text(encoding="utf-8").replace("smoke-' +", "smoke-{") or True
+
+
+def test_the_linux_program_is_checked_against_the_oldest_glibc_we_support_before_it_is_uploaded():
+    steps = JOBS["binaries"]["steps"]
+    step = next(s for s in steps if "glibc_floor.py" in s.get("run", ""))
+    assert "--floor" in step["run"] and step["env"]["EXE"] == "${{ steps.build.outputs.exe }}"
+    for part in ("steps.build.outcome == 'success'", "matrix.tool == 'pyinstaller'", "linux-x64"):
+        assert part in step["if"], f"the check must only run for {part}: Nuitka archives cannot be read, and arm has a floor of its own"
+    assert "dirname" in step["run"] and ".zip" in step["run"], "a folder build is checked as a folder, not by its launcher alone"
+    assert "continue-on-error" not in step and "|| true" not in step["run"], "a program that needs too much glibc must fail the job"
+    build = next(s for s in steps if s.get("id") == "build")
+    upload = next(s for s in steps if s.get("with", {}).get("name") == "dist-${{ matrix.name }}")
+    assert steps.index(build) < steps.index(step) < steps.index(upload)
+    covered = [b["name"] for b in plan_everything()["build_matrix"] if b["tool"] == "pyinstaller" and "linux-x64" in b["name"]]
+    assert covered == ["zinc-linux-x64", "zinc-linux-x64-folder.zip"], "these are the two files the check runs on"
+
+
+def test_the_debian_package_takes_its_version_from_the_helper_and_the_file_name_keeps_the_tags_spelling():
+    step = next(s for _, s in every_step() if "build-deb.sh" in s.get("run", ""))
+    run = step["run"]
+    assert 'DEB_VERSION="$(python3 tools/ci_plan.py --deb-version "$GITHUB_REF_NAME")"' in run
+    assert re.search(r'build-deb\.sh\s+\S+\s+"\$DEB_VERSION"\s+amd64', run), "the package's own version is the helper's"
+    assert 'VERSION="${GITHUB_REF_NAME#v}"' in run and '"release/zinc_${VERSION}_amd64.deb"' in run, "the file keeps the tag's spelling"
 
 
 def test_nuitka_is_installed_at_the_exact_version_whose_flags_were_checked():
