@@ -48,6 +48,7 @@ GLIBC = ["tests/test_linux_glibc.py"]                                # the warni
 SHIFT = ["tests/test_site.py::test_the_notes_are_aimed_with_translate_and_not_with_margins",
          "tests/test_site.py::test_the_fonts_the_first_screen_is_set_in_are_preloaded_so_that_they_are_there_before_it_is_painted",
          "tests/test_site_browser.py::test_aiming_a_note_moves_it_with_translate_and_leaves_the_layout_alone"]     # the page must not jump about while it loads
+ROLES = ["tests/test_site.py::test_no_element_is_given_a_role_it_may_not_have"]                # roles that the element may take
 SITEVER = ["tests/test_site_version.py"]                           # which release is newer, pre-releases included
 WEIGHT = ["tests/test_weight.py"]                                    # what a visitor downloads to open the website, against its budget
 
@@ -668,6 +669,9 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ('CL6', 'docs/index.html', '<link rel="preload" href="fonts/nanum-pen-script-latin.woff2" as="font" type="font/woff2" crossorigin>\n', '', 'the handwriting font is no longer preloaded: the notes re-wrap when it arrives', SHIFT),
     ('CL7', 'docs/index.html', '<link rel="preload" href="fonts/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>', '<link rel="preload" href="fonts/martian-mono-latin.woff2" as="font" type="font/woff2">', 'a font preloaded without crossorigin is fetched twice', SHIFT),
     ('CL8', 'docs/index.html', 'href="fonts/schibsted-grotesk-latin.woff2" as="font"', 'href="fonts/schibsted-grotesk-latin.woff" as="font"', 'a preload for a file that does not exist', SHIFT),
+    ('RL1', 'docs/index.html', '<div class="shot is-on" role="tabpanel" id="shot-list"', '<figure class="shot is-on" role="tabpanel" id="shot-list"', 'a screenshot panel is a figure with a role it may not have: the accessibility tree is malformed', ROLES),
+    ('RL2', 'docs/index.html', '<button type="button" class="tab" role="tab" id="tab-new"', '<button type="button" class="tab" role="tabpanel" id="tab-new"', 'a button is given the role of a tab panel', ROLES),
+    ('RL3', 'docs/index.html', 'role="tabpanel" id="shot-settings" aria-labelledby="tab-settings"', 'role="tabpanel" id="shot-settings" aria-labelledby="tab-nowhere"', 'a tab panel is labelled by a tab that does not exist', ROLES),
 ]
 
 

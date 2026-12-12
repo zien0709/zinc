@@ -1,0 +1,24 @@
+{
+  "id": "site-tabpanel-role",
+  "title": "The screenshot panels are divs, because a figure may not be a tab panel",
+  "kind": "fix",
+  "why": "PageSpeed Insights (mobile, 11 Dec 2026) scored the page 99 for performance and 100 for accessibility, best practices and SEO, but 1 of 2 on its new agentic-browsing check, whose one failing item was 'accessibility tree malformed': each of the three screenshot panels was <figure role=\"tabpanel\">, and a figure may only be given the roles none and presentation. Each panel is now a div carrying the role and the tab wiring, with the figure and its caption inside it; the page looks the same (the panel, picture and caption measure the same before and after at 1024 px). A test holds a table of which roles the elements a page like this one uses may take, and every tab panel must be a div or section labelled by a tab that exists.",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "No element that has a listed tag (figure, button, ul, ol, li, nav, h1-h3, summary) carries a role the ARIA-in-HTML table does not allow for it, and every tab panel is a div or section labelled by one of the page's tabs.",
+      "tests": [
+        "tests/test_site.py::test_no_element_is_given_a_role_it_may_not_have"
+      ],
+      "mutants": [
+        "RL1",
+        "RL2",
+        "RL3"
+      ]
+    }
+  ],
+  "limits": [
+    "The table covers only the tags listed in it; an element not listed is not judged.",
+    "Not re-run against PageSpeed Insights: whether its agentic-browsing check now shows 2 of 2 is unverified until the page is tested again after this is published."
+  ]
+}

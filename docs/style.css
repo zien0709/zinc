@@ -306,6 +306,7 @@ html.js[data-os="other"] [data-os-panel~="linux"] { display: block; }
 /* ------------------------------------------------------------------ screenshots */
 .shots-tabs { margin-bottom: 0; }
 .shot { margin: 26px 0 0; }
+.shot figure { margin: 0; }                                          /* the panel is a div, so that it may be a tabpanel; the picture and its words are a figure inside it */
 .shot img { display: block; width: 100%; height: auto; }
 .shot figcaption { margin-top: 12px; font-size: .92rem; color: var(--ink-2); max-width: 70ch; }
 .js .shot:not(.is-on) { display: none; }

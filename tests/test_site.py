@@ -206,6 +206,36 @@ def test_the_fonts_the_first_screen_is_set_in_are_preloaded_so_that_they_are_the
         assert f'url("{n.attrs["href"]}")' in CSS, f"{n.attrs['href']} is preloaded but no @font-face uses it"
 
 
+# ARIA in HTML: the roles an element may be given, for the elements a page like this one is likely to put a role on. An element that is not
+# listed is not judged. Lighthouse's "agentic browsing" check ("accessibility tree malformed") and axe both fail a page that breaks this.
+ROLES_ALLOWED = {
+    "figure": {"none", "presentation"},
+    "button": {"checkbox", "combobox", "link", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "radio", "switch", "tab"},
+    "ul": {"directory", "group", "listbox", "menu", "menubar", "none", "presentation", "radiogroup", "tablist", "toolbar", "tree"},
+    "ol": {"directory", "group", "listbox", "menu", "menubar", "none", "presentation", "radiogroup", "tablist", "toolbar", "tree"},
+    "li": {"menuitem", "menuitemcheckbox", "menuitemradio", "option", "none", "presentation", "radio", "separator", "tab", "treeitem"},
+    "nav": {"menu", "menubar", "none", "presentation", "tablist"},
+    "h1": {"none", "presentation", "tab"}, "h2": {"none", "presentation", "tab"}, "h3": {"none", "presentation", "tab"},
+    "summary": set(),
+}
+
+
+def test_no_element_is_given_a_role_it_may_not_have():
+    """PageSpeed Insights scored the page 1 of 2 on its agentic-browsing check because each screenshot panel was a <figure role="tabpanel">:
+    a figure may not take that role, so the accessibility tree a screen reader or an AI agent reads was malformed. The panel is a div (which
+    may be anything) and the figure sits inside it."""
+    bad = [f"<{n.tag} role={n.attrs['role']!r}>" for n in NODES if n.tag in ROLES_ALLOWED and "role" in n.attrs and n.attrs["role"] not in ROLES_ALLOWED[n.tag]]
+    assert not bad, "roles the element may not take: " + ", ".join(bad)
+    for n in NODES:
+        if n.attrs.get("role") == "tabpanel":
+            assert n.tag in ("div", "section"), f"a tab panel on <{n.tag}>"
+            assert n.attrs.get("aria-labelledby") in ids_of_tabs(), f"the panel {n.attrs.get('id')} is not labelled by one of the page's tabs"
+
+
+def ids_of_tabs():
+    return {n.attrs["id"] for n in NODES if n.attrs.get("role") == "tab" and "id" in n.attrs}
+
+
 def external_urls(text):
     return set(re.findall(r"https?://[^\s\"'<>)\\]+", text))
 

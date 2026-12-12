@@ -649,30 +649,36 @@ python -m zinc</code>
       <button type="button" class="tab" role="tab" id="tab-settings" aria-controls="shot-settings" aria-selected="false" tabindex="-1"><span lang="en">Settings</span><span lang="zh-Hant">設定</span></button>
     </div>
 
-    <figure class="shot is-on" role="tabpanel" id="shot-list" aria-labelledby="tab-list">
-      <img lang="en" src="assets/screens/list.svg" width="1240" height="680" loading="lazy" alt="The zinc dashboard in a terminal: a table of five demo links with their gate, visitor count, state and time left, and a side panel with the selected link's statistics.">
-      <img lang="zh-Hant" src="assets/screens/list.svg" width="1240" height="680" loading="lazy" alt="終端機裡的 zinc 儀表板：左邊是五條示範連結的表格，有玩法、人數、狀態和剩餘時間；右邊是選中那條連結的統計。">
-      <figcaption>
-        <span lang="en">Five demo links: the gate, visitors, state and time left. On the right, who opened the selected one and from where.</span>
-        <span lang="zh-Hant">五條示範連結：玩法、人數、狀態、剩餘時間。右邊是選中的那條有誰從哪裡打開。</span>
-      </figcaption>
-    </figure>
-    <figure class="shot" role="tabpanel" id="shot-new" aria-labelledby="tab-new">
-      <img lang="en" src="assets/screens/new.svg" width="1240" height="680" loading="lazy" alt="The new-link form in a terminal: target URLs, gate, routing rules, lifetime and visitor limit.">
-      <img lang="zh-Hant" src="assets/screens/new.svg" width="1240" height="680" loading="lazy" alt="終端機裡的新增連結表單：目標網址、玩法、規則、存活時間和人數上限。">
-      <figcaption>
-        <span lang="en">The new-link form: paste one or several targets, pick a gate, add rules and limits.</span>
-        <span lang="zh-Hant">新增連結的表單：貼上一個或多個目標，選玩法，加規則和限制。</span>
-      </figcaption>
-    </figure>
-    <figure class="shot" role="tabpanel" id="shot-settings" aria-labelledby="tab-settings">
-      <img lang="en" src="assets/screens/settings.svg" width="1240" height="680" loading="lazy" alt="The settings screen in a terminal: a searchable list of settings with their current values and a plain-language explanation of the selected one.">
-      <img lang="zh-Hant" src="assets/screens/settings.svg" width="1240" height="680" loading="lazy" alt="終端機裡的設定畫面：可搜尋的設定清單與目前的值，下方是選中那項的白話說明。">
-      <figcaption>
-        <span lang="en">Settings: search, flip a switch, apply a preset. Every setting explains itself in one line.</span>
-        <span lang="zh-Hant">設定：搜尋、切換開關、套用組合。每一項都用一句話說明自己。</span>
-      </figcaption>
-    </figure>
+    <div class="shot is-on" role="tabpanel" id="shot-list" aria-labelledby="tab-list">
+      <figure>
+        <img lang="en" src="assets/screens/list.svg" width="1240" height="680" loading="lazy" alt="The zinc dashboard in a terminal: a table of five demo links with their gate, visitor count, state and time left, and a side panel with the selected link's statistics.">
+        <img lang="zh-Hant" src="assets/screens/list.svg" width="1240" height="680" loading="lazy" alt="終端機裡的 zinc 儀表板：左邊是五條示範連結的表格，有玩法、人數、狀態和剩餘時間；右邊是選中那條連結的統計。">
+        <figcaption>
+          <span lang="en">Five demo links: the gate, visitors, state and time left. On the right, who opened the selected one and from where.</span>
+          <span lang="zh-Hant">五條示範連結：玩法、人數、狀態、剩餘時間。右邊是選中的那條有誰從哪裡打開。</span>
+        </figcaption>
+      </figure>
+    </div>
+    <div class="shot" role="tabpanel" id="shot-new" aria-labelledby="tab-new">
+      <figure>
+        <img lang="en" src="assets/screens/new.svg" width="1240" height="680" loading="lazy" alt="The new-link form in a terminal: target URLs, gate, routing rules, lifetime and visitor limit.">
+        <img lang="zh-Hant" src="assets/screens/new.svg" width="1240" height="680" loading="lazy" alt="終端機裡的新增連結表單：目標網址、玩法、規則、存活時間和人數上限。">
+        <figcaption>
+          <span lang="en">The new-link form: paste one or several targets, pick a gate, add rules and limits.</span>
+          <span lang="zh-Hant">新增連結的表單：貼上一個或多個目標，選玩法，加規則和限制。</span>
+        </figcaption>
+      </figure>
+    </div>
+    <div class="shot" role="tabpanel" id="shot-settings" aria-labelledby="tab-settings">
+      <figure>
+        <img lang="en" src="assets/screens/settings.svg" width="1240" height="680" loading="lazy" alt="The settings screen in a terminal: a searchable list of settings with their current values and a plain-language explanation of the selected one.">
+        <img lang="zh-Hant" src="assets/screens/settings.svg" width="1240" height="680" loading="lazy" alt="終端機裡的設定畫面：可搜尋的設定清單與目前的值，下方是選中那項的白話說明。">
+        <figcaption>
+          <span lang="en">Settings: search, flip a switch, apply a preset. Every setting explains itself in one line.</span>
+          <span lang="zh-Hant">設定：搜尋、切換開關、套用組合。每一項都用一句話說明自己。</span>
+        </figcaption>
+      </figure>
+    </div>
 
     <p class="note shots-note tilt-r">
       <span lang="en">The terminal screens are in Traditional Chinese only, for now. Visitor pages come in English and Traditional Chinese.</span>
@@ -1309,7 +1315,7 @@ python -m zinc</code>
         </div>
       </details>
       <details class="qa" id="fqa-tests">
-        <summary><span lang="en">You have <!-- n:tests -->1054<!-- /n:tests --> test functions and <!-- n:mutants -->553<!-- /n:mutants --> deliberate breakages, yet some things are marked UNVERIFIED. Why?</span><span lang="zh-Hant">你們有 <!-- n:tests -->1054<!-- /n:tests --> 個測試函式和 <!-- n:mutants -->553<!-- /n:mutants --> 個故意弄壞程式的變異測試，但有些規則卻標註 <code>UNVERIFIED</code>，為什麼？</span></summary>
+        <summary><span lang="en">You have <!-- n:tests -->1055<!-- /n:tests --> test functions and <!-- n:mutants -->556<!-- /n:mutants --> deliberate breakages, yet some things are marked UNVERIFIED. Why?</span><span lang="zh-Hant">你們有 <!-- n:tests -->1055<!-- /n:tests --> 個測試函式和 <!-- n:mutants -->556<!-- /n:mutants --> 個故意弄壞程式的變異測試，但有些規則卻標註 <code>UNVERIFIED</code>，為什麼？</span></summary>
         <div class="qa-body">
           <div lang="en">
             <p>Because tests can only check what we can run. VirusTotal, Safe Browsing and URLhaus need real API keys, so they are tested against fakes, and a few details (URLhaus's field names, for one) are written from memory and flagged <code>UNVERIFIED</code> in the code. Also, writing a test framework is more fun than filling in forms for API keys. If you have a key and a spare minute, a real-world test and a pull request would be very welcome.</p>
@@ -1325,11 +1331,11 @@ python -m zinc</code>
         <summary><span lang="en">Was this written by AI? Doesn't that make it cheap?</span><span lang="zh-Hant">這是 AI 寫的嗎？會不會很廉價？</span></summary>
         <div class="qa-body">
           <div lang="en">
-            <p>Yes, with Claude, and we would rather say so than make you guess. The author sets the constraints, the taste and the final say; Claude writes the code. What keeps it from being cheap is the checking: <!-- n:tests -->1054<!-- /n:tests --> test functions plus <!-- n:mutants -->553<!-- /n:mutants --> deliberate bugs that a test has to notice. AI-written code gets less trust here, not more. Who typed it matters less than what it was held to.</p>
+            <p>Yes, with Claude, and we would rather say so than make you guess. The author sets the constraints, the taste and the final say; Claude writes the code. What keeps it from being cheap is the checking: <!-- n:tests -->1055<!-- /n:tests --> test functions plus <!-- n:mutants -->556<!-- /n:mutants --> deliberate bugs that a test has to notice. AI-written code gets less trust here, not more. Who typed it matters less than what it was held to.</p>
             <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#how-it-was-made" rel="noopener">README.md: How it was made</a></p>
           </div>
           <div lang="zh-Hant">
-            <p>是，和 Claude 一起做的，與其讓你猜，不如直接說。限制、品味和最後決定由作者來，程式由 Claude 寫。讓它不廉價的是驗收：<!-- n:tests -->1054<!-- /n:tests --> 個測試函式，加上 <!-- n:mutants -->553<!-- /n:mutants --> 個故意埋的 bug，每一個都得被測試抓到。這裡對 AI 寫的程式是更不信任，不是更信任。誰在敲鍵盤沒那麼重要，重要的是它被要求達到什麼標準。</p>
+            <p>是，和 Claude 一起做的，與其讓你猜，不如直接說。限制、品味和最後決定由作者來，程式由 Claude 寫。讓它不廉價的是驗收：<!-- n:tests -->1055<!-- /n:tests --> 個測試函式，加上 <!-- n:mutants -->556<!-- /n:mutants --> 個故意埋的 bug，每一個都得被測試抓到。這裡對 AI 寫的程式是更不信任，不是更信任。誰在敲鍵盤沒那麼重要，重要的是它被要求達到什麼標準。</p>
             <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E6%80%8E%E9%BA%BC%E5%81%9A%E7%9A%84" rel="noopener">README.zh-Hant.md: 怎麼做的</a></p>
           </div>
         </div>
@@ -1338,11 +1344,11 @@ python -m zinc</code>
         <summary><span lang="en">With all those tests and automated builds, why so few stars?</span><span lang="zh-Hant">既然都寫了這麼多測試與自動化打包，為什麼現在才只有幾顆 Star？</span></summary>
         <div class="qa-body">
           <div lang="en">
-            <p>Because the author spent the time writing <!-- n:mutants -->553<!-- /n:mutants --> bugs on purpose (<code>tools/mutate.py</code>) and hasn't got round to marketing yet. Since you've read this far, how about a star at the top right? <span data-needs="stars" hidden>(right now: <b data-fact="stars"></b>)</span></p>
+            <p>Because the author spent the time writing <!-- n:mutants -->556<!-- /n:mutants --> bugs on purpose (<code>tools/mutate.py</code>) and hasn't got round to marketing yet. Since you've read this far, how about a star at the top right? <span data-needs="stars" hidden>(right now: <b data-fact="stars"></b>)</span></p>
             <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#develop" rel="noopener">README.md: Develop</a></p>
           </div>
           <div lang="zh-Hant">
-            <p>因為作者把時間都拿去寫那 <!-- n:mutants -->553<!-- /n:mutants --> 個「故意把程式碼改壞」的變異測試（<code>tools/mutate.py</code>），還沒空去社群媒體上做行銷。既然你都看到這行字了，不順手按個右上角的 ⭐ 嗎？<span data-needs="stars" hidden>（目前 <b data-fact="stars"></b> 顆）</span></p>
+            <p>因為作者把時間都拿去寫那 <!-- n:mutants -->556<!-- /n:mutants --> 個「故意把程式碼改壞」的變異測試（<code>tools/mutate.py</code>），還沒空去社群媒體上做行銷。既然你都看到這行字了，不順手按個右上角的 ⭐ 嗎？<span data-needs="stars" hidden>（目前 <b data-fact="stars"></b> 顆）</span></p>
             <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E9%96%8B%E7%99%BC" rel="noopener">README.zh-Hant.md: 開發</a></p>
           </div>
         </div>
