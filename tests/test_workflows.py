@@ -382,3 +382,17 @@ def test_every_mutant_id_is_unique():
     import mutate
     ids = [m[0] for m in mutate.M]
     assert len(ids) == len(set(ids))
+
+
+def test_every_mutant_still_matches_exactly_one_place_in_its_file():
+    """A mutant is "this text, changed". When the file is edited and the text moves, the runner reports BROKEN: the mutant tests
+    nothing, and nobody sees it until a release report lists it. Three had gone stale that way (a CSS rule that gained a property,
+    a dependency list that grew, a tuple that gained a file). This reads each mutant's text without running anything, so the
+    suite itself goes red the moment one stops matching, in the commit that moved it."""
+    import mutate
+    stale = []
+    for mid, rel, text, replacement, _what, _tests in mutate.M:
+        source = (ROOT / rel).read_text(encoding="utf-8")
+        if source.count(text) != 1 or text == replacement:
+            stale.append(f"{mid} ({rel}: found {source.count(text)} times)")
+    assert not stale, "mutants that no longer match their file: " + ", ".join(stale)
