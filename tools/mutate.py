@@ -45,6 +45,9 @@ DEFER = ["tests/test_site.py::test_the_try_it_script_waits_for_the_page_and_the_
 TRACE = ["tests/test_trace.py"]                                  # the judge of commits and change records, against throw-away git repositories
 GLIBCF = ["tests/test_glibc_floor.py"]                                # which glibc a Linux program needs, read from inside it
 GLIBC = ["tests/test_linux_glibc.py"]                                # the warning about v0.1.2's Linux files, held to the link it is about
+SHIFT = ["tests/test_site.py::test_the_notes_are_aimed_with_translate_and_not_with_margins",
+         "tests/test_site.py::test_the_fonts_the_first_screen_is_set_in_are_preloaded_so_that_they_are_there_before_it_is_painted",
+         "tests/test_site_browser.py::test_aiming_a_note_moves_it_with_translate_and_leaves_the_layout_alone"]     # the page must not jump about while it loads
 SITEVER = ["tests/test_site_version.py"]                           # which release is newer, pre-releases included
 WEIGHT = ["tests/test_weight.py"]                                    # what a visitor downloads to open the website, against its budget
 
@@ -657,6 +660,14 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ('SV4', 'docs/sim.js', 'return Number(p[3]) > Number(q[3]);', 'return p[3] > q[3];', 'beta 10 is older than beta 9 (compared as text)', SITEVER),
     ('SV5', 'docs/sim.js', r'(?:(a|b|rc)(\d+))?$/;', r'(?:(a|b|rc)(\d+))?/;', 'a version with trailing nonsense ("0.2.0dev1") is read as if it were plain', SITEVER),
     ('SV6', 'docs/sim.js', 'return PRE[p[2]] > PRE[q[2]];', 'return PRE[p[2]] < PRE[q[2]];', 'alpha is newer than beta', SITEVER),
+    ('CL1', 'docs/script.js', 'note.style.setProperty("--aim", left.toFixed(1) + "px");', 'note.style.marginLeft = left.toFixed(1) + "px";', 'a note is aimed with a margin again: every re-aim is a layout shift', SHIFT),
+    ('CL2', 'docs/script.js', 'if (arrow) arrow.style.setProperty("--aim", (x - left - tip).toFixed(1) + "px");', 'if (arrow) arrow.style.marginLeft = (x - left - tip).toFixed(1) + "px";', 'an arrow is aimed with a margin again', SHIFT),
+    ('CL3', 'docs/style.css', '.slip-url .note { width: min(27ch, 100%); translate: var(--aim, 0px) 0; }', '.slip-url .note { width: min(27ch, 100%); }', 'the stylesheet no longer turns the aim of a note into a translate: notes stay where they were', SHIFT),
+    ('CL4', 'docs/style.css', '.slip-url .arrow { translate: var(--aim, 0px) 0; }\n', '', 'the stylesheet no longer turns the aim of an arrow into a translate', SHIFT),
+    ('CL5', 'docs/index.html', '<link rel="preload" href="fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>\n', '', 'the body font is no longer preloaded: it arrives after the first paint and re-wraps the text', SHIFT),
+    ('CL6', 'docs/index.html', '<link rel="preload" href="fonts/nanum-pen-script-latin.woff2" as="font" type="font/woff2" crossorigin>\n', '', 'the handwriting font is no longer preloaded: the notes re-wrap when it arrives', SHIFT),
+    ('CL7', 'docs/index.html', '<link rel="preload" href="fonts/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>', '<link rel="preload" href="fonts/martian-mono-latin.woff2" as="font" type="font/woff2">', 'a font preloaded without crossorigin is fetched twice', SHIFT),
+    ('CL8', 'docs/index.html', 'href="fonts/schibsted-grotesk-latin.woff2" as="font"', 'href="fonts/schibsted-grotesk-latin.woff" as="font"', 'a preload for a file that does not exist', SHIFT),
 ]
 
 

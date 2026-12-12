@@ -151,11 +151,12 @@ html[data-overlay] body [data-tr] { display: none !important; }
 .js .slip:not(.lit) .u-key { background-size: 0% 100%; animation: key-late 0s linear 4s forwards; }
 @keyframes key-late { to { background-size: 100% 100%; } }              /* if the script never gets to light it, the highlighter shows up by itself */
 .js .slip.lit .u-key { background-size: 100% 100%; transition: background-size .7s cubic-bezier(.3, .6, .2, 1); }
-.slip-url .note { width: min(27ch, 100%); }                           /* a fixed width: moving a note sideways never re-wraps its text */
+.slip-url .note { width: min(27ch, 100%); translate: var(--aim, 0px) 0; }                           /* a fixed width: moving a note sideways never re-wraps its text */
 .note-host { grid-row: 1; align-self: end; margin-bottom: -2px; }
 .note-key { grid-row: 3; margin-top: -2px; }
 .slip-url .note.r { text-align: right; }                              /* script.js: the part it names is in the right half, so the note leans right */
 .note-host.r .arrow, .note-key:not(.r) .arrow { transform: scaleX(-1); }   /* the tip of the arrow is at the end the note leans toward */
+.slip-url .arrow { translate: var(--aim, 0px) 0; }
 .slip-url:not(.aimed) .arrow { visibility: hidden; }                   /* until its place is measured, an arrow would point at a guess */
 .slip-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: 14px;
   padding-top: 12px; border-top: 1px dashed var(--line); }

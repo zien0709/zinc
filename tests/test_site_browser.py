@@ -898,6 +898,23 @@ def test_a_screen_made_from_a_beta_announces_the_release_that_follows_it(open_pa
         assert page.locator("#sim-newer").is_visible() and release in page.inner_text("#sim-newer")   # a beta is older than its own release
 
 
+def test_aiming_a_note_moves_it_with_translate_and_leaves_the_layout_alone(open_page):
+    """The hand-written notes around the demo link are aimed at the part of the link they talk about, and re-aimed whenever the link or the
+    fonts change. They used to be moved with margins, which the browser counts as the page shifting (an outside test scored the page 0.12,
+    'good' is under 0.1). `translate` moves what is painted and leaves the layout alone."""
+    page, _ = open_page(motion=True)
+    wait_until(page, "document.querySelector('.slip-url').classList.contains('aimed')", timeout=8.0)
+    wait_until(page, "document.querySelectorAll('.slip-url .note.on').length >= 2", timeout=8.0)
+    seen = page.evaluate("""() => [...document.querySelectorAll('.slip-url .note, .slip-url .arrow')].map(e => {
+        const c = getComputedStyle(e); return [e.className.baseVal === undefined ? e.className : "arrow", c.marginLeft, c.translate, e.style.marginLeft]; })""")
+    assert seen, "no notes found"
+    for name, margin, translate, inline in seen:
+        assert margin == "0px" and inline == "", f"{name}: aimed with a margin ({margin})"
+    for kind in ("note", "arrow"):
+        moved = [tr for name, _, tr, _ in seen if (name == "arrow") == (kind == "arrow") and tr not in ("none", "0px", "0px 0px")]
+        assert moved, f"no {kind} was aimed with a translate: {seen}"
+
+
 def test_the_try_it_screen_makes_no_request_beyond_this_site(open_page):
     page, problems = open_page()
     sim_make_link(page)
@@ -1200,7 +1217,7 @@ ARROWS_JS = r"""() => {
     }
     const r = which === 'first' ? lines[0] : lines[lines.length - 1];
     const b = svg.getBoundingClientRect(), n = note.getBoundingClientRect();
-    const margin = note.style.marginLeft; note.style.marginLeft = '0px'; const flushBox = note.getBoundingClientRect(); note.style.marginLeft = margin;   // how big it is with nothing pushing it sideways
+    const aim = note.style.getPropertyValue('--aim'); note.style.setProperty('--aim', '0px'); const flushBox = note.getBoundingClientRect(); note.style.setProperty('--aim', aim);   // how big it is with nothing pushing it sideways
     const flipped = getComputedStyle(svg).transform !== 'none';
     const apex = svg.querySelectorAll('path')[1].getAttribute('d').match(/-?\d+(\.\d+)?/g).map(Number).slice(2, 4);   // the point of the arrow head
     out.notes[name] = {
@@ -1268,7 +1285,7 @@ def test_each_pen_arrow_points_at_the_part_it_names_at_every_width_in_both_langu
     assert_arrows_point_at_their_parts(page, f"{width}px {locale} as loaded")
     heights = {n: v["note"]["height"] for n, v in arrows(page)["notes"].items()}
     page.evaluate("t => { document.querySelector('#demo-host').textContent = t; }", HOST_CASES[host])
-    page.evaluate("document.querySelectorAll('.slip-url .note').forEach(n => { n.style.marginLeft = '60px'; })")      # start from a stale place: aiming must not care where a note was
+    page.evaluate("document.querySelectorAll('.slip-url .note').forEach(n => { n.style.setProperty('--aim', '60px'); })")      # start from a stale place: aiming must not care where a note was
     for round_ in range(3):                                      # aiming again must change nothing: a note whose width depends on where it sits would flip between two states
         reaim(page)
         assert_arrows_point_at_their_parts(page, f"{width}px {locale} host={HOST_CASES[host]} (aimed {round_ + 1}x)")

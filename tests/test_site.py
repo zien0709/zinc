@@ -183,6 +183,29 @@ def test_the_try_it_script_waits_for_the_page_and_the_three_that_decide_what_it_
     assert "defer" in scripts[3].attrs, "sim.js holds up the parser for nothing the first screen needs"
 
 
+def test_the_notes_are_aimed_with_translate_and_not_with_margins():
+    """A margin that changes is a layout shift; a translate is not. The aim is a custom property (--aim) that script.js sets and the
+    stylesheet turns into a translate, on the note and on its arrow."""
+    assert 'setProperty("--aim"' in JS and "marginLeft" not in JS, "script.js must not move notes with margins"
+    for selector in (".slip-url .note", ".slip-url .arrow"):
+        rules = re.findall(re.escape(selector) + r"\s*\{([^}]*)\}", CSS)
+        assert any("translate: var(--aim" in r for r in rules), f"{selector} does not turn --aim into a translate"
+
+
+def test_the_fonts_the_first_screen_is_set_in_are_preloaded_so_that_they_are_there_before_it_is_painted():
+    """A font that arrives after the first paint replaces the fallback and re-wraps the text around it, which the browser counts as the
+    page shifting. The three Latin faces (the link, the body text, the handwriting) are fetched while the stylesheet is, instead of after
+    it; the big Chinese handwriting face is not, because only the Chinese page wants it. DebugBear's advice is two or three, no more."""
+    links = [n for n in by_tag("link") if n.attrs.get("rel") == "preload"]
+    hrefs = [n.attrs["href"] for n in links]
+    assert sorted(hrefs) == ["fonts/martian-mono-latin.woff2", "fonts/nanum-pen-script-latin.woff2", "fonts/schibsted-grotesk-latin.woff2"]
+    for n in links:
+        assert n.attrs.get("as") == "font" and n.attrs.get("type") == "font/woff2", n.attrs
+        assert "crossorigin" in n.attrs, f"{n.attrs['href']}: a font preloaded without crossorigin is fetched twice"
+        assert (DOCS / n.attrs["href"]).is_file(), n.attrs["href"]
+        assert f'url("{n.attrs["href"]}")' in CSS, f"{n.attrs['href']} is preloaded but no @font-face uses it"
+
+
 def external_urls(text):
     return set(re.findall(r"https?://[^\s\"'<>)\\]+", text))
 

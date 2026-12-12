@@ -1,0 +1,40 @@
+{
+  "id": "site-no-shift",
+  "title": "The hand-written notes no longer make the page jump while it loads",
+  "kind": "fix",
+  "why": "Two outside tests of the live page measured Cumulative Layout Shift: 0.034 on a phone profile (PageSpeed Insights, almost all of it the demo link, #slip-url) and 0.12 on a 1024 px screen (a WebPageTest-style run; 'good' is under 0.1). The cause was the notes around the demo link: script.js aimed them with margin-left, so every re-aim moved the layout, and their text re-wrapped when the handwriting font replaced the fallback; the body and handwriting fonts were also found only after the stylesheet had been read. The notes and their arrows are now aimed with a custom property that the stylesheet turns into `translate` (which moves what is painted and not the layout), and the two other Latin fonts are preloaded beside the link font. In this repository's own probe (Chromium, 70 ms round trip, 12 Mbps, processor four times slower, median of five loads) the score went from 0.028 to 0.002 on a 1024 px English page, from 0.044 to 0.003 on the Chinese one, and from 0.004 and 0.013 to 0.001 on a 412 px phone; with the fonts held back by 0.6 s it went from 0.019 and 0.037 to 0.002 and 0.003. The preloads cost nothing in the first paint (424 ms before and after, 600 ms against 568 ms with the slow processor).",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "script.js aims a note and its arrow by setting --aim, never a margin, and the stylesheet turns --aim into a translate on both; once the demo has been typed, the notes sit at margin 0 and are moved by their translate.",
+      "tests": [
+        "tests/test_site.py::test_the_notes_are_aimed_with_translate_and_not_with_margins",
+        "tests/test_site_browser.py::test_aiming_a_note_moves_it_with_translate_and_leaves_the_layout_alone"
+      ],
+      "mutants": [
+        "CL1",
+        "CL2",
+        "CL3",
+        "CL4"
+      ]
+    },
+    {
+      "id": "c2",
+      "text": "The link font, the body font and the handwriting font are preloaded (as fonts, with crossorigin, from files that exist and that the stylesheet really uses), and the large Chinese face is not.",
+      "tests": [
+        "tests/test_site.py::test_the_fonts_the_first_screen_is_set_in_are_preloaded_so_that_they_are_there_before_it_is_painted"
+      ],
+      "mutants": [
+        "CL5",
+        "CL6",
+        "CL7",
+        "CL8"
+      ]
+    }
+  ],
+  "limits": [
+    "The scores come from this repository's own throttled Chromium probe, which is not in the repository; they show the direction and the rough size, not what PageSpeed Insights or any one visitor will measure.",
+    "A font that arrives after the first paint still re-wraps the demo link by up to one line (seen when each font was held back by a third of a second on a fast connection). Preloading makes that rare on a real connection; removing it would need a fallback font whose letter widths match the real ones, which differs per system and is a separate change.",
+    "The Chinese handwriting face (about 270 KB) is not preloaded, so on the Chinese page its arrival can still move the notes."
+  ]
+}

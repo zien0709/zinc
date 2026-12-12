@@ -463,8 +463,8 @@
     var right = x > room / 2, tip = right ? ARROW_TIP_RIGHT : ARROW_TIP_LEFT;
     var left = Math.max(0, Math.min(room - w, right ? x - w + (64 - tip) : x - tip));
     if (right) note.classList.add("r"); else note.classList.remove("r");
-    note.style.marginLeft = left.toFixed(1) + "px";
-    if (arrow) arrow.style.marginLeft = (x - left - tip).toFixed(1) + "px";
+    note.style.setProperty("--aim", left.toFixed(1) + "px");          // moved with `translate`, not margins: a layout shift is a move that changes the layout, and this one does not
+    if (arrow) arrow.style.setProperty("--aim", (x - left - tip).toFixed(1) + "px");
   }
   function aimArrows() {
     var box = $("#slip-url"), host = $("#demo-host"), key = $("#demo-key"), nh = $(".note-host"), nk = $(".note-key");
