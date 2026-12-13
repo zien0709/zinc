@@ -152,3 +152,47 @@ def test_the_faq_answer_says_how_big_the_chinese_font_is_and_it_is():
     faq = json.loads((ROOT / "docs" / "data" / "faq.json").read_text(encoding="utf-8"))
     item = next(i for i in faq["items"] if i["id"] == "light")
     assert "270 KB or so" in item["a"]["en"] and "約 270 KB" in item["a"]["zh"]
+
+
+# What the answer compares the page with: the 2025 Web Almanac of the HTTP Archive (crawl of July 2025, bytes transferred, home pages).
+# Both numbers are read off its charts: the median home page on a phone (2,559 KB) and the 10th percentile of home pages (589 KB).
+ALMANAC_MEDIAN_PHONE_HOME_PAGE = 2_559_000
+ALMANAC_LIGHTEST_TENTH_OF_HOME_PAGES = 589_000
+
+
+def faq_light():
+    faq = json.loads((ROOT / "docs" / "data" / "faq.json").read_text(encoding="utf-8"))
+    return next(i for i in faq["items"] if i["id"] == "light")["a"]
+
+
+def test_the_faq_answer_states_what_the_tool_measures_and_how_that_compares_with_the_web_s_median():
+    """The brag is only worth making while it is true, so every figure in it that the page decides is read from the page: the size,
+    the number of requests, and the two comparisons. When the page grows past one of them, this fails and says which sentence to change."""
+    rep = W.report()["en"]
+    total, requests = rep["total"], len(rep["files"])
+    answer = faq_light()
+    assert abs(total - 210_000) <= 8_000, f"the English page is {total} bytes now: change 'about 210 KB' in the FAQ answer `light`"
+    assert "about 210 KB" in answer["en"] and "約 210 KB" in answer["zh"]
+    assert f"in {requests} requests" in answer["en"] and f"{requests} 個請求" in answer["zh"], f"the page opens with {requests} files now"
+    times = round(ALMANAC_MEDIAN_PHONE_HOME_PAGE / total)
+    assert times == 12, f"the page is 1/{times} of the median phone home page now: change 'a twelfth' / '十二分之一' in the FAQ answer `light`"
+    assert "a twelfth of the median phone home page" in answer["en"] and "手機首頁中位數的十二分之一" in answer["zh"]
+    assert total < ALMANAC_LIGHTEST_TENTH_OF_HOME_PAGES, "the page is no longer lighter than the lightest tenth: say so in the FAQ answer `light`"
+    assert "lighter than the lightest tenth" in answer["en"] and "比「最輕的那一成」還輕" in answer["zh"]
+    for text in (answer["en"], answer["zh"]):
+        assert f"{ALMANAC_MEDIAN_PHONE_HOME_PAGE / 1_000_000:.2f} MB" in text and f"{ALMANAC_LIGHTEST_TENTH_OF_HOME_PAGES // 1000} KB" in text
+
+
+def test_the_faq_answer_names_its_source_and_says_what_the_comparison_is_and_is_not():
+    """Three things were wrong or missing in the first version of this answer: it did not say where the median came from, it said the
+    project's page on GitHub "says the same few sentences" (it is a code browser; it does another job), and it did not say that its
+    own numbers are single lab runs. Each is pinned, in both languages."""
+    answer = faq_light()
+    for needle in ("Web Almanac", "July 2025", "not a ranking", "single runs", "code browser"):
+        assert needle in answer["en"], f"the English answer must say: {needle}"
+    for needle in ("Web Almanac", "2025 年 7 月", "不是排名", "單次測試", "程式碼瀏覽器"):
+        assert needle in answer["zh"], f"the Chinese answer must say: {needle}"
+    for banned in ("like-for-like", "the same few sentences", "same sentences"):
+        assert banned not in answer["en"], f"the GitHub page is not a like-for-like comparison: {banned!r}"
+    for banned in ("公平比較", "同樣那幾句話"):
+        assert banned not in answer["zh"], f"the GitHub page is not a like-for-like comparison: {banned!r}"
