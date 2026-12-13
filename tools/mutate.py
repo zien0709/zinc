@@ -51,6 +51,7 @@ SHIFT = ["tests/test_site.py::test_the_notes_are_aimed_with_translate_and_not_wi
 ROLES = ["tests/test_site.py::test_no_element_is_given_a_role_it_may_not_have"]                # roles that the element may take
 SITEVER = ["tests/test_site_version.py"]                           # which release is newer, pre-releases included
 WEIGHT = ["tests/test_weight.py"]                                    # what a visitor downloads to open the website, against its budget
+SECURITY = ["tests/test_security_policy.py"]                          # where to report a vulnerability, in both languages
 BETA = ["tests/test_beta.py"]                                          # how to get a pre-release, named from the version, and gone when the release comes
 
 # (id, file, old, new, what a good test suite would say, test files)
@@ -453,7 +454,7 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ("SI4", "tools/sync_docs.py", "if outside.count(\"~~\") % 2:", "if text.count(\"~~\") % 2:", "a ~~ inside backticks is counted as an open strike-through", ["tests/test_sync_docs.py::test_a_star_or_a_tilde_inside_backticks_is_code_not_emphasis", "tests/test_sync_docs.py::test_a_broken_data_file_is_refused_with_a_sentence_that_says_why", "tests/test_sync_docs.py::test_asterisks_and_tildes_inside_backticks_are_accepted"]),
     ("SI5", "tools/sync_docs.py", "UNSAFE_IN_TEXT = re.compile(r\"[<>|\\n\\r\\x00]\")", "UNSAFE_IN_TEXT = re.compile(r\"[<>|\\n\\r]\")", "a text may contain the renderer's own bookmark character and come out with code in the wrong place", ["tests/test_sync_docs.py::test_a_star_or_a_tilde_inside_backticks_is_code_not_emphasis", "tests/test_sync_docs.py::test_a_broken_data_file_is_refused_with_a_sentence_that_says_why", "tests/test_sync_docs.py::test_asterisks_and_tildes_inside_backticks_are_accepted"]),
     # ---- the mutation runner's copy has what the sync tests need (tools/mutate.py) ----
-    ("SI6", "tools/mutate.py", "COPIED_FILES = (\"pyproject.toml\", \"README.md\", \"README.zh-Hant.md\", \"CONTRIBUTING.md\", \"AGENTS.md\", \"LICENSE\")", "COPIED_FILES = (\"pyproject.toml\", \"README.md\", \"README.zh-Hant.md\", \"AGENTS.md\", \"LICENSE\")", "CONTRIBUTING.md is missing from every mutant's copy, so the sync tests fail in their setup and every mutant looks killed", ["tests/test_sync_docs.py::test_the_mutation_runner_copies_every_file_the_sync_tests_need"]),
+    ("SI6", "tools/mutate.py", "COPIED_FILES = (\"pyproject.toml\", \"README.md\", \"README.zh-Hant.md\", \"CONTRIBUTING.md\", \"AGENTS.md\", \"SECURITY.md\", \"LICENSE\")", "COPIED_FILES = (\"pyproject.toml\", \"README.md\", \"README.zh-Hant.md\", \"AGENTS.md\", \"SECURITY.md\", \"LICENSE\")", "CONTRIBUTING.md is missing from every mutant's copy, so the sync tests fail in their setup and every mutant looks killed", ["tests/test_sync_docs.py::test_the_mutation_runner_copies_every_file_the_sync_tests_need"]),
     # ---- a release tag names the version the package says it is (tools/ci_plan.py, tests/test_release_tag.py) ----
     ("RT1", "tools/ci_plan.py", "    if named != version:", "    if named == version:", "the check is upside down: a matching tag is refused and a wrong one is accepted", ["tests/test_release_tag.py"]),
     ("RT2", "tools/ci_plan.py", "\"rc\": \"rc\"}", "\"rc\": \"c\"}", "a release candidate tag is turned into the wrong Python version (0.2.0c1)", ["tests/test_release_tag.py"]),
@@ -690,6 +691,20 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ('BT8', 'README.md', 'or `zinc_0.2.0-beta.1_amd64.deb` on Debian/Ubuntu', 'or a `.deb` on Debian/Ubuntu', "the README does not say what the beta's .deb is called", BETA),
     ('BT9', 'README.zh-Hant.md', '../../releases/tag/v0.2.0-beta.1', '../../releases/latest', "the Chinese README links the latest release, which is not the beta, instead of the beta's page", BETA),
     ('BT10', 'zinc/__init__.py', '__version__ = "0.2.0b1"', '__version__ = "0.2.0"', 'the version says full release while the documents still hand out a beta', BETA),
+    ('SP1', 'SECURITY.md', 'or go straight to <https://github.com/zien0709/zinc/security/advisories/new>', 'or go straight to <https://github.com/zien0709/zinc/issues/new>', 'the English policy sends reporters to the public issue list', SECURITY),
+    ('SP2', 'SECURITY.md', '或直接前往 <https://github.com/zien0709/zinc/security/advisories/new>', '或直接前往 <https://github.com/zien0709/zinc/issues/new>', 'the Chinese policy sends reporters to the public issue list', SECURITY),
+    ('SP3', 'SECURITY.md', 'There is no security email address on purpose: one place to look is easier to keep up with than two.', 'Write to someone@example.org.', 'an email address appears as a second door', SECURITY),
+    ('SP4', 'SECURITY.md', '**7 天**', '**14 天**', 'the Chinese reply time is not the English one', SECURITY),
+    ('SP5', 'SECURITY.md', '**90 days**', '**30 days**', 'the English fix time is not the Chinese one', SECURITY),
+    ('SP6', 'SECURITY.md', 'If the button is missing, open a public issue that says only "I would like to report a security problem", with no details, and the maintainer will open a private advisory and invite you to it.', 'If the button is missing, write to us.', 'no way to report when the private button is missing', SECURITY),
+    ('SP7', 'README.md', 'as [SECURITY.md](SECURITY.md) describes', 'as the policy describes', 'the English README stops linking to the policy', SECURITY),
+    ('SP8', 'README.zh-Hant.md', '請照 [SECURITY.md](SECURITY.md) 私下回報', '請私下回報', 'the Chinese README stops linking to the policy', SECURITY),
+    ('SP9', 'CONTRIBUTING.md', '[SECURITY.md](SECURITY.md) says how to report it privately', 'the policy says how to report it privately', 'CONTRIBUTING stops linking to the policy', SECURITY),
+    ('SP10', 'SECURITY.md', 'There is no bug bounty.', 'There is a bug bounty.', 'the policy promises money the project does not have', SECURITY),
+    ('SP11', 'tools/mutate.py', "\"AGENTS.md\", \"SECURITY.md\", \"LICENSE\")", "\"AGENTS.md\", \"LICENSE\")", 'SECURITY.md is missing from every mutant copy, so this file fails in its setup and every mutant looks killed', SECURITY),
+    ('SP12', 'README.md', '## How it stays safe', '## How it stays secure', 'the README section the policy names for the guarantees is renamed', SECURITY),
+    ('SP13', 'SECURITY.md', '## 支援哪些版本', '', 'the Chinese half loses a section', SECURITY),
+    ('SP14', 'SECURITY.md', '# 安全政策（繁體中文）', '# 安全政策', 'the policy has no Chinese half', SECURITY),
     ('WF23', '.github/workflows/ci.yml', 'python tools/glibc_floor.py "$target" --floor\n', 'python tools/glibc_floor.py "$target"\n', 'the glibc check runs without a ceiling and cannot fail', WFT),
     ('WF24', '.github/workflows/ci.yml', "matrix.tool == 'pyinstaller' && contains(matrix.name, 'linux-x64')", "contains(matrix.name, 'linux-x64')", 'the check also runs on Nuitka archives it cannot read, and would pass them', WFT),
     ('WF25', '.github/workflows/ci.yml', 'python tools/glibc_floor.py "$target" --floor\n', 'python tools/glibc_floor.py "$target" --floor || true\n', 'a program that needs too much glibc does not fail the job', WFT),
@@ -700,7 +715,7 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
 
 
 COPIED_DIRS = ("tools", "packaging", ".github", "docs", "changes")                       # what each mutant's throw-away copy gets besides zinc/ and tests/
-COPIED_FILES = ("pyproject.toml", "README.md", "README.zh-Hant.md", "CONTRIBUTING.md", "AGENTS.md", "LICENSE")
+COPIED_FILES = ("pyproject.toml", "README.md", "README.zh-Hant.md", "CONTRIBUTING.md", "AGENTS.md", "SECURITY.md", "LICENSE")
 
 
 def run_one(item) -> tuple[str, str, str]:

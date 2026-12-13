@@ -263,7 +263,7 @@ to be able to check, and `"limits"` is where you say what you did not try.
 
 zinc scans where links point and refuses flagged targets, never stores visitor IPs, and sends the visitor page with a strict
 Content-Security-Policy. Changes near that (the server, the scanner, the webhook payloads) get extra scrutiny. If you find a
-vulnerability, please open a private security advisory on GitHub instead of a public issue.
+vulnerability, please do not open a public issue: [SECURITY.md](SECURITY.md) says how to report it privately, what counts and what to expect.
 
 ## The website (`docs/`)
 
