@@ -379,6 +379,7 @@ carries a pre-release word, nothing goes to PyPI, and the release stays a pre-re
 5. Tell testers: `pipx install https://github.com/zien0709/zinc/releases/download/v0.2.0-beta.1/zinc_link-0.2.0b1-py3-none-any.whl`, or
    download the program from the release page, and report what `zinc --version` prints (`zinc 0.2.0b1`).
 6. The next beta is `0.2.0b2` and `v0.2.0-beta.2`. Never move or reuse a tag: it names what was built. The real release is `0.2.0`.
+7. The README (both languages) and the FAQ item `beta` already tell testers how to get the beta. They name the files from `__version__`, so for the next beta change the address in `README.md`, `README.zh-Hant.md` and `docs/data/faq.json`; `tests/test_beta.py` says what each must contain. For the real release, remove all three: the same test fails until they are gone.
 
 ### Rehearse with a release candidate
 

@@ -51,6 +51,7 @@ SHIFT = ["tests/test_site.py::test_the_notes_are_aimed_with_translate_and_not_wi
 ROLES = ["tests/test_site.py::test_no_element_is_given_a_role_it_may_not_have"]                # roles that the element may take
 SITEVER = ["tests/test_site_version.py"]                           # which release is newer, pre-releases included
 WEIGHT = ["tests/test_weight.py"]                                    # what a visitor downloads to open the website, against its budget
+BETA = ["tests/test_beta.py"]                                          # how to get a pre-release, named from the version, and gone when the release comes
 
 # (id, file, old, new, what a good test suite would say, test files)
 M: list[tuple[str, str, str, str, str, list[str]]] = [
@@ -679,6 +680,16 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ('FQ6', 'docs/data/faq.json', '(HTTP Archive, crawl of July 2025, bytes transferred)', '(HTTP Archive, bytes transferred)', 'the answer does not say which crawl the median comes from', WEIGHT),
     ('FQ7', 'docs/data/faq.json', 'came in at 589 KB or less', 'came in at 59 KB or less', 'the 10th percentile of home pages is misquoted', WEIGHT),
     ('FQ8', 'docs/data/faq.json', '我們的則是單一頁面的單次測試，不是訪客的實測', '我們的則是訪客的實測', 'the Chinese answer forgets that its own numbers are single runs', WEIGHT),
+    ('BT1', 'README.md', 'download/v0.2.0-beta.1/zinc_link-0.2.0b1-py3-none-any.whl\nzinc --version', 'download/v0.2.0-beta.2/zinc_link-0.2.0b1-py3-none-any.whl\nzinc --version', "the README sends people to the second beta's address while the version is the first", BETA),
+    ('BT2', 'README.zh-Hant.md', 'download/v0.2.0-beta.1/zinc_link-0.2.0b1-py3-none-any.whl\nzinc --version', 'download/v0.2.0-beta.2/zinc_link-0.2.0b1-py3-none-any.whl\nzinc --version', "the Chinese README sends people to the second beta's address while the version is the first", BETA),
+    ('BT3', 'docs/data/faq.json', 'zinc_link-0.2.0b1-py3-none-any.whl`, or take a program', 'zinc_link-0.2.0-py3-none-any.whl`, or take a program', 'the FAQ answer names the wheel of the release, which does not exist yet', BETA),
+    ('BT4', 'docs/data/faq.json', '（`zinc-windows-x64.exe`、`zinc-macos-arm64`、`zinc-linux-x64`，或 `.deb`）', '（`zinc-windows-x64.exe`、`zinc-linux-x64`，或 `.deb`）', 'the Chinese FAQ answer forgets the Mac program', BETA),
+    ('BT5', 'README.md', '(`pip install zinc-link` still gives 0.1.2)', '(`pip install --pre zinc-link` gets it)', 'the README tells people to ask PyPI for a beta that is not on PyPI', BETA),
+    ('BT6', 'README.md', 'Leave the `zinc-nuitka-*` files for later: they are experimental.', 'Take the `zinc-nuitka-*` files too: they are fast.', 'the README recommends the Nuitka programs, which no one has run', BETA),
+    ('BT7', 'README.zh-Hant.md', '所以需要 glibc 2.35 以上', '所以需要 glibc 2.31 以上', 'the Chinese README promises the Linux program runs on a glibc older than the one it was built on', BETA),
+    ('BT8', 'README.md', 'or `zinc_0.2.0-beta.1_amd64.deb` on Debian/Ubuntu', 'or a `.deb` on Debian/Ubuntu', "the README does not say what the beta's .deb is called", BETA),
+    ('BT9', 'README.zh-Hant.md', '../../releases/tag/v0.2.0-beta.1', '../../releases/latest', "the Chinese README links the latest release, which is not the beta, instead of the beta's page", BETA),
+    ('BT10', 'zinc/__init__.py', '__version__ = "0.2.0b1"', '__version__ = "0.2.0"', 'the version says full release while the documents still hand out a beta', BETA),
     ('WF23', '.github/workflows/ci.yml', 'python tools/glibc_floor.py "$target" --floor\n', 'python tools/glibc_floor.py "$target"\n', 'the glibc check runs without a ceiling and cannot fail', WFT),
     ('WF24', '.github/workflows/ci.yml', "matrix.tool == 'pyinstaller' && contains(matrix.name, 'linux-x64')", "contains(matrix.name, 'linux-x64')", 'the check also runs on Nuitka archives it cannot read, and would pass them', WFT),
     ('WF25', '.github/workflows/ci.yml', 'python tools/glibc_floor.py "$target" --floor\n', 'python tools/glibc_floor.py "$target" --floor || true\n', 'a program that needs too much glibc does not fail the job', WFT),
