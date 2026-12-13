@@ -905,14 +905,21 @@ def test_aiming_a_note_moves_it_with_translate_and_leaves_the_layout_alone(open_
     page, _ = open_page(motion=True)
     wait_until(page, "document.querySelector('.slip-url').classList.contains('aimed')", timeout=8.0)
     wait_until(page, "document.querySelectorAll('.slip-url .note.on').length >= 2", timeout=8.0)
-    seen = page.evaluate("""() => [...document.querySelectorAll('.slip-url .note, .slip-url .arrow')].map(e => {
-        const c = getComputedStyle(e); return [e.className.baseVal === undefined ? e.className : "arrow", c.marginLeft, c.translate, e.style.marginLeft]; })""")
+    read = """() => [...document.querySelectorAll('.slip-url .note, .slip-url .arrow')].map(e => {
+        const c = getComputedStyle(e); return [e.className.baseVal === undefined ? e.className : "arrow", c.marginLeft, c.translate, e.style.marginLeft]; })"""
+    seen = page.evaluate(read)
     assert seen, "no notes found"
-    for name, margin, translate, inline in seen:
+    for name, margin, translate, inline in seen:                         # a margin is a fault whenever it is looked at, so this is checked first and at once
         assert margin == "0px" and inline == "", f"{name}: aimed with a margin ({margin})"
-    for kind in ("note", "arrow"):
-        moved = [tr for name, _, tr, _ in seen if (name == "arrow") == (kind == "arrow") and tr not in ("none", "0px", "0px 0px")]
-        assert moved, f"no {kind} was aimed with a translate: {seen}"
+    # A note is aimed at the part of the link it talks about, and while the link is still being typed that part can be at the very left,
+    # where the aim is 0. On a busy machine "two notes are showing" arrives in that moment, so wait for a note and an arrow that have moved.
+    def moved(kind):
+        return "[...document.querySelectorAll('.slip-url %s')].some(e => !['none', '0px', '0px 0px'].includes(getComputedStyle(e).translate))" % kind
+    for kind in (".note", ".arrow"):
+        try:
+            wait_until(page, moved(kind), timeout=8.0)
+        except Exception:
+            raise AssertionError(f"no {kind[1:]} was aimed with a translate: {page.evaluate(read)}")
 
 
 def test_the_try_it_screen_makes_no_request_beyond_this_site(open_page):
