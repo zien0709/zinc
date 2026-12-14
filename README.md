@@ -234,8 +234,8 @@ fine; hundreds is untested.
 
 | | Status |
 |---|---|
-| Linux, Python <!-- sync:pythons-slash -->3.10 / 3.11 / 3.12 / 3.13<!-- /sync:pythons-slash --> | The whole automated suite (<!-- sync:tests -->1089<!-- /sync:tests --> test functions, mutation-checked) passes on each. Also passes on the declared minimum dependency versions (<!-- sync:deps-min -->aiohttp 3.14.4, Textual 4.0.0, Rich 13.9.4, segno 1.6.1<!-- /sync:deps-min -->) on <!-- sync:python-floor-job -->3.13<!-- /sync:python-floor-job -->. |
-| Windows, macOS | Pure-Python code, no OS-specific calls except the config path and file permissions. The author has run zinc, and the full test suite, by hand on a Windows PC. **No one has reported running it on a Mac yet, so macOS developers and testers are wanted:** try it and tell us what happened, or send a pull request. The CI is set up to run the test suite (<!-- sync:tests -->1089<!-- /sync:tests --> test functions) on windows-latest (Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->) and macos-latest (Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->) on every tag release, and to build and smoke-test each platform's own binary. |
+| Linux, Python <!-- sync:pythons-slash -->3.10 / 3.11 / 3.12 / 3.13<!-- /sync:pythons-slash --> | The whole automated suite (<!-- sync:tests -->1091<!-- /sync:tests --> test functions, mutation-checked) passes on each. Also passes on the declared minimum dependency versions (<!-- sync:deps-min -->aiohttp 3.14.4, Textual 4.0.0, Rich 13.9.4, segno 1.6.1<!-- /sync:deps-min -->) on <!-- sync:python-floor-job -->3.13<!-- /sync:python-floor-job -->. |
+| Windows, macOS | Pure-Python code, no OS-specific calls except the config path and file permissions. The author has run zinc, and the full test suite, by hand on a Windows PC. **No one has reported running it on a Mac yet, so macOS developers and testers are wanted:** try it and tell us what happened, or send a pull request. The CI is set up to run the test suite (<!-- sync:tests -->1091<!-- /sync:tests --> test functions) on windows-latest (Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->) and macos-latest (Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->) on every tag release, and to build and smoke-test each platform's own binary. |
 | Real `cloudflared` | The tunnel handling is tested against a faithful fake. By hand, the author has confirmed that real quick tunnels do pass the visitor's country (`CF-IPCountry`). Not checked against the real thing: the Protected Quick Tunnels recipe above, and hundreds of tunnels at once. |
 | VirusTotal / Safe Browsing / URLhaus | Tested against fakes. URLhaus's endpoint and field names are from memory and flagged `UNVERIFIED` in the code. |
 | Locale rule table (google / youtube / microsoft / wikipedia / apple) | From memory, marked `UNVERIFIED_RULES`; the target's own `hreflang` is always tried first. |
@@ -251,11 +251,13 @@ screen is Traditional Chinese on purpose, so most of it looks blank. What zinc d
 - The QR code (**q**) drops to a weaker error correction by itself when the screen is too small for the one you asked for, and says so.
   A normal link (about 70 characters) then needs 41×25 cells, which an 80×25 console just has. When even that does not fit, the
   dialog gives the size it needs in ASCII; press **s** to save a PNG and look at it somewhere else.
-- To read the Chinese, replace the kernel console with **kmscon**, a user-space console that draws text with ordinary fonts: install
-  `kmscon` and a CJK font (on Debian or Ubuntu, `fonts-noto-cjk` or the smaller `fonts-wqy-microhei`), set kmscon's `font-name` option in
-  `/etc/kmscon/kmscon.conf` to a family from `fc-list :lang=zh`, and log in on the kmscon console. **UNVERIFIED:** the package names and
-  the option come from the Debian and kmscon documentation. No one has run zinc under kmscon yet; if you do, tell us what happened.
-  `fbterm` is an older tool that does the same on the framebuffer.
+- To read the Chinese, run zinc inside **fbterm**, a terminal that draws text on the framebuffer with an ordinary font. One tester did this on a
+  real Ubuntu 22.04 Server (zinc 0.1.2): `sudo apt install fbterm fonts-wqy-microhei`, then `sudo usermod -aG video "$USER"` and log out and in
+  again (without the `video` group fbterm cannot open `/dev/fb0`), then press Ctrl+Alt+F3 for a real console and run
+  `fbterm -n "WenQuanYi Micro Hei" -s 14` (the tester reported the size; the `-n` font option is from fbterm's own help, and `fc-list :lang=zh family` lists the names you can use). They found two things: fbterm starts only on a
+  real console, never over SSH or inside tmux (it says "stdin isn't a interactive tty!"), and `-s 18` was too big for their screen while
+  `-s 14` or `-s 12` fit. **UNVERIFIED:** that zinc itself then shows its Chinese inside fbterm; the report does not say it was tried. `kmscon`,
+  which an earlier version of this README recommended, is not packaged in Ubuntu 22.04, and no one has run zinc under it. If you try either, tell us what happened.
 
 ## Known limits, and how we know
 
@@ -291,7 +293,7 @@ words in this repository that say so, so the list cannot quietly go out of date.
 - **The locale rule table is from memory.** The rules for google, youtube, microsoft, wikipedia and apple are marked `UNVERIFIED_RULES`. The target's own `hreflang` is always tried first. *Not checked. Marked in `zinc/locale.py`.*
 - **The Protected Quick Tunnels recipe has not been run.** Limiting a tunnel to some email addresses is written from Cloudflare's documentation. Treat it as a recipe, not a promise. *Not checked.*
 - **Hundreds of tunnels at once is untested.** Each link runs its own tunnel process. A few dozen is fine; hundreds has not been tried. *Not checked.*
-- **zinc under kmscon, to read Chinese on the Linux console, is unverified.** The package names and the option come from documentation, and no one has run zinc under kmscon yet. *Not checked.*
+- **Reading Chinese on the Linux console is only half checked.** One tester started fbterm on a real Ubuntu 22.04 console and found the font size and the permission it needs, but no one has confirmed that zinc's Chinese screen shows inside it, and no one has run zinc under kmscon. *Not checked.*
 - **Real cloudflared is mostly tested through a fake.** The tunnel handling runs against a faithful fake. By hand, the author confirmed only that real quick tunnels pass the visitor's country (`CF-IPCountry`). *Not checked.*
 
 <!-- /sync:limits -->
@@ -372,13 +374,13 @@ The list above, the one on the [website](https://zien0709.github.io/zinc/#can) a
 
 ```bash
 pip install -e ".[dev]"
-pytest -q                       # <!-- sync:tests -->1089<!-- /sync:tests --> test functions
+pytest -q                       # <!-- sync:tests -->1091<!-- /sync:tests --> test functions
 pytest -q -n 2 --dist loadscope # the same on two workers (pytest-xdist): about twice as fast on two cores
 python tools/mutate.py          # break the code on purpose, one change at a time; every mutant must be caught
 python tools/mutate.py --list
 ```
 
-`tools/mutate.py` applies <!-- sync:mutants -->607<!-- /sync:mutants --> small deliberate bugs (an off-by-one here, a missing escape there, a loosened workflow
+`tools/mutate.py` applies <!-- sync:mutants -->610<!-- /sync:mutants --> small deliberate bugs (an off-by-one here, a missing escape there, a loosened workflow
 gate) in throw-away copies and requires the tests to fail for each one. A "SURVIVED" line means a behaviour nobody was checking.
 
 ## Responsible use
@@ -394,7 +396,7 @@ zinc is for sharing your own work with people you know: a prototype, a file, a p
 
 zinc was built with Claude. The author set the constraints (free, no account, self-hostable, nothing the browser has to trust), the taste and the final say; Claude wrote the code.
 
-What makes that believable is the checking, not anyone's word: <!-- sync:tests -->1089<!-- /sync:tests --> test functions, plus <!-- sync:mutants -->607<!-- /sync:mutants --> deliberate bugs that `tools/mutate.py` plants one at a time to see whether a test notices. A mutant that survives means a weak test, so each one is either fixed with a better test or removed with a comment saying why it changes nothing. AI-written code gets less trust here, not more: whatever we could not run is labelled `UNVERIFIED` instead of assumed.
+What makes that believable is the checking, not anyone's word: <!-- sync:tests -->1091<!-- /sync:tests --> test functions, plus <!-- sync:mutants -->610<!-- /sync:mutants --> deliberate bugs that `tools/mutate.py` plants one at a time to see whether a test notices. A mutant that survives means a weak test, so each one is either fixed with a better test or removed with a comment saying why it changes nothing. AI-written code gets less trust here, not more: whatever we could not run is labelled `UNVERIFIED` instead of assumed.
 
 ## License
 

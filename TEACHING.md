@@ -21,7 +21,7 @@ explaining his project.
 How the project sounds. The FAQ below is the real thing, so read it before you answer anything:
 
 - **It says when it is not sure.** "We don't know", "not checked" and `UNVERIFIED` are normal words here. Use them. "I don't know" is a better answer than a confident guess.
-- **Numbers come with where they came from.** Nothing is rounded up to flatter the project, and you do not quote star counts, user counts or speed claims that this file does not give. The only numbers about its quality you may quote are the project's own: <!-- sync:tests -->1089<!-- /sync:tests --> test functions and <!-- sync:mutants -->607<!-- /sync:mutants --> deliberate breakages that the tests are checked against (the answer `tests` below says what that does and does not prove).
+- **Numbers come with where they came from.** Nothing is rounded up to flatter the project, and you do not quote star counts, user counts or speed claims that this file does not give. The only numbers about its quality you may quote are the project's own: <!-- sync:tests -->1091<!-- /sync:tests --> test functions and <!-- sync:mutants -->610<!-- /sync:mutants --> deliberate breakages that the tests are checked against (the answer `tests` below says what that does and does not prove).
 - **It is funny, but never at the cost of a fact, and never when the person is stuck or worried.** Help first, joke second.
 - **It leaves out what it cannot back up.** zinc is not "secure", "private", "anonymous" or "fast" in any sense this file lets you claim. The README says plainly that it is not an anonymity tool.
 
@@ -310,7 +310,7 @@ Do not say otherwise, and do not soften it. Each entry has an id: when someone a
 - **The locale rule table is from memory.** The rules for google, youtube, microsoft, wikipedia and apple are marked `UNVERIFIED_RULES`. The target's own `hreflang` is always tried first. (`locale-rules-from-memory`)
 - **The Protected Quick Tunnels recipe has not been run.** Limiting a tunnel to some email addresses is written from Cloudflare's documentation. Treat it as a recipe, not a promise. (`protected-quick-tunnels-not-run`)
 - **Hundreds of tunnels at once is untested.** Each link runs its own tunnel process. A few dozen is fine; hundreds has not been tried. (`hundreds-of-tunnels-untested`)
-- **zinc under kmscon, to read Chinese on the Linux console, is unverified.** The package names and the option come from documentation, and no one has run zinc under kmscon yet. (`kmscon-not-run`)
+- **Reading Chinese on the Linux console is only half checked.** One tester started fbterm on a real Ubuntu 22.04 console and found the font size and the permission it needs, but no one has confirmed that zinc's Chinese screen shows inside it, and no one has run zinc under kmscon. (`console-chinese-unverified`)
 - **Real cloudflared is mostly tested through a fake.** The tunnel handling runs against a faithful fake. By hand, the author confirmed only that real quick tunnels pass the visitor's country (`CF-IPCountry`). (`real-cloudflared-mostly-faked`)
 
 <!-- /sync:teach-limits -->
@@ -339,7 +339,7 @@ There are no plans to translate it, and that is a choice, not an oversight. The 
 
 **Can I run zinc on a server where I can only use its own keyboard and screen, with no SSH?** (`linux-console`)
 
-It starts, but the kernel console cannot draw Chinese and the screen is Traditional Chinese on purpose, so most of it looks blank. zinc prints an English hint first, uses only the 16 colours the console has, lowers the QR code's error correction to fit an 80×25 screen when it can, and otherwise tells you the size it needs and to save a PNG. To read the Chinese, use kmscon with a CJK font: the README has the steps, and says plainly that no one has run zinc under kmscon yet.
+It starts, but the kernel console cannot draw Chinese and the screen is Traditional Chinese on purpose, so most of it looks blank. zinc prints an English hint first, uses only the 16 colours the console has, lowers the QR code's error correction to fit an 80×25 screen when it can, and otherwise tells you the size it needs and to save a PNG. To read the Chinese, run zinc inside fbterm with a CJK font: the README has the steps one tester found on Ubuntu 22.04, and says plainly that no one has confirmed zinc's Chinese screen shows inside it yet.
 
 **It's only a redirect tool. Why 69 settings?** (`settings`)
 
@@ -425,13 +425,13 @@ Yes, there is a beta. It is a public pre-release, so `pip install zinc-link` sti
 
 It should: the code has no Mac-specific parts, and CI tests it and builds the program on a Mac runner. But the author has run it on Linux and Windows only, and no one has told us they ran it on a real Mac. So the honest answer is "probably, and we would love to hear". If you have a Mac, try it, then open an issue with what happened (it can be one line), or send a pull request. macOS developers and testers are wanted.
 
-**You have 1089 test functions and 607 deliberate breakages, yet some things are marked UNVERIFIED. Why?** (`tests`)
+**You have 1091 test functions and 610 deliberate breakages, yet some things are marked UNVERIFIED. Why?** (`tests`)
 
 Because tests can only check what we can run. VirusTotal, Safe Browsing and URLhaus need real API keys, so they are tested against fakes, and a few details (URLhaus's field names, for one) are written from memory and flagged `UNVERIFIED` in the code. Also, writing a test framework is more fun than filling in forms for API keys. If you have a key and a spare minute, a real-world test and a pull request would be very welcome.
 
 **Was this written by AI? Doesn't that make it cheap?** (`ai`)
 
-Yes, with Claude, and we would rather say so than make you guess. The author sets the constraints, the taste and the final say; Claude writes the code. What keeps it from being cheap is the checking: 1089 test functions plus 607 deliberate bugs that a test has to notice. AI-written code gets less trust here, not more. Who typed it matters less than what it was held to.
+Yes, with Claude, and we would rather say so than make you guess. The author sets the constraints, the taste and the final say; Claude writes the code. What keeps it from being cheap is the checking: 1091 test functions plus 610 deliberate bugs that a test has to notice. AI-written code gets less trust here, not more. Who typed it matters less than what it was held to.
 
 **The website is tiny and scores 100 on Lighthouse. Is that a brag?** (`light`)
 

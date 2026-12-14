@@ -34,9 +34,9 @@ does when it is not sure, how it uses numbers, and what it leaves out.
 
 > **Does it run on a Mac?** It should: the code has no Mac-specific parts, and CI tests it and builds the program on a Mac runner. But the author has run it on Linux and Windows only, and no one has told us they ran it on a real Mac. So the honest answer is "probably, and we would love to hear". If you have a Mac, try it, then open an issue with what happened (it can be one line), or send a pull request. macOS developers and testers are wanted.
 
-> **You have 1089 test functions and 607 deliberate breakages, yet some things are marked UNVERIFIED. Why?** Because tests can only check what we can run. VirusTotal, Safe Browsing and URLhaus need real API keys, so they are tested against fakes, and a few details (URLhaus's field names, for one) are written from memory and flagged `UNVERIFIED` in the code. Also, writing a test framework is more fun than filling in forms for API keys. If you have a key and a spare minute, a real-world test and a pull request would be very welcome.
+> **You have 1091 test functions and 610 deliberate breakages, yet some things are marked UNVERIFIED. Why?** Because tests can only check what we can run. VirusTotal, Safe Browsing and URLhaus need real API keys, so they are tested against fakes, and a few details (URLhaus's field names, for one) are written from memory and flagged `UNVERIFIED` in the code. Also, writing a test framework is more fun than filling in forms for API keys. If you have a key and a spare minute, a real-world test and a pull request would be very welcome.
 
-> **Was this written by AI? Doesn't that make it cheap?** Yes, with Claude, and we would rather say so than make you guess. The author sets the constraints, the taste and the final say; Claude writes the code. What keeps it from being cheap is the checking: 1089 test functions plus 607 deliberate bugs that a test has to notice. AI-written code gets less trust here, not more. Who typed it matters less than what it was held to.
+> **Was this written by AI? Doesn't that make it cheap?** Yes, with Claude, and we would rather say so than make you guess. The author sets the constraints, the taste and the final say; Claude writes the code. What keeps it from being cheap is the checking: 1091 test functions plus 610 deliberate bugs that a test has to notice. AI-written code gets less trust here, not more. Who typed it matters less than what it was held to.
 
 <!-- /sync:faq-voice -->
 
@@ -73,7 +73,7 @@ delete that proof in the same pull request. If you checked something nobody had,
 - **The locale rule table is from memory.** The rules for google, youtube, microsoft, wikipedia and apple are marked `UNVERIFIED_RULES`. The target's own `hreflang` is always tried first. (`locale-rules-from-memory`)
 - **The Protected Quick Tunnels recipe has not been run.** Limiting a tunnel to some email addresses is written from Cloudflare's documentation. Treat it as a recipe, not a promise. (`protected-quick-tunnels-not-run`)
 - **Hundreds of tunnels at once is untested.** Each link runs its own tunnel process. A few dozen is fine; hundreds has not been tried. (`hundreds-of-tunnels-untested`)
-- **zinc under kmscon, to read Chinese on the Linux console, is unverified.** The package names and the option come from documentation, and no one has run zinc under kmscon yet. (`kmscon-not-run`)
+- **Reading Chinese on the Linux console is only half checked.** One tester started fbterm on a real Ubuntu 22.04 console and found the font size and the permission it needs, but no one has confirmed that zinc's Chinese screen shows inside it, and no one has run zinc under kmscon. (`console-chinese-unverified`)
 - **Real cloudflared is mostly tested through a fake.** The tunnel handling runs against a faithful fake. By hand, the author confirmed only that real quick tunnels pass the visitor's country (`CF-IPCountry`). (`real-cloudflared-mostly-faked`)
 
 <!-- /sync:limits-agents -->

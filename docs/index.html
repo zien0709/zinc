@@ -1045,11 +1045,11 @@ python -m zinc</code>
         <summary><span lang="en">Can I run zinc on a server where I can only use its own keyboard and screen, with no SSH?</span><span lang="zh-Hant">我的伺服器只有鍵盤和螢幕、連不上 SSH，可以用 zinc 嗎？</span></summary>
         <div class="qa-body">
           <div lang="en">
-            <p>It starts, but the kernel console cannot draw Chinese and the screen is Traditional Chinese on purpose, so most of it looks blank. zinc prints an English hint first, uses only the 16 colours the console has, lowers the QR code's error correction to fit an 80×25 screen when it can, and otherwise tells you the size it needs and to save a PNG. To read the Chinese, use kmscon with a CJK font: the README has the steps, and says plainly that no one has run zinc under kmscon yet.</p>
+            <p>It starts, but the kernel console cannot draw Chinese and the screen is Traditional Chinese on purpose, so most of it looks blank. zinc prints an English hint first, uses only the 16 colours the console has, lowers the QR code's error correction to fit an 80×25 screen when it can, and otherwise tells you the size it needs and to save a PNG. To read the Chinese, run zinc inside fbterm with a CJK font: the README has the steps one tester found on Ubuntu 22.04, and says plainly that no one has confirmed zinc's Chinese screen shows inside it yet.</p>
             <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#platforms-and-what-has-been-verified" rel="noopener">README.md: Platforms and what has been verified</a></p>
           </div>
           <div lang="zh-Hant">
-            <p>啟動得起來，但核心主控台畫不出中文，而終端機畫面刻意只用繁體中文，所以大部分看起來是空白。zinc 會先印一段英文提示、只用主控台有的 16 色、在放得下時把 QR 碼的錯誤更正降到 80×25 裡放得下的那一級，還是放不下就告訴你需要的尺寸並建議存成 PNG。要看得到中文就用 kmscon 搭配 CJK 字型：README 寫了步驟，也老實說還沒有人在 kmscon 下跑過 zinc。</p>
+            <p>啟動得起來，但核心主控台畫不出中文，而終端機畫面刻意只用繁體中文，所以大部分看起來是空白。zinc 會先印一段英文提示、只用主控台有的 16 色、在放得下時把 QR 碼的錯誤更正降到 80×25 裡放得下的那一級，還是放不下就告訴你需要的尺寸並建議存成 PNG。要看得到中文，就在 fbterm 裡跑 zinc 並搭配 CJK 字型：README 寫了一位測試者在 Ubuntu 22.04 上找到的步驟，也老實說還沒有人確認 zinc 的中文畫面在裡面看得到。</p>
             <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E5%B9%B3%E5%8F%B0%E8%88%87%E9%A9%97%E8%AD%89%E7%8B%80%E6%B3%81" rel="noopener">README.zh-Hant.md: 平台與驗證狀況</a></p>
           </div>
         </div>
@@ -1328,7 +1328,7 @@ python -m zinc</code>
         </div>
       </details>
       <details class="qa" id="fqa-tests">
-        <summary><span lang="en">You have <!-- n:tests -->1089<!-- /n:tests --> test functions and <!-- n:mutants -->607<!-- /n:mutants --> deliberate breakages, yet some things are marked UNVERIFIED. Why?</span><span lang="zh-Hant">你們有 <!-- n:tests -->1089<!-- /n:tests --> 個測試函式和 <!-- n:mutants -->607<!-- /n:mutants --> 個故意弄壞程式的變異測試，但有些規則卻標註 <code>UNVERIFIED</code>，為什麼？</span></summary>
+        <summary><span lang="en">You have <!-- n:tests -->1091<!-- /n:tests --> test functions and <!-- n:mutants -->610<!-- /n:mutants --> deliberate breakages, yet some things are marked UNVERIFIED. Why?</span><span lang="zh-Hant">你們有 <!-- n:tests -->1091<!-- /n:tests --> 個測試函式和 <!-- n:mutants -->610<!-- /n:mutants --> 個故意弄壞程式的變異測試，但有些規則卻標註 <code>UNVERIFIED</code>，為什麼？</span></summary>
         <div class="qa-body">
           <div lang="en">
             <p>Because tests can only check what we can run. VirusTotal, Safe Browsing and URLhaus need real API keys, so they are tested against fakes, and a few details (URLhaus's field names, for one) are written from memory and flagged <code>UNVERIFIED</code> in the code. Also, writing a test framework is more fun than filling in forms for API keys. If you have a key and a spare minute, a real-world test and a pull request would be very welcome.</p>
@@ -1344,11 +1344,11 @@ python -m zinc</code>
         <summary><span lang="en">Was this written by AI? Doesn't that make it cheap?</span><span lang="zh-Hant">這是 AI 寫的嗎？會不會很廉價？</span></summary>
         <div class="qa-body">
           <div lang="en">
-            <p>Yes, with Claude, and we would rather say so than make you guess. The author sets the constraints, the taste and the final say; Claude writes the code. What keeps it from being cheap is the checking: <!-- n:tests -->1089<!-- /n:tests --> test functions plus <!-- n:mutants -->607<!-- /n:mutants --> deliberate bugs that a test has to notice. AI-written code gets less trust here, not more. Who typed it matters less than what it was held to.</p>
+            <p>Yes, with Claude, and we would rather say so than make you guess. The author sets the constraints, the taste and the final say; Claude writes the code. What keeps it from being cheap is the checking: <!-- n:tests -->1091<!-- /n:tests --> test functions plus <!-- n:mutants -->610<!-- /n:mutants --> deliberate bugs that a test has to notice. AI-written code gets less trust here, not more. Who typed it matters less than what it was held to.</p>
             <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#how-it-was-made" rel="noopener">README.md: How it was made</a></p>
           </div>
           <div lang="zh-Hant">
-            <p>是，和 Claude 一起做的，與其讓你猜，不如直接說。限制、品味和最後決定由作者來，程式由 Claude 寫。讓它不廉價的是驗收：<!-- n:tests -->1089<!-- /n:tests --> 個測試函式，加上 <!-- n:mutants -->607<!-- /n:mutants --> 個故意埋的 bug，每一個都得被測試抓到。這裡對 AI 寫的程式是更不信任，不是更信任。誰在敲鍵盤沒那麼重要，重要的是它被要求達到什麼標準。</p>
+            <p>是，和 Claude 一起做的，與其讓你猜，不如直接說。限制、品味和最後決定由作者來，程式由 Claude 寫。讓它不廉價的是驗收：<!-- n:tests -->1091<!-- /n:tests --> 個測試函式，加上 <!-- n:mutants -->610<!-- /n:mutants --> 個故意埋的 bug，每一個都得被測試抓到。這裡對 AI 寫的程式是更不信任，不是更信任。誰在敲鍵盤沒那麼重要，重要的是它被要求達到什麼標準。</p>
             <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E6%80%8E%E9%BA%BC%E5%81%9A%E7%9A%84" rel="noopener">README.zh-Hant.md: 怎麼做的</a></p>
           </div>
         </div>
@@ -1357,11 +1357,11 @@ python -m zinc</code>
         <summary><span lang="en">With all those tests and automated builds, why so few stars?</span><span lang="zh-Hant">既然都寫了這麼多測試與自動化打包，為什麼現在才只有幾顆 Star？</span></summary>
         <div class="qa-body">
           <div lang="en">
-            <p>Because the author spent the time writing <!-- n:mutants -->607<!-- /n:mutants --> bugs on purpose (<code>tools/mutate.py</code>) and hasn't got round to marketing yet. Since you've read this far, how about a star at the top right? <span data-needs="stars" hidden>(right now: <b data-fact="stars"></b>)</span></p>
+            <p>Because the author spent the time writing <!-- n:mutants -->610<!-- /n:mutants --> bugs on purpose (<code>tools/mutate.py</code>) and hasn't got round to marketing yet. Since you've read this far, how about a star at the top right? <span data-needs="stars" hidden>(right now: <b data-fact="stars"></b>)</span></p>
             <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#develop" rel="noopener">README.md: Develop</a></p>
           </div>
           <div lang="zh-Hant">
-            <p>因為作者把時間都拿去寫那 <!-- n:mutants -->607<!-- /n:mutants --> 個「故意把程式碼改壞」的變異測試（<code>tools/mutate.py</code>），還沒空去社群媒體上做行銷。既然你都看到這行字了，不順手按個右上角的 ⭐ 嗎？<span data-needs="stars" hidden>（目前 <b data-fact="stars"></b> 顆）</span></p>
+            <p>因為作者把時間都拿去寫那 <!-- n:mutants -->610<!-- /n:mutants --> 個「故意把程式碼改壞」的變異測試（<code>tools/mutate.py</code>），還沒空去社群媒體上做行銷。既然你都看到這行字了，不順手按個右上角的 ⭐ 嗎？<span data-needs="stars" hidden>（目前 <b data-fact="stars"></b> 顆）</span></p>
             <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E9%96%8B%E7%99%BC" rel="noopener">README.zh-Hant.md: 開發</a></p>
           </div>
         </div>
@@ -1700,15 +1700,15 @@ python -m zinc</code>
           </div>
         </div>
       </details>
-      <details class="qa" id="limit-kmscon-not-run">
-        <summary><span lang="en">zinc under kmscon, to read Chinese on the Linux console, is unverified</span><span lang="zh-Hant">在 Linux 主控台用 kmscon 讀中文，還沒驗證過</span></summary>
+      <details class="qa" id="limit-console-chinese-unverified">
+        <summary><span lang="en">Reading Chinese on the Linux console is only half checked</span><span lang="zh-Hant">在 Linux 主控台讀中文，只驗證了一半</span></summary>
         <div class="qa-body">
           <div lang="en">
-            <p>The package names and the option come from documentation, and no one has run zinc under kmscon yet.</p>
+            <p>One tester started fbterm on a real Ubuntu 22.04 console and found the font size and the permission it needs, but no one has confirmed that zinc's Chinese screen shows inside it, and no one has run zinc under kmscon.</p>
             <p class="see">Not checked.</p>
           </div>
           <div lang="zh-Hant">
-            <p>套件名稱和選項來自文件，還沒有人在 kmscon 下跑過 zinc。</p>
+            <p>有一位測試者在真正的 Ubuntu 22.04 主控台上啟動了 fbterm，找出它要的字型大小和權限；但還沒有人確認 zinc 的中文畫面在裡面看得到，也沒有人在 kmscon 下跑過 zinc。</p>
             <p class="see">尚未驗證。</p>
           </div>
         </div>

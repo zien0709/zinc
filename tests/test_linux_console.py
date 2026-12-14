@@ -42,7 +42,7 @@ def test_the_hint_is_plain_ascii_that_fits_an_80_column_screen_and_says_what_to_
     assert HINT.isascii(), "the console cannot show anything else"
     lines = HINT.splitlines()
     assert 1 <= len(lines) <= 4 and max(map(len, lines)) <= 79, [len(x) for x in lines]
-    assert "kmscon" in HINT and "CJK" in HINT and "README" in HINT and "ZINC_NO_HINT" in HINT and "TERM=linux" in HINT
+    assert "fbterm" in HINT and "kmscon" not in HINT and "CJK" in HINT and "README" in HINT and "ZINC_NO_HINT" in HINT and "TERM=linux" in HINT
 
 
 class Screen(io.StringIO):
@@ -274,3 +274,30 @@ def test_the_suite_does_not_inherit_the_terminal_of_the_machine_it_runs_on():
     and others would fail only there. The fixture hands every test a different terminal; the ones above ask for linux themselves."""
     assert os.environ.get("TERM") != "linux"
     assert not on_linux_console()
+
+
+# ---- what the README says to do about it: the way one tester actually got fbterm to start --------------------------------------------
+def _console_section(name):
+    text = (ROOT / name).read_text(encoding="utf-8")
+    start = text.index("### Linux ")
+    return text[start:text.index("\n## ", start)]
+
+
+@pytest.mark.parametrize("name,never_remote", [("README.md", "never over SSH or inside tmux"), ("README.zh-Hant.md", "透過 SSH 或在 tmux 裡都不行")])
+def test_readme_gives_the_fbterm_recipe_the_tester_found_and_not_the_one_that_does_not_exist_on_22_04(name, never_remote):
+    section = _console_section(name)
+    assert "sudo apt install fbterm fonts-wqy-microhei" in section
+    assert 'sudo usermod -aG video "$USER"' in section, "without the video group fbterm cannot open /dev/fb0"
+    assert "Ctrl+Alt+F3" in section, "fbterm starts only on a real console"
+    assert 'fbterm -n "WenQuanYi Micro Hei" -s 14' in section, "-s 18 was too big on the real screen"
+    assert "-s 18" in section and "-s 12" in section
+    assert "stdin isn't a interactive tty!" in section, "what fbterm says over SSH or in tmux"
+    assert never_remote in section, "fbterm cannot be started over SSH or inside tmux"
+    assert "apt install kmscon" not in section, "kmscon is not packaged on Ubuntu 22.04"
+    assert "UNVERIFIED" in section, "nobody has confirmed zinc's Chinese inside fbterm"
+
+
+def test_the_hint_and_both_readmes_name_the_same_fix():
+    for name in ("README.md", "README.zh-Hant.md"):
+        assert "fbterm" in _console_section(name)
+    assert "fbterm" in HINT and "Linux server console" in HINT

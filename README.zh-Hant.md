@@ -194,8 +194,8 @@ zinc 每條連結各開一個 tunnel 程序，幾十條沒問題，上百條未�
 
 | | 狀態 |
 |---|---|
-| Linux、Python <!-- sync:pythons-slash -->3.10／3.11／3.12／3.13<!-- /sync:pythons-slash --> | 整套自動測試（<!-- sync:tests -->1089<!-- /sync:tests --> 個測試函式，並做過突變檢查）在每個版本都通過；用宣告的最低相依版本（<!-- sync:deps-min -->aiohttp 3.14.4、Textual 4.0.0、Rich 13.9.4、segno 1.6.1<!-- /sync:deps-min -->）在 <!-- sync:python-floor-job -->3.13<!-- /sync:python-floor-job --> 也通過 |
-| Windows、macOS | 純 Python 程式碼，除了設定路徑與檔案權限外無 OS 特定呼叫。作者在 Windows 電腦上手動跑過 zinc 與完整測試套件。**還沒有人回報在 Mac 上跑過，所以徵求 macOS 開發者與測試者：**跑跑看並告訴我們結果，或直接發 PR。CI 設定為在 windows-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）與 macos-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）上跑測試套件（<!-- sync:tests -->1089<!-- /sync:tests --> 個測試函式），每個 tag release 都會跑，並建置各平台自己的執行檔、做 smoke test。 |
+| Linux、Python <!-- sync:pythons-slash -->3.10／3.11／3.12／3.13<!-- /sync:pythons-slash --> | 整套自動測試（<!-- sync:tests -->1091<!-- /sync:tests --> 個測試函式，並做過突變檢查）在每個版本都通過；用宣告的最低相依版本（<!-- sync:deps-min -->aiohttp 3.14.4、Textual 4.0.0、Rich 13.9.4、segno 1.6.1<!-- /sync:deps-min -->）在 <!-- sync:python-floor-job -->3.13<!-- /sync:python-floor-job --> 也通過 |
+| Windows、macOS | 純 Python 程式碼，除了設定路徑與檔案權限外無 OS 特定呼叫。作者在 Windows 電腦上手動跑過 zinc 與完整測試套件。**還沒有人回報在 Mac 上跑過，所以徵求 macOS 開發者與測試者：**跑跑看並告訴我們結果，或直接發 PR。CI 設定為在 windows-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）與 macos-latest（Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->）上跑測試套件（<!-- sync:tests -->1091<!-- /sync:tests --> 個測試函式），每個 tag release 都會跑，並建置各平台自己的執行檔、做 smoke test。 |
 | 真實 `cloudflared` | 隧道處理對擬真的假程式測過；作者也手動確認過，真的 Quick Tunnel 會傳訪客的國家（`CF-IPCountry`）。還沒對真的東西驗證的：上面 Protected Quick Tunnels 的做法，以及一次開上百條隧道。 |
 | VirusTotal／Safe Browsing／URLhaus | 只對假伺服器測過；URLhaus 的端點與欄位名稱是憑記憶寫的，程式碼內標了 `UNVERIFIED` |
 | 語系規則表（google／youtube／microsoft／wikipedia／apple） | 憑記憶寫的，標為 `UNVERIFIED_RULES`；永遠先試目標自己的 `hreflang` |
@@ -209,10 +209,12 @@ zinc 每條連結各開一個 tunnel 程序，幾十條沒問題，上百條未�
 - QR 碼（**q**）在螢幕容納不下你要的那級錯誤更正時，會自己降到較弱的一級，並告訴你。
   一條一般長度（70 字元左右）的連結在那一級需要 41×25 格，80×25 的主控台剛好放得下。連這樣也放不下時，
   對話框會用 ASCII 寫出需要的尺寸；按 **s** 存成 PNG，到別的地方看。
-- 要看得到中文，把核心主控台換成 **kmscon**（用一般字型畫文字的使用者空間主控台）：安裝 `kmscon` 和一個 CJK 字型
-  （Debian、Ubuntu 上是 `fonts-noto-cjk`，或較小的 `fonts-wqy-microhei`），在 `/etc/kmscon/kmscon.conf` 把 `font-name` 設成 `fc-list :lang=zh` 列出的某個字型名，
-  再在 kmscon 主控台登入。**UNVERIFIED：** 套件名稱和選項來自 Debian 與 kmscon 的文件。還沒有人在 kmscon 下跑過 zinc；如果你跑了，請告訴我們結果。
-  `fbterm` 是較老的工具，在 framebuffer 上做同樣的事。
+- 要看得到中文，在 **fbterm**（用一般字型在 framebuffer 上畫文字的終端機）裡跑 zinc。有一位測試者在真正的 Ubuntu 22.04 Server（zinc 0.1.2）上這樣做：
+  `sudo apt install fbterm fonts-wqy-microhei`，再 `sudo usermod -aG video "$USER"` 並登出再登入（沒有 `video` 群組，fbterm 打不開 `/dev/fb0`），
+  接著按 Ctrl+Alt+F3 切到真正的主控台，執行 `fbterm -n "WenQuanYi Micro Hei" -s 14`（測試者回報的是字級；`-n` 字型選項來自 fbterm 自己的說明，`fc-list :lang=zh family` 會列出你能用的字型名）。
+  他們發現兩件事：fbterm 只能在真正的主控台啟動，透過 SSH 或在 tmux 裡都不行（會說「stdin isn't a interactive tty!」）；
+  `-s 18` 對他們的螢幕太大，`-s 14` 或 `-s 12` 才放得下。**UNVERIFIED：** 還沒有人確認 zinc 本身在 fbterm 裡看得到中文；報告沒有說試過。
+  `kmscon` 是這份 README 先前推薦的，但 Ubuntu 22.04 沒有這個套件，也沒有人在它底下跑過 zinc。你試了哪一個，請告訴我們結果。
 
 ## 已知限制，以及我們怎麼知道
 
@@ -247,7 +249,7 @@ zinc 不做的事、從 Cloudflare Quick Tunnels 繼承來的限制、還沒有�
 - **語系規則表是憑記憶寫的。**google、youtube、microsoft、wikipedia、apple 的規則標為 `UNVERIFIED_RULES`。永遠先試目標自己的 `hreflang`。 *尚未驗證。程式裡標在 `zinc/locale.py`。*
 - **Protected Quick Tunnels 的做法還沒實跑過。**把隧道限制給特定信箱使用，是照 Cloudflare 文件寫的。請把它當成食譜，不是保證。 *尚未驗證。*
 - **一次開上百條隧道沒測過。**每條連結各開一個隧道程序。幾十條沒問題，上百條還沒試過。 *尚未驗證。*
-- **在 Linux 主控台用 kmscon 讀中文，還沒驗證過。**套件名稱和選項來自文件，還沒有人在 kmscon 下跑過 zinc。 *尚未驗證。*
+- **在 Linux 主控台讀中文，只驗證了一半。**有一位測試者在真正的 Ubuntu 22.04 主控台上啟動了 fbterm，找出它要的字型大小和權限；但還沒有人確認 zinc 的中文畫面在裡面看得到，也沒有人在 kmscon 下跑過 zinc。 *尚未驗證。*
 - **真的 cloudflared 大多是透過假程式測的。**隧道處理是對擬真的假程式測的。作者手動確認過的，只有真的 Quick Tunnel 會傳訪客的國家（`CF-IPCountry`）。 *尚未驗證。*
 
 <!-- /sync:limits -->
@@ -325,13 +327,13 @@ workflow 以 actionlint + shellcheck 檢查，並在本機演練過。
 
 ```bash
 pip install -e ".[dev]"
-pytest -q                       # <!-- sync:tests -->1089<!-- /sync:tests --> 個測試函式
+pytest -q                       # <!-- sync:tests -->1091<!-- /sync:tests --> 個測試函式
 pytest -q -n 2 --dist loadscope # 同樣的測試分給兩個工作程序（pytest-xdist）：兩核心大約快一倍
 python tools/mutate.py          # 故意弄壞程式、一次一處；每個「突變」都必須被測試抓到
 python tools/mutate.py --list
 ```
 
-`tools/mutate.py` 會在拋棄式副本裡套用 <!-- sync:mutants -->607<!-- /sync:mutants --> 個小小的刻意錯誤（差一、少跳脫、放寬 workflow 閘門…），要求測試對每一個都失敗。
+`tools/mutate.py` 會在拋棄式副本裡套用 <!-- sync:mutants -->610<!-- /sync:mutants --> 個小小的刻意錯誤（差一、少跳脫、放寬 workflow 閘門…），要求測試對每一個都失敗。
 出現 `SURVIVED` 就代表有一種行為沒人在檢查。
 
 ## 負責任的使用與檢舉
@@ -347,7 +349,7 @@ zinc 是拿來把自己的作品分享給認識的人：原型、檔案、對朋
 
 zinc 是作者和 Claude 一起做的：限制（免費、免帳號、可自架、不需要瀏覽器去相信什麼）、品味和最後決定由作者來，程式由 Claude 寫。
 
-讓這件事站得住腳的是驗收，不是誰的保證：<!-- sync:tests -->1089<!-- /sync:tests --> 個測試函式，加上 `tools/mutate.py` 一次埋一個、共 <!-- sync:mutants -->607<!-- /sync:mutants --> 個故意的 bug，看測試會不會報錯。變異活下來代表測試太鬆，所以每一個都要補上更好的測試，或在程式裡註明它為什麼改了也無妨再移除。對 AI 寫的程式，這裡是更不信任，不是更信任：沒辦法實際跑過的東西，標成 `UNVERIFIED`，不假設它是對的。
+讓這件事站得住腳的是驗收，不是誰的保證：<!-- sync:tests -->1091<!-- /sync:tests --> 個測試函式，加上 `tools/mutate.py` 一次埋一個、共 <!-- sync:mutants -->610<!-- /sync:mutants --> 個故意的 bug，看測試會不會報錯。變異活下來代表測試太鬆，所以每一個都要補上更好的測試，或在程式裡註明它為什麼改了也無妨再移除。對 AI 寫的程式，這裡是更不信任，不是更信任：沒辦法實際跑過的東西，標成 `UNVERIFIED`，不假設它是對的。
 
 ## 授權
 

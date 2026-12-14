@@ -203,15 +203,15 @@
         "zh": "我的伺服器只有鍵盤和螢幕、連不上 SSH，可以用 zinc 嗎？"
       },
       "a": {
-        "en": "It starts, but the kernel console cannot draw Chinese and the screen is Traditional Chinese on purpose, so most of it looks blank. zinc prints an English hint first, uses only the 16 colours the console has, lowers the QR code's error correction to fit an 80×25 screen when it can, and otherwise tells you the size it needs and to save a PNG. To read the Chinese, use kmscon with a CJK font: the README has the steps, and says plainly that no one has run zinc under kmscon yet.",
-        "zh": "啟動得起來，但核心主控台畫不出中文，而終端機畫面刻意只用繁體中文，所以大部分看起來是空白。zinc 會先印一段英文提示、只用主控台有的 16 色、在放得下時把 QR 碼的錯誤更正降到 80×25 裡放得下的那一級，還是放不下就告訴你需要的尺寸並建議存成 PNG。要看得到中文就用 kmscon 搭配 CJK 字型：README 寫了步驟，也老實說還沒有人在 kmscon 下跑過 zinc。"
+        "en": "It starts, but the kernel console cannot draw Chinese and the screen is Traditional Chinese on purpose, so most of it looks blank. zinc prints an English hint first, uses only the 16 colours the console has, lowers the QR code's error correction to fit an 80×25 screen when it can, and otherwise tells you the size it needs and to save a PNG. To read the Chinese, run zinc inside fbterm with a CJK font: the README has the steps one tester found on Ubuntu 22.04, and says plainly that no one has confirmed zinc's Chinese screen shows inside it yet.",
+        "zh": "啟動得起來，但核心主控台畫不出中文，而終端機畫面刻意只用繁體中文，所以大部分看起來是空白。zinc 會先印一段英文提示、只用主控台有的 16 色、在放得下時把 QR 碼的錯誤更正降到 80×25 裡放得下的那一級，還是放不下就告訴你需要的尺寸並建議存成 PNG。要看得到中文，就在 fbterm 裡跑 zinc 並搭配 CJK 字型：README 寫了一位測試者在 Ubuntu 22.04 上找到的步驟，也老實說還沒有人確認 zinc 的中文畫面在裡面看得到。"
       },
       "see": [
         {
           "ref": "readme-platforms",
           "quote": {
-            "en": "No one has run zinc under kmscon yet",
-            "zh": "還沒有人在 kmscon 下跑過 zinc"
+            "en": "that zinc itself then shows its Chinese inside fbterm",
+            "zh": "還沒有人確認 zinc 本身在 fbterm 裡看得到中文"
           }
         }
       ]

@@ -1,0 +1,38 @@
+{
+  "id": "console-hint-fbterm",
+  "title": "On the Linux console zinc points to fbterm, which a tester started on Ubuntu 22.04, and not to kmscon, which that system does not have",
+  "kind": "fix",
+  "why": "On the kernel console (TERM=linux) zinc printed \"Install kmscon and a CJK font\", and the README said the same, but the package names had only been read in documentation and nobody had tried them. A tester then worked through a real Ubuntu 22.04 Server and found that kmscon is not packaged there, that fbterm is, and three things the README could not have known: fbterm starts only on a real console and refuses over SSH or inside tmux (\"stdin isn't a interactive tty!\"), it needs the user in the video group to open /dev/fb0, and its default size -s 18 was too big for their screen while -s 14 and -s 12 fit. The hint and the README now give that recipe, and the list of limits says exactly how much of it is checked: fbterm starts, but nobody has confirmed that zinc's own Chinese screen shows inside it, and nobody has run zinc under kmscon.",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "The English hint zinc prints on TERM=linux names fbterm and no longer names kmscon, still fits an 80-column screen in plain ASCII, and points to the README section that holds the steps.",
+      "tests": [
+        "tests/test_linux_console.py::test_the_hint_is_plain_ascii_that_fits_an_80_column_screen_and_says_what_to_do",
+        "tests/test_linux_console.py::test_the_hint_and_both_readmes_name_the_same_fix"
+      ],
+      "mutants": [
+        "TM3"
+      ]
+    },
+    {
+      "id": "c2",
+      "text": "Both READMEs give the recipe the tester found (apt packages, the video group, a real console with Ctrl+Alt+F3, the font size that fit, what fbterm says over SSH or in tmux) and mark as UNVERIFIED that zinc itself shows its Chinese inside fbterm; the list of limits carries the same statement, once, from docs/data/limits.json.",
+      "tests": [
+        "tests/test_linux_console.py::test_readme_gives_the_fbterm_recipe_the_tester_found_and_not_the_one_that_does_not_exist_on_22_04",
+        "tests/test_limits.py::test_the_real_limits_file_is_valid_and_every_proof_in_the_repository_is_found"
+      ],
+      "mutants": [
+        "CF1",
+        "CF2",
+        "CF3"
+      ]
+    }
+  ],
+  "limits": [
+    "One tester on one machine (Ubuntu 22.04 Server, zinc 0.1.2, fbterm 1.7-5, fonts-wqy-microhei). The report says fbterm started and gave the size and permission findings; it does not say zinc was run inside it, so that stays UNVERIFIED.",
+    "The font option -n is taken from fbterm's own help; the tester reported the size, not the font name.",
+    "Nobody has run zinc under kmscon, and it is not packaged in Ubuntu 22.04; other systems are untried.",
+    "Switching consoles with Alt+F2, a real link with a curl test from a second console, and tmux inside fbterm were not reported and are not claimed."
+  ]
+}

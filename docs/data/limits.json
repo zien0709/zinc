@@ -136,11 +136,11 @@
    "proof": {"file": "README.md", "text": "hundreds is untested", "text_zh": "上百條未測過"}
   },
   {
-   "id": "kmscon-not-run",
+   "id": "console-chinese-unverified",
    "kind": "unverified",
-   "title": {"en": "zinc under kmscon, to read Chinese on the Linux console, is unverified", "zh": "在 Linux 主控台用 kmscon 讀中文，還沒驗證過"},
-   "text": {"en": "The package names and the option come from documentation, and no one has run zinc under kmscon yet.", "zh": "套件名稱和選項來自文件，還沒有人在 kmscon 下跑過 zinc。"},
-   "proof": {"file": "README.md", "text": "No one has run zinc under kmscon yet", "text_zh": "還沒有人在 kmscon 下跑過 zinc"}
+   "title": {"en": "Reading Chinese on the Linux console is only half checked", "zh": "在 Linux 主控台讀中文，只驗證了一半"},
+   "text": {"en": "One tester started fbterm on a real Ubuntu 22.04 console and found the font size and the permission it needs, but no one has confirmed that zinc's Chinese screen shows inside it, and no one has run zinc under kmscon.", "zh": "有一位測試者在真正的 Ubuntu 22.04 主控台上啟動了 fbterm，找出它要的字型大小和權限；但還沒有人確認 zinc 的中文畫面在裡面看得到，也沒有人在 kmscon 下跑過 zinc。"},
+   "proof": {"file": "README.md", "text": "that zinc itself then shows its Chinese inside fbterm", "text_zh": "還沒有人確認 zinc 本身在 fbterm 裡看得到中文"}
   },
   {
    "id": "real-cloudflared-mostly-faked",
