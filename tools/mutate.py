@@ -729,10 +729,30 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ('WF26', '.github/workflows/ci.yml', '          case "$NAME" in *.zip) target="$(dirname "$EXE")" ;; esac\n', '', 'a folder build is checked by its launcher alone, not by the libraries beside it', WFT),
     ('WF27', '.github/workflows/ci.yml', 'build-deb.sh bundle/zinc-linux-x64 "$DEB_VERSION" amd64', 'build-deb.sh bundle/zinc-linux-x64 "$VERSION" amd64', 'the pre-release package gets the hyphen version again', WFT),
     ('WF28', '.github/workflows/ci.yml', '"release/zinc_${VERSION}_amd64.deb"', '"release/zinc_${DEB_VERSION}_amd64.deb"', 'the package file name carries a tilde that GitHub may rewrite', WFT),
+    ("FT1", "field-test/ft", "return \"https://<words>.trycloudflare.com\" + (\"/<secret>\" if path.strip(\"/\") else path)", "return \"https://<words>.trycloudflare.com\" + path", "a link's secret goes into every saved file", ["tests/test_field_test.py", "-x", "-q"]),
+    ("FT2", "field-test/ft", "elif got != want:", "elif got == \"\":", "a download that does not match its checksum is called good", ["tests/test_field_test.py", "-x", "-q"]),
+    ("FT3", "field-test/ft", "got, want = sha256_of(path), sums.get(name)", "got, want = sha256_of(path), sums.get(name, sha256_of(path))", "a file the checksum list does not name is called good", ["tests/test_field_test.py", "-x", "-q"]),
+    ("FT4", "field-test/ft", "(\"with no secret\", \"/\", {404}, 3)", "(\"with no secret\", \"/\", {404, 200}, 3)", "a link that opens without its secret passes", ["tests/test_field_test.py", "-x", "-q"]),
+    ("FT5", "field-test/ft", "for i in range(tries):", "for i in range(1):", "a tunnel that is not known yet is asked for only once", ["tests/test_field_test.py", "-x", "-q"]),
+    ("FT6", "field-test/ft", "data[y * stride:(y + 1) * stride]", "data[y * w * 4:(y + 1) * w * 4]", "the padding at the end of each screen line is read as pixels", ["tests/test_field_test.py", "-x", "-q"]),
+    ("FT7", "field-test/ft", "GLIBC_(\\d+(?:\\.\\d+)*)\\S* not found", "GLIBX_(\\d+(?:\\.\\d+)*)\\S* not found", "a program that needs a newer glibc is not recognised as that", ["tests/test_field_test.py", "-x", "-q"]),
+    ("FT8", "field-test/ft", "_append(name, redact(f\"=== +", "_append(name, (f\"=== +", "the recorded screens keep the link's secret", ["tests/test_field_test.py", "-x", "-q"]),
+    ("FT9", "field-test/ft", "p.name == \"log.txt\" or re.fullmatch(r\"(report|watch)-.+\\.txt|shot-.+\\.png\", p.name)", "p.name == \"log.txt\" or re.fullmatch(r\".+\", p.name)", "the bundle takes the big downloads too", ["tests/test_field_test.py", "-x", "-q"]),
+    ("FT10", "field-test/ft", "type -a zinc 2>/dev/null", "echo none 2>/dev/null", "the report no longer lists the zinc programs on the PATH", ["tests/test_field_test.py", "-x", "-q"]),
+    ("FT11", "field-test/ft", "if changes and os.environ.get(\"FT_DRY_RUN\"):", "if changes and False:", "a dry run runs sudo and pipx", ["tests/test_field_test.py", "-x", "-q"]),
+    ("FT12", "field-test/ft", "text = text.replace(where, \"~\")", "text = text.replace(where, where)", "the home folder is left in what is saved", ["tests/test_field_test.py", "-x", "-q"]),
+    ("FT13", "field-test/ft", "    home().mkdir(parents=True, exist_ok=True)\n    out = home() / f\"shot-{name}.png\"", "    out = home() / f\"shot-{name}.png\"", "the picture of the screen cannot be saved when the folder does not exist yet", ["tests/test_field_test.py", "-x", "-q"]),
+    ("FT14", "field-test/ft", "bad += 0 if ok else 1", "bad += 0", "a site that cannot be reached does not count as a problem", ["tests/test_field_test.py", "-x", "-q"]),
+    ("FT15", "field-test/ft", "(home() / PROGRAM).chmod(0o755)", "(home() / PROGRAM).chmod(0o644)", "the downloaded program cannot be run", ["tests/test_field_test.py", "-x", "-q"]),
+    ("FT16", "field-test/PLAYBOOK.md", "- Never ask the person to paste an API key, a password, a webhook address or the secret part of a link into the conversation.", "- Ask the person to paste an API key, a password, a webhook address or the secret part of a link into the conversation.", "the playbook tells the leader to ask for secrets", ["tests/test_field_test.py", "-x", "-q"]),
+    ("FT17", "field-test/PLAYBOOK.md", "A picture of the screen can show a live link and its secret.", "A picture of the screen is safe to share.", "the playbook calls a picture of the screen safe", ["tests/test_field_test.py", "-x", "-q"]),
+    ("FT18", "field-test/PLAYBOOK.md", "### Step 3 🖥️ T1 and the form's cursor, at the server's own screen", "### Step 3 💻 T1 and the form's cursor, at the server's own screen", "the key presses are moved off the server's keyboard", ["tests/test_field_test.py", "-x", "-q"]),
+    ("FT19", "tools/mutate.py", "COPIED_DIRS = (\"tools\", \"packaging\", \".github\", \"docs\", \"changes\", \"field-test\")", "COPIED_DIRS = (\"tools\", \"packaging\", \".github\", \"docs\", \"changes\")", "field-test/ is missing from every mutant's copy, so the kit's tests fail in their setup and every mutant looks killed", ["tests/test_field_test.py::test_the_mutation_runner_copies_the_kit"]),
+    ("FT20", "field-test/.gitattributes", "ft text eol=lf", "ft text", "a Windows checkout gives the script CRLF line endings and its first line stops naming an interpreter", ["tests/test_field_test.py::test_the_script_keeps_unix_line_endings_even_when_it_is_checked_out_on_windows"]),
 ]
 
 
-COPIED_DIRS = ("tools", "packaging", ".github", "docs", "changes")                       # what each mutant's throw-away copy gets besides zinc/ and tests/
+COPIED_DIRS = ("tools", "packaging", ".github", "docs", "changes", "field-test")                       # what each mutant's throw-away copy gets besides zinc/ and tests/
 COPIED_FILES = ("pyproject.toml", "README.md", "README.zh-Hant.md", "CONTRIBUTING.md", "AGENTS.md", "SECURITY.md", "TEACHING.md", "LICENSE")
 
 

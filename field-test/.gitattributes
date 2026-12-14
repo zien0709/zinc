@@ -1,0 +1,2 @@
+# The script is copied to a Linux server: it must keep LF on a Windows checkout, or its first line stops naming an interpreter.
+ft text eol=lf

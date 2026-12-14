@@ -95,6 +95,7 @@ Edit the source, never a copy:
 | the number of tests, mutants, hashing rounds, or the oldest Python | nothing by hand | run the sync below: they are counted from the code |
 | an install channel (apt, winget, Homebrew, ...) | `docs/data/channels.json`, then `python tools/site_data.py --check` | the site shows the wrong steps |
 | how the terminal looks | `python tools/make_screens.py`, commit the new SVGs | the screenshots show an old screen |
+| the version, tag or file names of the release a person is to try on a real server | `VERSION`, `TAG` and the file names at the top of `field-test/ft`, and the steps in `field-test/PLAYBOOK.md` | `tests/test_field_test.py` fails: the kit is pinned to the version it is for |
 | a rule that the "Try it" screen copies (`zinc/options.py`, `zinc/models.py`, `zinc/view.py`) | the same rule in `docs/sim.js` | `tests/test_sim_parity.py` fails and prints the input that came out differently |
 
 Then rewrite the copies and prove nothing is stale:

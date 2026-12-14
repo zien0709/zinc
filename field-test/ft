@@ -1,0 +1,516 @@
+#!/usr/bin/env python3
+"""ft: the steps for trying a zinc beta on a real Linux server, run from an SSH session, so the person at the server types only what has to be typed there.
+
+    ./ft help         list the steps
+    ./ft doctor       is this machine ready (tools, network, framebuffer)?
+    ./ft fetch        download the beta's three files and check them against the release's SHA256SUMS.txt
+    ./ft program      run the Linux program: version, glibc, settings help
+    ./ft pipx         install the beta's wheel with pipx
+    ./ft deb          install the .deb (asks for sudo);  ./ft deb-remove  takes it out again
+    ./ft report       write an environment report (versions, TERM, framebuffer, fonts)
+    ./ft watch        record a tmux pane as text every second, saving a screen whenever it changes
+    ./ft linkcheck    find the link on the screen and ask for it with the secret, without it, and with a wrong one
+    ./ft shot         turn the server's real screen (the framebuffer) into a PNG
+    ./ft summary      print every RESULT line so far;  ./ft bundle  pack everything for sending back
+
+Everything it prints is also saved, with what must not travel removed first (see redact): the secret part of a link, the home folder, the user name,
+the host name, IP and MAC addresses, and anything that looks like key=value for a password or token. It needs only Python 3.8 or newer and the standard
+library, and it changes nothing outside ~/zinc-beta except in `pipx`, `deb` and `deb-remove`, which say so before they do it.
+FT_DRY_RUN=1 prints those commands without running them."""
+from __future__ import annotations
+
+import getpass
+import hashlib
+import http.client
+import os
+import re
+import shlex
+import shutil
+import socket
+import struct
+import subprocess
+import sys
+import tarfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import zlib
+from datetime import datetime
+from pathlib import Path
+
+TAG = "v0.2.0-beta.1"
+VERSION = "0.2.0b1"                       # what `zinc --version` prints, without the word zinc
+BASE = "https://github.com/zien0709/zinc/releases/download/" + TAG
+PROGRAM, DEB, WHEEL = "zinc-linux-x64", "zinc_0.2.0-beta.1_amd64.deb", "zinc_link-0.2.0b1-py3-none-any.whl"
+SUMS = "SHA256SUMS.txt"
+DEB_PROGRAM = "/usr/local/bin/zinc"       # where the .deb puts the program
+LINK_HOST = r"[A-Za-z0-9-]+\.trycloudflare\.com"
+GOOD_FOR_A_VISITOR = {200, 301, 302, 303, 307, 308}
+HELP = {
+    "doctor": "is this machine ready (tools, network, framebuffer)?",
+    "fetch": "download the beta's three files and check them against SHA256SUMS.txt",
+    "program": "run the Linux program: version, glibc, settings help",
+    "pipx": "install the beta's wheel with pipx",
+    "deb": "install the .deb (asks for sudo)",
+    "deb-remove": "remove the .deb again",
+    "report": "write an environment report: ./ft report LABEL",
+    "watch": "record a tmux pane as text: ./ft watch SESSION (stop with Ctrl+C)",
+    "linkcheck": "find the link on the screen and ask for it three ways: ./ft linkcheck SESSION",
+    "shot": "turn the server's real screen into a PNG: ./ft shot NAME",
+    "summary": "print every RESULT line so far",
+    "bundle": "pack the saved outputs for sending back",
+}
+
+
+def home() -> Path:
+    return Path(os.environ.get("FT_HOME") or Path.home() / "zinc-beta")
+
+
+def link_host() -> str:
+    return os.environ.get("FT_LINK_HOST") or LINK_HOST       # only the tests change this
+
+
+# ---- what must not travel -------------------------------------------------------------------------------------------------------------
+def redact(text: str) -> str:
+    """Remove the secret part of a link, the home folder, the user and host name, addresses, and password-like pairs. Safe to run twice."""
+    def link(m):
+        path = m.group(1) or ""
+        return "https://<words>.trycloudflare.com" + ("/<secret>" if path.strip("/") else path)
+    text = re.sub(r"https?://(?:%s)(/[^\s│┃|<>\"']*)?" % link_host(), link, text)
+    try:
+        who, here, where = getpass.getuser(), socket.gethostname(), str(Path.home())
+    except (KeyError, OSError):
+        who = here = where = ""
+    if where and where != "/":
+        text = text.replace(where, "~")
+    if len(who) >= 3:
+        text = re.sub(r"(?<![\w-])%s(?![\w-])" % re.escape(who), "<user>", text)
+    if len(here) >= 2:
+        text = re.sub(r"(?<![\w-])%s(?![\w-])" % re.escape(here), "<hostname>", text)
+    text = re.sub(r"(?<![\w.])(?!127\.|0\.0\.0\.0)(?:\d{1,3}\.){3}\d{1,3}(?![\w.])", "<ip>", text)
+    text = re.sub(r"(?<![\w:])(?:[0-9A-Fa-f]{1,4}:){5,7}[0-9A-Fa-f]{1,4}(?![\w:])", "<mac-or-ip6>", text)
+    text = re.sub(r"(?i)(?<![A-Za-z0-9])(token|secret|passw(?:or)?d|api[_-]?key|authorization)(?![A-Za-z0-9])(\s*[=:]\s*)\S+", r"\1\2<removed>", text)
+    return text
+
+
+# ---- saying things, and running things --------------------------------------------------------------------------------------------------
+def _append(name: str, text: str) -> None:
+    home().mkdir(parents=True, exist_ok=True)
+    with open(home() / name, "a", encoding="utf-8") as f:
+        f.write(text)
+
+
+def say(text: object = "") -> None:
+    text = redact(str(text))
+    print(text, flush=True)
+    _append("log.txt", text + "\n")
+
+
+def result(step: str, ok: bool, text: str) -> int:
+    say(f"RESULT {step}: {'PASS' if ok else 'FAIL'} {text}")
+    return 0 if ok else 1
+
+
+def info(step: str, text: str) -> None:
+    say(f"RESULT {step}: INFO {text}")
+
+
+def run(cmd: list[str], *, timeout: int = 120, changes: bool = False, cwd: Path | None = None) -> tuple[int, str]:
+    """Show the command, run it unless this is a dry run of something that changes the machine, show what it said. Returns (exit code, text)."""
+    say("$ " + " ".join(shlex.quote(c) for c in cmd))
+    if changes and os.environ.get("FT_DRY_RUN"):
+        say("(dry run: not run)")
+        return 0, ""
+    try:
+        p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout, cwd=cwd)
+        code, out = p.returncode, p.stdout.decode("utf-8", "replace")
+    except FileNotFoundError:
+        code, out = 127, f"(not found: {cmd[0]})"
+    except subprocess.TimeoutExpired:
+        code, out = 124, f"(no answer after {timeout} s)"
+    say(out.rstrip("\n") if out.strip() else "(no output)")
+    return code, out
+
+
+def probe(cmd: list[str]) -> str:
+    try:
+        p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=30)
+        return p.stdout.decode("utf-8", "replace").strip() or "(no output)"
+    except FileNotFoundError:
+        return "(not found)"
+    except subprocess.TimeoutExpired:
+        return "(no answer after 30 s)"
+
+
+def system_glibc() -> str:
+    try:
+        return os.confstr("CS_GNU_LIBC_VERSION").replace("glibc ", "")
+    except (ValueError, OSError, AttributeError):
+        return "unknown"
+
+
+def zinc_version_of(output: str) -> bool:
+    return re.search(r"(?m)^zinc %s\s*$" % re.escape(VERSION), output) is not None
+
+
+# ---- doctor ---------------------------------------------------------------------------------------------------------------------------
+def reachable(url: str) -> bool:
+    try:
+        urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=10).close()
+        return True
+    except urllib.error.HTTPError:      # an error page still means the site answered
+        return True
+    except OSError:
+        return False
+
+
+def cmd_doctor(_args: list[str]) -> int:
+    need = {"tmux": "tmux", "sudo": "sudo", "dpkg-deb": "dpkg", "pipx": "pipx", "fc-list": "fontconfig", "lsb_release": "lsb-release"}
+    bad, apt = 0, []
+    say(f"python {sys.version.split()[0]} (needs 3.8 or newer)")
+    if sys.version_info < (3, 8):
+        bad += 1
+    for tool, package in need.items():
+        found = shutil.which(tool)
+        say(f"{'ok     ' if found else 'MISSING'} {tool}")
+        if not found:
+            bad += 1
+            apt.append(package)
+    for url in ("https://github.com", "https://pypi.org"):
+        ok = reachable(url)
+        say(f"{'ok     ' if ok else 'MISSING'} can reach {url}")
+        bad += 0 if ok else 1
+    fb = Path(os.environ.get("FT_FB_DEV", "/dev/fb0"))
+    say(f"{'ok     ' if os.access(fb, os.R_OK) else 'MISSING'} can read {fb} (needs the video group; only `shot` uses it)")
+    home().mkdir(parents=True, exist_ok=True)
+    say(f"ok      files go to {home()}")
+    if apt:
+        say("fix the missing tools with:  sudo apt install -y " + " ".join(sorted(set(apt))))
+    return result("doctor", bad == 0, "nothing missing" if bad == 0 else f"{bad} thing(s) missing, see above")
+
+
+# ---- fetch ----------------------------------------------------------------------------------------------------------------------------
+def download(name: str) -> Path:
+    target = home() / name
+    part = target.with_name(name + ".part")
+    home().mkdir(parents=True, exist_ok=True)
+    with urllib.request.urlopen(os.environ.get("FT_BASE_URL", BASE).rstrip("/") + "/" + name, timeout=60) as r, open(part, "wb") as f:
+        shutil.copyfileobj(r, f)
+    part.replace(target)
+    return target
+
+
+def sha256_of(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def read_sums(path: Path) -> dict[str, str]:
+    sums = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        m = re.fullmatch(r"([0-9a-fA-F]{64})\s+\*?(\S+)", line.strip())
+        if m:
+            sums[m.group(2)] = m.group(1).lower()
+    return sums
+
+
+def cmd_fetch(_args: list[str]) -> int:
+    bad = 0
+    try:
+        sums = read_sums(download(SUMS))
+    except (OSError, ValueError) as e:
+        return result("fetch", False, f"could not get {SUMS}: {e}")
+    for name in (PROGRAM, DEB, WHEEL):
+        try:
+            path = download(name)
+        except OSError as e:
+            say(f"FAIL {name}: could not download ({e})")
+            bad += 1
+            continue
+        got, want = sha256_of(path), sums.get(name)
+        if want is None:
+            say(f"FAIL {name}: {SUMS} does not list it, so it cannot be checked")
+            bad += 1
+        elif got != want:
+            say(f"FAIL {name}: sha256 is {got}, the release says {want}")
+            bad += 1
+        else:
+            say(f"ok   {name}  {path.stat().st_size} bytes  sha256 {got[:16]}…")
+    if (home() / PROGRAM).exists():
+        (home() / PROGRAM).chmod(0o755)
+    return result("fetch", bad == 0, "all three files match the release's SHA256SUMS.txt" if bad == 0 else f"{bad} file(s) not usable")
+
+
+# ---- program, pipx, deb ---------------------------------------------------------------------------------------------------------------
+def cmd_program(_args: list[str]) -> int:
+    path = home() / PROGRAM
+    if not path.exists():
+        return result("program", False, f"{path} is not there; run ./ft fetch first")
+    say(f"this system's glibc is {system_glibc()}; the program was built to need 2.35 or older")
+    code, out = run([str(path), "--version"], timeout=180)      # a one-file program unpacks itself the first time
+    m = re.search(r"GLIBC_(\d+(?:\.\d+)*)\S* not found", out)
+    if m:
+        return result("program", False, f"needs glibc {m.group(1)} and this system has {system_glibc()}")
+    run([str(path), "--config-path"], timeout=60)
+    run([str(path), "--help-settings", "basic"], timeout=60)
+    ok = code == 0 and zinc_version_of(out)
+    return result("program", ok, f"prints zinc {VERSION}" if ok else f"did not print zinc {VERSION} (exit {code})")
+
+
+def cmd_pipx(_args: list[str]) -> int:
+    wheel = home() / WHEEL
+    if not shutil.which("pipx"):
+        return result("pipx", False, "pipx is not installed: sudo apt install -y pipx")
+    if not wheel.exists():
+        return result("pipx", False, f"{wheel} is not there; run ./ft fetch first")
+    say("this replaces any zinc that pipx installed before; to go back later: pipx install --force zinc-link==0.1.2")
+    run(["pipx", "install", "--force", str(wheel)], timeout=300, changes=True)
+    run(["pipx", "list"])
+    zinc = Path.home() / ".local" / "bin" / "zinc"
+    if os.environ.get("FT_DRY_RUN"):
+        return result("pipx", True, "dry run: nothing installed")
+    code, out = run([str(zinc), "--version"], timeout=60)
+    ok = code == 0 and zinc_version_of(out)
+    return result("pipx", ok, f"~/.local/bin/zinc prints zinc {VERSION}" if ok else f"~/.local/bin/zinc did not print zinc {VERSION} (exit {code})")
+
+
+def cmd_deb(_args: list[str]) -> int:
+    deb = home() / DEB
+    if not deb.exists():
+        return result("deb", False, f"{deb} is not there; run ./ft fetch first")
+    run(["dpkg-deb", "-I", str(deb)])
+    say("installing needs sudo and will ask for the password here")
+    run(["sudo", "apt", "install", "-y", "./" + DEB], timeout=300, changes=True, cwd=home())
+    run(["dpkg", "-s", "zinc"])
+    if os.environ.get("FT_DRY_RUN"):
+        return result("deb", True, "dry run: nothing installed")
+    code, out = run([DEB_PROGRAM, "--version"], timeout=180)
+    ok = code == 0 and zinc_version_of(out)
+    return result("deb", ok, f"{DEB_PROGRAM} prints zinc {VERSION}" if ok else f"{DEB_PROGRAM} did not print zinc {VERSION} (exit {code})")
+
+
+def cmd_deb_remove(_args: list[str]) -> int:
+    run(["sudo", "apt", "remove", "-y", "zinc"], timeout=300, changes=True)
+    if os.environ.get("FT_DRY_RUN"):
+        return result("deb-remove", True, "dry run: nothing removed")
+    gone = not Path(DEB_PROGRAM).exists()
+    run(["dpkg", "-s", "zinc"])
+    return result("deb-remove", gone, f"{DEB_PROGRAM} is gone" if gone else f"{DEB_PROGRAM} is still there")
+
+
+# ---- report ---------------------------------------------------------------------------------------------------------------------------
+def cmd_report(args: list[str]) -> int:
+    label = re.sub(r"[^A-Za-z0-9_.-]", "-", args[0]) if args else "now"
+    fb = Path(os.environ.get("FT_FB_SYS", "/sys/class/graphics/fb0"))
+    zincs = probe(["bash", "-c", "type -a zinc 2>/dev/null | sed 's/^zinc is //'"])
+    lines = [
+        ("system", probe(["lsb_release", "-ds"])), ("kernel", probe(["uname", "-r"])), ("glibc", system_glibc()),
+        ("python3", probe(["python3", "--version"])), ("pipx", probe(["pipx", "--version"])), ("tmux", probe(["tmux", "-V"])),
+        ("cloudflared", probe(["cloudflared", "--version"])),
+        ("fbterm package", probe(["bash", "-c", "dpkg -s fbterm 2>/dev/null | grep '^Version'"])),
+        ("zinc package", probe(["bash", "-c", "dpkg -s zinc 2>/dev/null | grep -E '^(Status|Version)'"])),
+        ("zinc on PATH", zincs),
+        ("TERM", os.environ.get("TERM", "(not set)")), ("charmap", probe(["locale", "charmap"])),
+        ("groups", probe(["groups"])), ("/dev/fb0", probe(["ls", "-l", "/dev/fb0"])),
+        ("fb size", (fb / "virtual_size").read_text().strip() if (fb / "virtual_size").exists() else "(no framebuffer in sysfs)"),
+        ("fb bits per pixel", (fb / "bits_per_pixel").read_text().strip() if (fb / "bits_per_pixel").exists() else "(none)"),
+        ("Chinese fonts", probe(["bash", "-c", "fc-list :lang=zh family | sort -u | head -3"])),
+    ]
+    found = [p for p in zincs.splitlines() if p.startswith("/")]
+    for p in found:
+        lines.append((f"`{p} --version`", probe([p, "--version"])))
+    text = f"zinc field test, report {label}, {datetime.now().strftime('%Y-%m-%d %H:%M')}\n" + "\n".join(f"{k}: {v}" for k, v in lines) + "\n"
+    text = redact(text)
+    print(text, end="")
+    _append(f"report-{label}.txt", text)
+    _append("log.txt", text)
+    return result("report", True, f"saved as report-{label}.txt")
+
+
+# ---- watch, linkcheck -----------------------------------------------------------------------------------------------------------------
+def pane_text(session: str) -> str | None:
+    try:
+        p = subprocess.run(["tmux", "capture-pane", "-p", "-t", session], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=10)
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        return None
+    return p.stdout.decode("utf-8", "replace") if p.returncode == 0 else None
+
+
+def safe(name: str) -> str:
+    return re.sub(r"[^A-Za-z0-9_.-]", "-", name)
+
+
+def cmd_watch(args: list[str]) -> int:
+    session = args[0] if args else "zinc"
+    interval, limit = float(os.environ.get("FT_INTERVAL", "1")), float(os.environ.get("FT_WATCH_SECONDS", "7200"))
+    name = f"watch-{safe(session)}.txt"
+    start, last, kept = time.time(), None, 0
+    say(f"recording tmux session '{session}' into {name}; stop with Ctrl+C")
+    try:
+        while time.time() - start < limit:
+            text = pane_text(session)
+            if text is None:
+                break
+            if text != last:
+                kept += 1
+                _append(name, redact(f"=== +{time.time() - start:.1f}s ===\n{text.rstrip()}\n\n"))
+                last = text
+            time.sleep(interval)
+    except KeyboardInterrupt:
+        pass
+    if last is None:
+        return result("watch", False, f"there is no tmux session called '{session}' (look with: tmux ls)")
+    return result("watch", True, f"kept {kept} different screen(s) in {name}")
+
+
+def get_status(url: str) -> tuple[int, str]:
+    u = urllib.parse.urlsplit(url)
+    cls = http.client.HTTPSConnection if u.scheme == "https" else http.client.HTTPConnection
+    conn = cls(u.hostname, u.port, timeout=20)
+    try:
+        conn.request("GET", (u.path or "/") + (("?" + u.query) if u.query else ""), headers={"User-Agent": "zinc-field-test", "Accept": "*/*"})
+        r = conn.getresponse()
+        r.read(2048)
+        return r.status, r.getheader("Location") or ""
+    finally:
+        conn.close()
+
+
+def ask(url: str, wanted: set[int], tries: int) -> tuple[int, str]:
+    """Ask for a link; a brand-new tunnel needs a few seconds before Cloudflare knows it, so an answer that is not wanted is asked for again."""
+    code, where = 0, ""
+    for i in range(tries):
+        try:
+            code, where = get_status(url)
+        except (OSError, http.client.HTTPException) as e:
+            code, where = 0, type(e).__name__
+        if code in wanted:
+            break
+        if i + 1 < tries:
+            time.sleep(float(os.environ.get("FT_RETRY_SECONDS", "4")))
+    return code, where
+
+
+def cmd_linkcheck(args: list[str]) -> int:
+    session = args[0] if args else "zinc"
+    text = pane_text(session)
+    if text is None:
+        return result("linkcheck", False, f"there is no tmux session called '{session}' (look with: tmux ls)")
+    links = re.findall(r"(https?://(?:%s))/([A-Za-z0-9_-]{6,})" % link_host(), text)
+    if not links:
+        say("no link on that screen. Lines that mention trycloudflare (the window may be too narrow; make the SSH window wider and look again):")
+        say("\n".join(l for l in text.splitlines() if "trycloudflare" in l) or "(none)")
+        return result("linkcheck", False, "no link found on the screen")
+    base, secret = links[0]
+    wrong = secret[:-1] + ("a" if secret[-1] != "a" else "b")
+    checks = [("with the secret", "/" + secret, GOOD_FOR_A_VISITOR, 6), ("with no secret", "/", {404}, 3), ("with a wrong secret", "/" + wrong, {404}, 3)]
+    bad = 0
+    say(f"found {len(set(links))} link(s) on the screen; asking for the first one three ways")
+    for label, path, wanted, tries in checks:
+        code, where = ask(base + path, wanted, tries)
+        good = code in wanted
+        bad += 0 if good else 1
+        say(f"{'ok  ' if good else 'FAIL'} {code}  asked {label}" + (f", sent on to {where}" if where else "") + f"   (wanted {' or '.join(map(str, sorted(wanted)))})")
+    return result("linkcheck", bad == 0, "the link answers a visitor, and answers 404 without the secret and with a wrong one" if bad == 0 else f"{bad} of 3 answers were not what the README promises")
+
+
+# ---- shot -----------------------------------------------------------------------------------------------------------------------------
+def png_bytes(width: int, height: int, rows: list[bytes]) -> bytes:
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+    raw = b"".join(b"\x00" + r for r in rows)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b"")
+
+
+def pixels_to_rgb(row: bytes, width: int, bpp: int, rgb_order: bool) -> bytes:
+    out = bytearray(width * 3)
+    if bpp == 32:
+        a, b, c = row[0:width * 4:4], row[1:width * 4:4], row[2:width * 4:4]
+        out[0::3], out[1::3], out[2::3] = (a, b, c) if rgb_order else (c, b, a)
+    elif bpp == 24:
+        a, b, c = row[0:width * 3:3], row[1:width * 3:3], row[2:width * 3:3]
+        out[0::3], out[1::3], out[2::3] = (a, b, c) if rgb_order else (c, b, a)
+    elif bpp == 16:
+        for x in range(width):
+            v = row[2 * x] | (row[2 * x + 1] << 8)
+            out[3 * x], out[3 * x + 1], out[3 * x + 2] = ((v >> 11) & 31) * 255 // 31, ((v >> 5) & 63) * 255 // 63, (v & 31) * 255 // 31
+    else:
+        raise ValueError(f"{bpp} bits per pixel is not one this tool can turn into a picture (it does 16, 24 and 32)")
+    return bytes(out)
+
+
+def cmd_shot(args: list[str]) -> int:
+    name = safe(args[0]) if args else datetime.now().strftime("%H%M%S")
+    dev, sysdir = Path(os.environ.get("FT_FB_DEV", "/dev/fb0")), Path(os.environ.get("FT_FB_SYS", "/sys/class/graphics/fb0"))
+    try:
+        w, h = (int(x) for x in (sysdir / "virtual_size").read_text().strip().split(","))
+        bpp, stride = int((sysdir / "bits_per_pixel").read_text()), int((sysdir / "stride").read_text())
+        if (sysdir / "modes").exists():
+            m = re.search(r"(\d+)x(\d+)", (sysdir / "modes").read_text())
+            if m and int(m.group(1)) <= w and int(m.group(2)) <= h:
+                w, h = int(m.group(1)), int(m.group(2))
+        with open(dev, "rb") as f:
+            data = f.read(stride * h)
+        if len(data) < stride * h:
+            raise ValueError(f"the framebuffer gave {len(data)} bytes and {stride * h} were expected")
+        rows = [pixels_to_rgb(data[y * stride:(y + 1) * stride], w, bpp, os.environ.get("FT_FB_ORDER") == "rgb") for y in range(h)]
+    except PermissionError:
+        return result("shot", False, f"cannot read {dev}: add yourself to the video group (sudo usermod -aG video \"$USER\") and log in again")
+    except (OSError, ValueError) as e:
+        return result("shot", False, f"cannot read the screen: {e}")
+    home().mkdir(parents=True, exist_ok=True)
+    out = home() / f"shot-{name}.png"
+    out.write_bytes(png_bytes(w, h, rows))
+    blank = all(r == rows[0] for r in rows) and rows[0] == rows[0][:3] * w
+    say(f"{w}x{h}, {bpp} bits per pixel, saved as {out.name} ({out.stat().st_size // 1024} KB)")
+    say("this picture can show a live link and its secret: end the link before the picture goes anywhere. To copy it, on the computer you are SSH-ing from:")
+    say(f"    scp <you>@<server>:zinc-beta/{out.name} .")
+    if blank:
+        say("warning: every pixel is the same colour. The screen may be asleep, or you may be looking at a different console than the one that is showing.")
+    return result("shot", True, f"saved {out.name}" + (" (but the picture is one colour)" if blank else ""))
+
+
+# ---- summary, bundle --------------------------------------------------------------------------------------------------------------------
+def cmd_summary(_args: list[str]) -> int:
+    log = home() / "log.txt"
+    lines = [l for l in log.read_text(encoding="utf-8").splitlines() if l.startswith("RESULT ")] if log.exists() else []
+    print("\n".join(lines) if lines else "(no RESULT lines yet)")
+    return 0
+
+
+def cmd_bundle(_args: list[str]) -> int:
+    names = sorted(p.name for p in home().glob("*") if p.is_file() and (p.name == "log.txt" or re.fullmatch(r"(report|watch)-.+\.txt|shot-.+\.png", p.name)))
+    if not names:
+        return result("bundle", False, "nothing saved yet")
+    out = home() / f"ft-results-{datetime.now().strftime('%Y%m%d-%H%M')}.tar.gz"
+    with tarfile.open(out, "w:gz") as t:
+        for n in names:
+            t.add(home() / n, arcname=n)
+    say("packed: " + ", ".join(names))
+    say("pictures (shot-*.png) cannot be cleaned and may show a live link; leave them out if that link is still alive")
+    say(f"to copy it, on the computer you are SSH-ing from:   scp <you>@<server>:zinc-beta/{out.name} .")
+    return result("bundle", True, f"packed {len(names)} file(s) into {out.name}")
+
+
+COMMANDS = {"doctor": cmd_doctor, "fetch": cmd_fetch, "program": cmd_program, "pipx": cmd_pipx, "deb": cmd_deb, "deb-remove": cmd_deb_remove,
+            "report": cmd_report, "watch": cmd_watch, "linkcheck": cmd_linkcheck, "shot": cmd_shot, "summary": cmd_summary, "bundle": cmd_bundle}
+
+
+def main(argv: list[str]) -> int:
+    if not argv or argv[0] in ("help", "-h", "--help"):
+        print(f"ft: trying zinc {TAG} on a real server. Steps:")
+        for name, text in HELP.items():
+            print(f"  ./ft {name:<11} {text}")
+        return 0
+    if argv[0] not in COMMANDS:
+        print(f"ft: no step called '{argv[0]}'; ./ft help lists them", file=sys.stderr)
+        return 2
+    return COMMANDS[argv[0]](argv[1:])
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
