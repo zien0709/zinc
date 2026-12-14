@@ -89,6 +89,7 @@ Edit the source, never a copy:
 | a key of the terminal screen | add or change its entry under `tui_help` in `docs/data/project.json` | the sync fails: "zinc/tui.py has the key for ... but tui_help ... does not explain it" |
 | a dependency in `pyproject.toml` | add it under `stack` in `docs/data/project.json` | the sync fails: "pyproject.toml needs ... but project.json does not list it" |
 | what zinc can do, the highlights | `docs/data/project.json` | README and site disagree; `--check` fails |
+| a game mode, or a key, a form field or a preset of the terminal screen | `TEACHING.md` is generated from the same data, but its hand-written part explains each game mode by name | `tests/test_teaching.py` fails until the mode is explained there |
 | an answer in the FAQ or the "Frequently Questioned Answers" | `docs/data/faq.json` | headings and quotes are checked against the real README text |
 | something zinc cannot do, inherits from Cloudflare, or has not verified | `docs/data/limits.json`; a "cannot" also needs `test_proof_<id>` in `tests/test_limits.py` | the sync fails and names the claim whose proof is missing; an `UNVERIFIED` in `zinc/` that no entry names is refused too |
 | the number of tests, mutants, hashing rounds, or the oldest Python | nothing by hand | run the sync below: they are counted from the code |

@@ -26,6 +26,8 @@ Where each fact comes from (so there is exactly one place to change it):
     what zinc does not do, what it inherits from Cloudflare,
       what nobody has checked ............................... docs/data/limits.json  (every claim has to name its proof, and the proof is looked for)
     the five answers AGENTS.md gives as examples of the voice  docs/data/faq.json  (the items marked "voice": true)
+    what TEACHING.md lists: every key, game mode, form field, setting, preset, limit and answer
+                                                              the same files as above (tui.json, limits.json, faq.json, project.json's tui_help)
     the number of GitHub stars ................................ nowhere in the repository: the page fills it in from data/site.json
 
 Standard library only, and it runs on every Python zinc supports (no tomllib: the few pyproject fields it needs are read with
@@ -818,6 +820,103 @@ def md_faq_voice(project: dict[str, Any], ctx: dict[str, Any], lang: str) -> str
     return "\n\n".join(f"> **{fill(i['q']['en'], 'en', ctx)}** {fill(i['a']['en'], 'en', ctx)}" for i in ctx["faq"]["items"] if i.get("voice") is True)
 
 
+TEACH_NOT_ON_THE_REAL_SCREEN = re.compile(r"\s*\(Here[^)]*\)")      # a remark in tui_help that is true only of the website's demo screen
+TEACHING_SKIPS_FAQ = "{stars}"          # an answer that needs the website's star counter cannot be written into a Markdown file, so the guide leaves it out
+
+
+def _cell(text: str) -> str:
+    return text.replace("|", "\\|").replace("\n", " ")
+
+
+def _json(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False)
+
+
+def md_teach_keys(project: dict[str, Any], ctx: dict[str, Any], lang: str) -> str:
+    """Every key of the terminal screen: the key, what it does (the website's own English), and what the screen calls it."""
+    rows = ["| Key | What it does | What the screen calls it |", "|---|---|---|"]
+    for k in ctx["tui"]["keys"]:
+        said = TEACH_NOT_ON_THE_REAL_SCREEN.sub("", project["tui_help"][k["action"]]["en"])      # the site's "try it" screen is a picture; the real one is not
+        rows.append(f"| `{k['key']}` | {_cell(said)} | {k['label']} |")
+    return "\n".join(rows)
+
+
+def md_teach_modes(project: dict[str, Any], ctx: dict[str, Any], lang: str) -> str:
+    """The game modes by their real names, with the label the screen shows."""
+    out = []
+    for label, ident in ctx["tui"]["modes"]:
+        out.append(f"- `{ident}`: the screen shows 「{label.split(ident, 1)[1].strip()}」")
+    return "\n".join(out)
+
+
+def md_teach_form(project: dict[str, Any], ctx: dict[str, Any], lang: str) -> str:
+    """The new-link form, field by field, in the words on the screen."""
+    form = ctx["tui"]["form"]
+    out = [f"The form is titled {_json(form['titles']['new'])} when you make a link, {_json(form['titles']['clone'])} for a clone and "
+           f"{_json(form['titles']['edit'])} when you change a target. The advanced fields sit under the heading {_json(form['group'])}. "
+           f"The buttons are {' / '.join(_json(' or '.join(b['labels'])) for b in form['buttons'])}.", ""]
+    for f in form["fields"]:
+        notes = []
+        if f["advanced"]:
+            notes.append("advanced part")
+        if f.get("locked_when_editing"):
+            notes.append("cannot be changed when editing a link")
+        if f.get("password"):
+            notes.append("hidden as you type")
+        out.append(f"- `{f['id']}` ({f['widget']}{', ' + ', '.join(notes) if notes else ''}): {f['label']}{f.get('edit_note', '').strip()}")
+    return "\n".join(out)
+
+
+def md_teach_settings(project: dict[str, Any], ctx: dict[str, Any], lang: str) -> str:
+    """Every setting, by group, with its kind, default, where it can be set and the words the screen uses. The list IS zinc/options.py."""
+    tui = ctx["tui"]
+    levels = dict(tui["levels"])
+    out = []
+    for gid, gtitle in tui["groups"].items():
+        mine = [o for o in tui["options"] if o["group"] == gid]
+        if not mine:
+            continue
+        out.append(f"#### {gtitle} (`{gid}`)\n")
+        for o in mine:
+            bits = [levels[o["level"]], o["kind"], "default " + (_json(o["default"]) if o["kind"] != "secret" else "empty")]
+            if o["per_link"]:
+                bits.append("per link")
+            line = f"- `{o['key']}` ({', '.join(bits)}): {o['label']}. {o['help']}"
+            if o["choices"]:
+                line += " Choices: " + ", ".join(f"`{c}`" for c in o["choices"]) + "."
+            if o["min"] is not None or o["max"] is not None:
+                line += f" Range: {o['min'] if o['min'] is not None else '…'} to {o['max'] if o['max'] is not None else '…'}."
+            if o["example"]:
+                line += f" Example: {o['example']}"
+            if o["kind"] == "secret":
+                line += " **A secret: never ask a person to paste it into a chat.**"
+            out.append(line)
+        out.append("")
+    return "\n".join(out).rstrip()
+
+
+def md_teach_presets(project: dict[str, Any], ctx: dict[str, Any], lang: str) -> str:
+    return "\n".join(f"- `{p['name']}`: {p['desc']}. Sets {', '.join(f'`{k}`' for k in p['changes'])}." for p in ctx["tui"]["presets"])
+
+
+def md_teach_limits(project: dict[str, Any], ctx: dict[str, Any], lang: str) -> str:
+    return md_limits_agents(project, ctx, lang)
+
+
+def md_teach_faq(project: dict[str, Any], ctx: dict[str, Any], lang: str) -> str:
+    """Every answer the website gives, in the author's own words, so an agent that answers for him starts from what he already said."""
+    out = []
+    for i in ctx["faq"]["items"]:
+        if TEACHING_SKIPS_FAQ in i["a"]["en"]:
+            continue
+        out.append(f"**{fill(i['q']['en'], 'en', ctx)}** (`{i['id']}`)\n\n{fill(i['a']['en'], 'en', ctx)}")
+    return "\n\n".join(out)
+
+
+TEACH_BLOCKS = {"teach-keys": md_teach_keys, "teach-modes": md_teach_modes, "teach-form": md_teach_form, "teach-settings": md_teach_settings,
+                "teach-presets": md_teach_presets, "teach-limits": md_teach_limits, "teach-faq": md_teach_faq}
+
+
 def html_limits(limits: dict[str, Any], ctx: dict[str, Any]) -> str:
     out = ['<div class="faq limits">']
     for kind in LIMIT_KINDS:
@@ -851,6 +950,7 @@ def targets(project: dict[str, Any]) -> list[Target]:
         Target("README.zh-Hant.md", "md", "zh", README_INLINE, ("capabilities", "stack", "limits")),
         Target("CONTRIBUTING.md", "md", "en", ("python-floor",)),
         Target("AGENTS.md", "md", "en", (), ("limits-agents", "faq-voice")),
+        Target("TEACHING.md", "md", "en", ("tui-version", "settings", "tests", "mutants"), tuple(TEACH_BLOCKS)),
         Target("docs/index.html", "html", None, ("python-floor", "settings", "token-default", "token-min", "token-max", "tui-version"), ("capabilities", "stack", "fqa", "keys", "limits") + highlights),
     ]
 
@@ -878,7 +978,7 @@ def find_regions(text: str, path: str) -> list[tuple[str, int, int, int, int]]:
 def render_block(target: Target, name: str, project: dict[str, Any], ctx: dict[str, Any], indent: str) -> str:
     if target.kind == "md":
         body = {"capabilities": md_capabilities, "stack": md_stack, "limits": md_limits, "limits-agents": md_limits_agents,
-                "faq-voice": md_faq_voice}[name](project, ctx, target.lang or "en")
+                "faq-voice": md_faq_voice, **TEACH_BLOCKS}[name](project, ctx, target.lang or "en")
         return f"\n\n{body}\n\n"
     if name == "capabilities":
         body = html_capabilities(project, ctx)

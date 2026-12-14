@@ -19,7 +19,7 @@ import ci_plan  # noqa: E402
 import mutate  # noqa: E402
 import sync_docs  # noqa: E402
 
-COPIED = ["README.md", "README.zh-Hant.md", "CONTRIBUTING.md", "docs/index.html", "docs/data/project.json", "docs/data/faq.json", "docs/data/limits.json", "docs/data/tui.json", "AGENTS.md", "zinc/reputation.py", "zinc/locale.py",
+COPIED = ["README.md", "README.zh-Hant.md", "CONTRIBUTING.md", "docs/index.html", "docs/data/project.json", "docs/data/faq.json", "docs/data/limits.json", "docs/data/tui.json", "AGENTS.md", "TEACHING.md", "zinc/reputation.py", "zinc/locale.py",
           "pyproject.toml", "zinc/options.py", "zinc/geo.py", "zinc/models.py", "zinc/tui.py", "zinc/__init__.py", "zinc/secret.py", "tools/mutate.py"]
 COPIED += sorted(str(p.relative_to(Path(__file__).resolve().parent.parent)) for p in (Path(__file__).resolve().parent).glob("test_*.py"))   # tests are counted
 PROJECT = json.loads((ROOT / "docs" / "data" / "project.json").read_text(encoding="utf-8"))
@@ -550,9 +550,10 @@ def test_a_see_entry_with_a_quote_on_a_page_link_is_refused():
 
 def test_changing_one_answer_makes_the_page_stale_and_the_sync_fixes_it(repo):
     edit_faq(repo, lambda d: item(d, "quick")["a"].update(en=item(d, "quick")["a"]["en"] + " Truly."))
-    assert sync_docs.run(repo, check=True, say=lambda *_: None) == ["docs/index.html"]
+    assert sorted(sync_docs.run(repo, check=True, say=lambda *_: None)) == ["TEACHING.md", "docs/index.html"]       # the guide for assistants quotes every answer too
     sync_docs.run(repo, check=False, say=lambda *_: None)
     assert "Truly." in (repo / "docs/index.html").read_text(encoding="utf-8")
+    assert "Truly." in (repo / "TEACHING.md").read_text(encoding="utf-8")
     assert sync_docs.run(repo, check=True, say=lambda *_: None) == []
 
 

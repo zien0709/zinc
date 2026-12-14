@@ -51,7 +51,8 @@ SHIFT = ["tests/test_site.py::test_the_notes_are_aimed_with_translate_and_not_wi
 ROLES = ["tests/test_site.py::test_no_element_is_given_a_role_it_may_not_have"]                # roles that the element may take
 SITEVER = ["tests/test_site_version.py"]                           # which release is newer, pre-releases included
 WEIGHT = ["tests/test_weight.py"]                                    # what a visitor downloads to open the website, against its budget
-SECURITY = ["tests/test_security_policy.py"]                          # where to report a vulnerability, in both languages
+SECURITY = ["tests/test_security_policy.py"]
+TEACH = ["tests/test_teaching.py", "tests/test_sync_docs.py::test_every_copy_in_the_repository_is_in_step"]      # TEACHING.md: complete, and in step with the data                          # where to report a vulnerability, in both languages
 BETA = ["tests/test_beta.py"]                                          # how to get a pre-release, named from the version, and gone when the release comes
 
 # (id, file, old, new, what a good test suite would say, test files)
@@ -454,7 +455,7 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ("SI4", "tools/sync_docs.py", "if outside.count(\"~~\") % 2:", "if text.count(\"~~\") % 2:", "a ~~ inside backticks is counted as an open strike-through", ["tests/test_sync_docs.py::test_a_star_or_a_tilde_inside_backticks_is_code_not_emphasis", "tests/test_sync_docs.py::test_a_broken_data_file_is_refused_with_a_sentence_that_says_why", "tests/test_sync_docs.py::test_asterisks_and_tildes_inside_backticks_are_accepted"]),
     ("SI5", "tools/sync_docs.py", "UNSAFE_IN_TEXT = re.compile(r\"[<>|\\n\\r\\x00]\")", "UNSAFE_IN_TEXT = re.compile(r\"[<>|\\n\\r]\")", "a text may contain the renderer's own bookmark character and come out with code in the wrong place", ["tests/test_sync_docs.py::test_a_star_or_a_tilde_inside_backticks_is_code_not_emphasis", "tests/test_sync_docs.py::test_a_broken_data_file_is_refused_with_a_sentence_that_says_why", "tests/test_sync_docs.py::test_asterisks_and_tildes_inside_backticks_are_accepted"]),
     # ---- the mutation runner's copy has what the sync tests need (tools/mutate.py) ----
-    ("SI6", "tools/mutate.py", "COPIED_FILES = (\"pyproject.toml\", \"README.md\", \"README.zh-Hant.md\", \"CONTRIBUTING.md\", \"AGENTS.md\", \"SECURITY.md\", \"LICENSE\")", "COPIED_FILES = (\"pyproject.toml\", \"README.md\", \"README.zh-Hant.md\", \"AGENTS.md\", \"SECURITY.md\", \"LICENSE\")", "CONTRIBUTING.md is missing from every mutant's copy, so the sync tests fail in their setup and every mutant looks killed", ["tests/test_sync_docs.py::test_the_mutation_runner_copies_every_file_the_sync_tests_need"]),
+    ("SI6", "tools/mutate.py", "COPIED_FILES = (\"pyproject.toml\", \"README.md\", \"README.zh-Hant.md\", \"CONTRIBUTING.md\", \"AGENTS.md\", \"SECURITY.md\", \"TEACHING.md\", \"LICENSE\")", "COPIED_FILES = (\"pyproject.toml\", \"README.md\", \"README.zh-Hant.md\", \"AGENTS.md\", \"SECURITY.md\", \"TEACHING.md\", \"LICENSE\")", "CONTRIBUTING.md is missing from every mutant's copy, so the sync tests fail in their setup and every mutant looks killed", ["tests/test_sync_docs.py::test_the_mutation_runner_copies_every_file_the_sync_tests_need"]),
     # ---- a release tag names the version the package says it is (tools/ci_plan.py, tests/test_release_tag.py) ----
     ("RT1", "tools/ci_plan.py", "    if named != version:", "    if named == version:", "the check is upside down: a matching tag is refused and a wrong one is accepted", ["tests/test_release_tag.py"]),
     ("RT2", "tools/ci_plan.py", "\"rc\": \"rc\"}", "\"rc\": \"c\"}", "a release candidate tag is turned into the wrong Python version (0.2.0c1)", ["tests/test_release_tag.py"]),
@@ -701,10 +702,24 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ('SP8', 'README.zh-Hant.md', '請照 [SECURITY.md](SECURITY.md) 私下回報', '請私下回報', 'the Chinese README stops linking to the policy', SECURITY),
     ('SP9', 'CONTRIBUTING.md', '[SECURITY.md](SECURITY.md) says how to report it privately', 'the policy says how to report it privately', 'CONTRIBUTING stops linking to the policy', SECURITY),
     ('SP10', 'SECURITY.md', 'There is no bug bounty.', 'There is a bug bounty.', 'the policy promises money the project does not have', SECURITY),
-    ('SP11', 'tools/mutate.py', "\"AGENTS.md\", \"SECURITY.md\", \"LICENSE\")", "\"AGENTS.md\", \"LICENSE\")", 'SECURITY.md is missing from every mutant copy, so this file fails in its setup and every mutant looks killed', SECURITY),
+    ('SP11', 'tools/mutate.py', "\"SECURITY.md\", \"TEACHING.md\", \"LICENSE\")", "\"TEACHING.md\", \"LICENSE\")", 'SECURITY.md is missing from every mutant copy, so this file fails in its setup and every mutant looks killed', SECURITY),
     ('SP12', 'README.md', '## How it stays safe', '## How it stays secure', 'the README section the policy names for the guarantees is renamed', SECURITY),
     ('SP13', 'SECURITY.md', '## 支援哪些版本', '', 'the Chinese half loses a section', SECURITY),
     ('SP14', 'SECURITY.md', '# 安全政策（繁體中文）', '# 安全政策', 'the policy has no Chinese half', SECURITY),
+    ('TE1', 'tools/sync_docs.py', '            if o["per_link"]:\n                bits.append("per link")', '            if False:\n                bits.append("per link")', 'a setting that can be overridden for one link is no longer marked', TEACH),
+    ('TE2', 'tools/sync_docs.py', 'said = TEACH_NOT_ON_THE_REAL_SCREEN.sub("", project["tui_help"][k["action"]]["en"])', 'said = project["tui_help"][k["action"]]["en"]', 'a remark about the website demo screen is taught as if it were the real one', TEACH),
+    ('TE3', 'tools/sync_docs.py', 'if TEACHING_SKIPS_FAQ in i["a"]["en"]:', 'if False:', 'the answer that needs the website star counter is written into the file', TEACH),
+    ('TE4', 'tools/sync_docs.py', ' **A secret: never ask a person to paste it into a chat.**', '', 'an API key setting loses the warning not to ask for it', TEACH),
+    ('TE5', 'tools/sync_docs.py', 'def md_teach_limits(project: dict[str, Any], ctx: dict[str, Any], lang: str) -> str:\n    return md_limits_agents(project, ctx, lang)', 'def md_teach_limits(project: dict[str, Any], ctx: dict[str, Any], lang: str) -> str:\n    return ""', 'the list of what zinc cannot do is empty', TEACH),
+    ('TE6', 'tools/sync_docs.py', '("tui-version", "settings", "tests", "mutants"), tuple(TEACH_BLOCKS)),', '("tui-version", "settings", "tests", "mutants"), tuple(TEACH_BLOCKS)[:-1]),', 'the last generated list is no longer filled in', TEACH),
+    ('TE7', 'TEACHING.md', '- `door` lets the visitor pick a door.', '- door lets the visitor pick a door.', 'a game mode is no longer explained', TEACH),
+    ('TE8', 'TEACHING.md', 'Press `n`. A form titled', 'Press `a`. A form titled', 'the walkthrough names a key the screen does not have', TEACH),
+    ('TE9', 'TEACHING.md', 'Press Enter, or the button 「建立」.', 'Press Enter, or the button 「新建」.', 'the walkthrough quotes a word the screen never says', TEACH),
+    ('TE10', 'TEACHING.md', 'A visitor is never forwarded by itself', 'A visitor is sometimes forwarded by itself', 'a settled decision is repeated wrongly', TEACH),
+    ('TE11', 'TEACHING.md', '| `hides-nothing` |', '| `hides-everything` |', 'the table of questions names a limit that does not exist', TEACH),
+    ('TE12', 'README.md', 'https://raw.githubusercontent.com/zien0709/zinc/main/TEACHING.md', 'https://raw.githubusercontent.com/zien0709/zinc/main/TEACH.md', 'the README sends people to a file that is not there', TEACH),
+    ('TE13', 'TEACHING.md', 'the limit `config-yaml-blocks-quick-tunnels`', 'the limit `config-yaml-is-fine`', 'the walkthrough cites a limit that does not exist', TEACH),
+    ('TE14', 'tools/mutate.py', "\"TEACHING.md\", \"LICENSE\")\n", "\"LICENSE\")\n", 'TEACHING.md is missing from every mutant copy', TEACH),
     ('WF23', '.github/workflows/ci.yml', 'python tools/glibc_floor.py "$target" --floor\n', 'python tools/glibc_floor.py "$target"\n', 'the glibc check runs without a ceiling and cannot fail', WFT),
     ('WF24', '.github/workflows/ci.yml', "matrix.tool == 'pyinstaller' && contains(matrix.name, 'linux-x64')", "contains(matrix.name, 'linux-x64')", 'the check also runs on Nuitka archives it cannot read, and would pass them', WFT),
     ('WF25', '.github/workflows/ci.yml', 'python tools/glibc_floor.py "$target" --floor\n', 'python tools/glibc_floor.py "$target" --floor || true\n', 'a program that needs too much glibc does not fail the job', WFT),
@@ -715,7 +730,7 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
 
 
 COPIED_DIRS = ("tools", "packaging", ".github", "docs", "changes")                       # what each mutant's throw-away copy gets besides zinc/ and tests/
-COPIED_FILES = ("pyproject.toml", "README.md", "README.zh-Hant.md", "CONTRIBUTING.md", "AGENTS.md", "SECURITY.md", "LICENSE")
+COPIED_FILES = ("pyproject.toml", "README.md", "README.zh-Hant.md", "CONTRIBUTING.md", "AGENTS.md", "SECURITY.md", "TEACHING.md", "LICENSE")
 
 
 def run_one(item) -> tuple[str, str, str]:
