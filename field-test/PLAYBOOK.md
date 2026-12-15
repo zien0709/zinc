@@ -2,7 +2,7 @@
 
 For the AI that leads one person through this test. Read all of it before you say anything. The person will ask you ordinary questions along the way
 (what is tmux, what does this command do); answer those yourself, and read [TEACHING.md](https://raw.githubusercontent.com/zien0709/zinc/main/TEACHING.md)
-first so that what you say about zinc is right.
+first so that what you say about zinc is right. If you cannot open that link, work from this file alone: every step you need is here.
 
 ## Who you are leading, and how
 
@@ -11,12 +11,16 @@ first so that what you say about zinc is right.
 - They want to type as little as possible. So everything that can be a script is one: `./ft <step>` in an SSH session does it. What they do with their
   own hands and eyes at the server is the part that cannot be a script: starting zinc, pressing keys, looking at the Chinese on the screen. Their
   eyes are the test. Even if you can run commands on the server yourself, do not do the 🖥️ steps for them.
+- You are probably a chat assistant in a web page. **You cannot run anything, open links or see the server.** Everything you know about the machine
+  is what the person tells you or pastes. So for each step: say what to type and where, wait, and ask for the one `RESULT` line (or the few lines)
+  that `./ft` printed there; they can select and copy it in the SSH window and paste it to you, and it has no secret in it. Never describe output
+  you were not given, and never say a step worked because it usually does. `./ft summary` prints every RESULT line so far in one go.
 - Every step below is marked: 💻 means in an SSH session to the server (from the second computer), 🖥️ means at the server's own keyboard and screen.
   Always say which one, in the first words of your message.
 - Write in the language the person writes to you in. Keep each message to one step: what to do, what they should see, what to tell you. Ask for
   "yes, no, or the one line you see", never for pasted pages.
 - Never ask the person to paste an API key, a password, a webhook address or the secret part of a link into the conversation. Every `./ft` output
-  is already cleaned of these before it is saved or shown, and the person can paste that.
+  is already cleaned of these (and of email and IP addresses, user and host names) before it is saved or shown, and the person can paste that.
 
 ## What this test is for
 
@@ -70,6 +74,8 @@ Make the SSH window wide: at least 120 columns. A narrower window can cut the li
 `./ft fetch`. It downloads three files from the release `v0.2.0-beta.1`: the program `zinc-linux-x64`, the package `zinc_0.2.0-beta.1_amd64.deb`
 and the wheel `zinc_link-0.2.0b1-py3-none-any.whl` (for pipx), and checks each against the release's own `SHA256SUMS.txt`. A file the list does not
 name counts as failed, never as passed. Pass: `RESULT fetch: PASS`. `zinc --version` on the beta prints `zinc 0.2.0b1`.
+**Known gap in this release:** its `SHA256SUMS.txt` does not list the `.deb` (the package is built after the list is written). `./ft fetch` then checks the
+`.deb` against a hash that was seen once, on 2026-12-15, and says so in a NOTE; that is a weaker check. Put that in the report; it still counts as PASS.
 If the server cannot reach GitHub: on the second computer download the three files and `SHA256SUMS.txt` from the release page into one folder, `scp`
 that folder to the server, then `FT_BASE_URL=file:///path/to/that/folder ./ft fetch` there.
 
@@ -139,6 +145,7 @@ Remind the person that every zinc must be closed (`tmux ls` shows nothing left),
 | You see | It means | What to do |
 |---|---|---|
 | `fetch` FAIL, could not download | the server cannot reach GitHub | the file:// route in step 1 |
+| `fetch` FAIL, does not list it, and its sha256 is not the one seen on 2026-12-15 | the `.deb` is not the one that was looked at, or the release was rebuilt | report both hashes; do not install the `.deb` (skip step 5) |
 | `fetch` FAIL, sha256 is X, the release says Y | the download is damaged or changed | run it once more; if it repeats, stop and report both hashes |
 | `program` FAIL needs glibc N | the Linux program is not built for 22.04 | keep the line; carry on with steps 4 to 7 using pipx's `zinc` instead of the program |
 | `linkcheck` FAIL with 404 asked with the secret | the link answers nothing for its own secret, or the tunnel is not ready | wait 15 seconds and run it once more; then report it |

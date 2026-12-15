@@ -13,6 +13,7 @@ import re
 import shutil
 import socket
 import subprocess
+import sys
 import tarfile
 import tempfile
 import threading
@@ -24,6 +25,9 @@ from pathlib import Path
 import pytest
 
 import zinc
+
+if sys.platform == "win32":
+    pytest.skip("the kit is for a Linux server, and these tests use shell scripts, tmux and POSIX paths", allow_module_level=True)
 
 ROOT = Path(__file__).resolve().parent.parent
 KIT = ROOT / "field-test"
@@ -47,7 +51,7 @@ def box(tmp_path, monkeypatch):
     """A private FT_HOME, no dry run, and a private tmux socket (a short folder: socket paths are limited to about 100 characters)."""
     for name in ("FT_DRY_RUN", "FT_BASE_URL", "FT_LINK_HOST", "FT_FB_DEV", "FT_FB_SYS", "FT_FB_ORDER", "TMUX"):
         monkeypatch.delenv(name, raising=False)
-    sock = tempfile.mkdtemp(prefix="ft", dir="/tmp")
+    sock = tempfile.mkdtemp(prefix="ft")
     monkeypatch.setenv("FT_HOME", str(tmp_path / "zinc-beta"))
     monkeypatch.setenv("TMUX_TMPDIR", sock)
     monkeypatch.setenv("FT_RETRY_SECONDS", "0")
@@ -67,7 +71,7 @@ def saved(name):
 def fake(directory: Path, name: str, body: str) -> Path:
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / name
-    path.write_text("#!/bin/sh\n" + body + "\n")
+    path.write_text("#!/bin/sh\n" + body + "\n", encoding="utf-8")
     path.chmod(0o755)
     return path
 
@@ -90,8 +94,8 @@ def test_the_kit_is_pinned_to_the_version_it_is_for_and_to_the_files_the_release
     assert ft.VERSION == zinc.__version__, "a new version needs the kit looked at: file names, tag, and what the playbook expects"
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert f"{ft.BASE}/{ft.WHEEL}" in readme and ft.PROGRAM in readme and ft.DEB in readme
-    assert ft.DEB_PROGRAM.lstrip("/") in (ROOT / "packaging/deb/build-deb.sh").read_text()
-    assert ft.SUMS in (ROOT / "tools/report.py").read_text()
+    assert ft.DEB_PROGRAM.lstrip("/") in (ROOT / "packaging/deb/build-deb.sh").read_text(encoding="utf-8")
+    assert ft.SUMS in (ROOT / "tools/report.py").read_text(encoding="utf-8")
 
 
 # ---- what must not travel ----------------------------------------------------------------------------------------------------------------
@@ -106,6 +110,8 @@ def test_redact_removes_what_must_not_travel_and_leaves_ordinary_text_alone(monk
     assert ft.redact("/home/alexander/.config/zinc/config.json") == "~/.config/zinc/config.json"
     assert ft.redact("alexander@srv-rack-9:~$ zinc") == "<user>@<hostname>:~$ zinc"
     assert ft.redact("from 10.1.2.3 and 192.168.0.12") == "from <ip> and <ip>"
+    assert ft.redact("Maintainer: zinc contributors <someone@example.org>") == "Maintainer: zinc contributors <<email>>"
+    assert ft.redact("pipx run zinc@0.2.0b1 and a.b+c@mail.example.co.uk") == "pipx run zinc@0.2.0b1 and <email>"
     assert ft.redact("link-layer aa:bb:cc:dd:ee:ff ok") == "link-layer <mac-or-ip6> ok"
     assert ft.redact("password = hunter2\nZINC_API_KEY=abc123\ntoken: xyz") == "password = <removed>\nZINC_API_KEY=<removed>\ntoken: <removed>"
     for plain in ("listening on 127.0.0.1:8080 and 0.0.0.0", "zinc 0.2.0b1", "Python 3.10.12", "cloudflared version 2026.12.0", "at 12:34:56",
@@ -132,7 +138,7 @@ def release(folder: Path, *, skip=(), unlisted=(), tamper=()):
             (folder / name).write_bytes(body + (b"!" if name in tamper else b""))
         if name not in unlisted:
             sums.append(f"{ft.hashlib.sha256(body).hexdigest()}  {name}")
-    (folder / ft.SUMS).write_text("\n".join(sums) + "\n")
+    (folder / ft.SUMS).write_text("\n".join(sums) + "\n", encoding="utf-8")
     return folder.as_uri()
 
 
@@ -154,6 +160,26 @@ def test_a_file_that_is_changed_unlisted_or_missing_fails_the_step_and_says_whic
     assert ft.main(["fetch"]) == 1
     out = say_of(capsys)
     assert fragment in out and "RESULT fetch: FAIL" in out
+
+
+def test_a_file_the_release_does_not_list_passes_only_against_the_hash_seen_before_and_says_it_is_a_weaker_check(box, capsys, monkeypatch):
+    monkeypatch.setenv("FT_BASE_URL", release(box / "rel", unlisted=(ft.DEB,)))
+    monkeypatch.setitem(ft.OBSERVED, ft.DEB, ft.hashlib.sha256((ft.DEB + " contents").encode()).hexdigest())
+    assert ft.main(["fetch"]) == 0
+    out = say_of(capsys)
+    assert f"{ft.DEB}" in out and "NOTE: SHA256SUMS.txt does not list it" in out
+    assert f"2 file(s) match the release's SHA256SUMS.txt; {ft.DEB} was checked only against a hash seen on 2026-12-15, a weaker check" in out
+
+
+def test_a_file_the_release_does_not_list_fails_when_it_is_not_the_one_seen_before(box, capsys, monkeypatch):
+    monkeypatch.setenv("FT_BASE_URL", release(box / "rel", unlisted=(ft.DEB,), tamper=(ft.DEB,)))
+    monkeypatch.setitem(ft.OBSERVED, ft.DEB, ft.hashlib.sha256((ft.DEB + " contents").encode()).hexdigest())
+    assert ft.main(["fetch"]) == 1
+    assert "is not the one seen on 2026-12-15" in say_of(capsys)
+
+
+def test_only_the_deb_has_a_hash_seen_before_and_it_is_a_real_sha256():
+    assert set(ft.OBSERVED) == {ft.DEB} and re.fullmatch(r"[0-9a-f]{64}", ft.OBSERVED[ft.DEB])
 
 
 def test_without_the_checksum_file_nothing_is_called_checked(box, capsys, monkeypatch):
@@ -205,7 +231,7 @@ def test_in_a_dry_run_the_deb_the_removal_and_pipx_show_their_commands_and_run_n
     out = say_of(capsys)
     assert f"$ sudo apt install -y ./{ft.DEB}" in out and "$ sudo apt remove -y zinc" in out and f"pipx install --force" in out
     assert out.count("(dry run: not run)") == 3 and "dry run: nothing" in out
-    asked = machine.read_text() if machine.exists() else ""
+    asked = machine.read_text(encoding="utf-8") if machine.exists() else ""
     assert "install" not in asked and "remove" not in asked, "a dry run must not run sudo or pipx to change anything: " + asked
 
 
@@ -216,7 +242,7 @@ def test_the_deb_step_asks_apt_for_the_file_in_its_folder_and_pipx_for_the_wheel
         (home / name).write_bytes(b"x")
     ft.main(["deb"])
     ft.main(["pipx"])
-    asked = machine.read_text().splitlines()
+    asked = machine.read_text(encoding="utf-8").splitlines()
     assert f"sudo apt install -y ./{ft.DEB}" in asked
     assert f"pipx install --force {home / ft.WHEEL}" in asked
 
@@ -277,16 +303,57 @@ def tmux(*args):
     subprocess.run(["tmux", *args], check=True, stdout=subprocess.DEVNULL)
 
 
+def wait_for_screen(text, timeout=20.0):
+    """Wait until the session shows `text`: how long a shell takes to start is not something a test may guess (a busy machine is slow)."""
+    end = time.time() + timeout
+    while time.time() < end:
+        shown = subprocess.run(["tmux", "capture-pane", "-p", "-t", "zinc"], capture_output=True, text=True, encoding="utf-8").stdout
+        if text in shown:
+            return
+        time.sleep(0.05)
+    raise AssertionError(f"the session never showed {text!r}")
+
+
+def wait_for_saved(name, text, timeout=20.0):
+    """Wait until the file the tool saves holds `text` (it gives up quietly: the asserts after it say what was missing)."""
+    end = time.time() + timeout
+    path = Path(os.environ["FT_HOME"]) / name
+    while time.time() < end:
+        if path.exists() and text in path.read_text(encoding="utf-8"):
+            return
+        time.sleep(0.05)
+
+
 @needs_tmux
 def test_watch_saves_a_screen_when_it_changes_with_the_secret_taken_out(box, capsys, monkeypatch):
-    tmux("new-session", "-d", "-s", "zinc", "-x", "120", "-y", "20", f"sh -c 'echo one ● 運作 {LIVE}; sleep 1.5; echo two; sleep 30'")
-    monkeypatch.setenv("FT_WATCH_SECONDS", "3")
-    monkeypatch.setenv("FT_INTERVAL", "0.2")
+    """No test here guesses a time. The first screen is kept on show until the watcher has saved it, and then for a while longer (so it looks at it many
+    times), the screen changes only when the test says so, and the session ends when the second screen is saved so that the watcher stops."""
+    flag = box / "go"
+    tmux("new-session", "-d", "-s", "zinc", "-x", "120", "-y", "20", f"sh -c 'echo one ● 運作 {LIVE}; while [ ! -e {flag} ]; do sleep 0.05; done; echo two; sleep 60'")
+    monkeypatch.setenv("FT_WATCH_SECONDS", "90")
+    monkeypatch.setenv("FT_INTERVAL", "0.05")
+
+    def drive():
+        try:
+            wait_for_saved("watch-zinc.txt", "one")
+            time.sleep(0.6)
+            flag.write_text("go", encoding="utf-8")
+            wait_for_saved("watch-zinc.txt", "two")
+        finally:
+            tmux("kill-session", "-t", "zinc")
+
+    driver = threading.Thread(target=drive, daemon=True)
+    driver.start()
     assert ft.main(["watch", "zinc"]) == 0
+    driver.join(30)
     text = saved("watch-zinc.txt")
     assert "one ● 運作" in text and "two" in text and "<secret>" in text and SECRET not in text
-    assert text.count("=== +") == 2, "one entry for each different screen, not one for every second"
-    assert "kept 2 different screen(s)" in say_of(capsys)
+    entries = text.split("=== +")[1:]
+    assert sum("one" in e and "two" not in e for e in entries) == 1, "the first screen stayed on show for half a second: one entry, not one for every look"
+    assert sum("two" in e for e in entries) == 1
+    bodies = [e.split("===\n", 1)[1].strip() for e in entries]
+    assert all(a != b for a, b in zip(bodies, bodies[1:])), "two neighbouring entries are the same screen"
+    assert f"kept {len(entries)} different screen(s)" in say_of(capsys)
 
 
 @needs_tmux
@@ -331,7 +398,7 @@ def link_server(*, leak=False, dead=False, starting=0):
 
 def show_link(port, text="x"):
     tmux("new-session", "-d", "-s", "zinc", "-x", "120", "-y", "20", f"sh -c 'echo \"│ ● 運作 http://127.0.0.1:{port}/{SECRET} │ {text}\"; sleep 30'")
-    time.sleep(0.5)
+    wait_for_screen("運作")
 
 
 @needs_tmux
@@ -375,7 +442,7 @@ def test_linkcheck_asks_again_while_a_new_tunnel_is_not_known_yet(box, capsys, m
 @needs_tmux
 def test_linkcheck_with_no_link_on_the_screen_says_what_it_did_see_and_fails(box, capsys):
     tmux("new-session", "-d", "-s", "zinc", "-x", "120", "-y", "20", "sh -c 'echo nothing to see; echo see trycloudflare soon; sleep 30'")
-    time.sleep(0.5)
+    wait_for_screen("see trycloudflare soon")
     assert ft.main(["linkcheck", "zinc"]) == 1
     out = say_of(capsys)
     assert "no link on that screen" in out and "see trycloudflare soon" in out
@@ -412,9 +479,9 @@ def png_pixels(path: Path):
 def screen(box, monkeypatch, *, w, h, bpp, stride, data):
     sysdir = box / "sys"
     sysdir.mkdir(exist_ok=True)
-    (sysdir / "virtual_size").write_text(f"{w},{h}\n")
-    (sysdir / "bits_per_pixel").write_text(f"{bpp}\n")
-    (sysdir / "stride").write_text(f"{stride}\n")
+    (sysdir / "virtual_size").write_text(f"{w},{h}\n", encoding="utf-8")
+    (sysdir / "bits_per_pixel").write_text(f"{bpp}\n", encoding="utf-8")
+    (sysdir / "stride").write_text(f"{stride}\n", encoding="utf-8")
     (box / "fb0").write_bytes(data)
     monkeypatch.setenv("FT_FB_SYS", str(sysdir))
     monkeypatch.setenv("FT_FB_DEV", str(box / "fb0"))
@@ -456,7 +523,7 @@ def test_a_screen_that_is_all_one_colour_is_saved_but_the_person_is_told_to_doub
 
 def test_the_modes_file_gives_the_visible_size_when_the_buffer_is_bigger(box, capsys, monkeypatch):
     screen(box, monkeypatch, w=2, h=4, bpp=32, stride=8, data=bytes(range(32)))
-    (box / "sys" / "modes").write_text("U:2x2p-60\n")
+    (box / "sys" / "modes").write_text("U:2x2p-60\n", encoding="utf-8")
     assert ft.main(["shot", "m"]) == 0
     assert png_pixels(Path(os.environ["FT_HOME"]) / "shot-m.png")[:2] == (2, 2)
 
@@ -579,7 +646,7 @@ def test_the_report_to_hand_back_has_a_line_for_every_test_and_an_honest_empty_s
 
 def test_every_failure_the_script_can_print_has_a_row_telling_the_leader_what_to_do():
     table = section("If something fails")
-    for sign in ("bad interpreter", "could not download", "sha256 is", "needs glibc", "asked with the secret", "asked with no secret", "cannot read /dev/fb0",
+    for sign in ("is not the one seen on 2026-12-15", "bad interpreter", "could not download", "sha256 is", "needs glibc", "asked with the secret", "asked with no secret", "cannot read /dev/fb0",
                  "every pixel is the same colour", "stdin isn't a interactive tty!", "nothing appears when typing"):
         assert sign in table, sign
     src = (KIT / "ft").read_text(encoding="utf-8")
@@ -608,3 +675,20 @@ def test_the_mutation_runner_copies_the_kit():
     sys.path.insert(0, str(ROOT / "tools"))
     import mutate
     assert "field-test" in mutate.COPIED_DIRS
+
+
+def test_the_playbook_is_written_for_a_chat_assistant_that_cannot_run_anything():
+    flat = " ".join(PLAYBOOK.split())
+    assert "You are probably a chat assistant in a web page. **You cannot run anything, open links or see the server.**" in flat
+    assert "work from this file alone: every step you need is here" in flat
+    assert "ask for the one `RESULT` line" in flat and "Never describe output you were not given" in flat
+
+
+def test_the_playbook_tells_the_known_gap_in_the_release_checksums():
+    flat = " ".join(PLAYBOOK.split())
+    assert "its `SHA256SUMS.txt` does not list the `.deb`" in flat and "a weaker check" in flat
+
+
+def test_the_debs_own_description_does_not_carry_its_maintainers_email_into_what_is_saved(box, capsys):
+    ft.say("Maintainer: zinc contributors <someone@example.org>")
+    assert "someone@example.org" not in say_of(capsys) and "someone@example.org" not in saved("log.txt")

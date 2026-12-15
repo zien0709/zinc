@@ -14,7 +14,7 @@
     ./ft summary      print every RESULT line so far;  ./ft bundle  pack everything for sending back
 
 Everything it prints is also saved, with what must not travel removed first (see redact): the secret part of a link, the home folder, the user name,
-the host name, IP and MAC addresses, and anything that looks like key=value for a password or token. It needs only Python 3.8 or newer and the standard
+the host name, email, IP and MAC addresses, and anything that looks like key=value for a password or token. It needs only Python 3.8 or newer and the standard
 library, and it changes nothing outside ~/zinc-beta except in `pipx`, `deb` and `deb-remove`, which say so before they do it.
 FT_DRY_RUN=1 prints those commands without running them."""
 from __future__ import annotations
@@ -46,6 +46,8 @@ PROGRAM, DEB, WHEEL = "zinc-linux-x64", "zinc_0.2.0-beta.1_amd64.deb", "zinc_lin
 SUMS = "SHA256SUMS.txt"
 DEB_PROGRAM = "/usr/local/bin/zinc"       # where the .deb puts the program
 LINK_HOST = r"[A-Za-z0-9-]+\.trycloudflare\.com"
+# The release's SHA256SUMS.txt does not list the .deb (it is built after the list is written). Seen on 2026-12-15, by downloading it; not published by the release.
+OBSERVED = {DEB: "95a83ab54ffe9cf2a7f76387b99f3769b22a7f54a90ffc82b1e1fcb2959a3cf5"}
 GOOD_FOR_A_VISITOR = {200, 301, 302, 303, 307, 308}
 HELP = {
     "doctor": "is this machine ready (tools, network, framebuffer)?",
@@ -73,11 +75,12 @@ def link_host() -> str:
 
 # ---- what must not travel -------------------------------------------------------------------------------------------------------------
 def redact(text: str) -> str:
-    """Remove the secret part of a link, the home folder, the user and host name, addresses, and password-like pairs. Safe to run twice."""
+    """Remove the secret part of a link, the home folder, the user and host name, email and IP addresses, and password-like pairs. Safe to run twice."""
     def link(m):
         path = m.group(1) or ""
         return "https://<words>.trycloudflare.com" + ("/<secret>" if path.strip("/") else path)
     text = re.sub(r"https?://(?:%s)(/[^\s│┃|<>\"']*)?" % link_host(), link, text)
+    text = re.sub(r"[\w.+-]+@(?:[\w-]+\.)+[A-Za-z]{2,}", "<email>", text)      # the .deb's control file names its maintainer
     try:
         who, here, where = getpass.getuser(), socket.gethostname(), str(Path.home())
     except (KeyError, OSError):
@@ -219,7 +222,7 @@ def read_sums(path: Path) -> dict[str, str]:
 
 
 def cmd_fetch(_args: list[str]) -> int:
-    bad = 0
+    bad, weaker = 0, []
     try:
         sums = read_sums(download(SUMS))
     except (OSError, ValueError) as e:
@@ -232,7 +235,14 @@ def cmd_fetch(_args: list[str]) -> int:
             bad += 1
             continue
         got, want = sha256_of(path), sums.get(name)
-        if want is None:
+        if want is None and name in OBSERVED:
+            if got == OBSERVED[name]:
+                weaker.append(name)
+                say(f"ok   {name}  {path.stat().st_size} bytes  sha256 {got[:16]}…  NOTE: {SUMS} does not list it; it matches the hash seen on 2026-12-15 instead")
+            else:
+                say(f"FAIL {name}: {SUMS} does not list it, and its sha256 {got} is not the one seen on 2026-12-15 ({OBSERVED[name]})")
+                bad += 1
+        elif want is None:
             say(f"FAIL {name}: {SUMS} does not list it, so it cannot be checked")
             bad += 1
         elif got != want:
@@ -242,7 +252,9 @@ def cmd_fetch(_args: list[str]) -> int:
             say(f"ok   {name}  {path.stat().st_size} bytes  sha256 {got[:16]}…")
     if (home() / PROGRAM).exists():
         (home() / PROGRAM).chmod(0o755)
-    return result("fetch", bad == 0, "all three files match the release's SHA256SUMS.txt" if bad == 0 else f"{bad} file(s) not usable")
+    if bad == 0 and weaker:
+        return result("fetch", True, f"{3 - len(weaker)} file(s) match the release's {SUMS}; {', '.join(weaker)} was checked only against a hash seen on 2026-12-15, a weaker check")
+    return result("fetch", bad == 0, f"all three files match the release's {SUMS}" if bad == 0 else f"{bad} file(s) not usable")
 
 
 # ---- program, pipx, deb ---------------------------------------------------------------------------------------------------------------
