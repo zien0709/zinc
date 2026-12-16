@@ -48,6 +48,7 @@ GLIBC = ["tests/test_linux_glibc.py"]                                # the warni
 SHIFT = ["tests/test_site.py::test_the_notes_are_aimed_with_translate_and_not_with_margins",
          "tests/test_site.py::test_the_fonts_the_first_screen_is_set_in_are_preloaded_so_that_they_are_there_before_it_is_painted",
          "tests/test_site_browser.py::test_aiming_a_note_moves_it_with_translate_and_leaves_the_layout_alone"]     # the page must not jump about while it loads
+AIMED = ["tests/test_site_browser.py::test_aiming_a_note_moves_it_with_translate_and_leaves_the_layout_alone"]    # the one browser test that hands every note and arrow a known aim
 ROLES = ["tests/test_site.py::test_no_element_is_given_a_role_it_may_not_have"]                # roles that the element may take
 SITEVER = ["tests/test_site_version.py"]                           # which release is newer, pre-releases included
 WEIGHT = ["tests/test_weight.py"]                                    # what a visitor downloads to open the website, against its budget
@@ -681,6 +682,8 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ('SV6', 'docs/sim.js', 'return PRE[p[2]] > PRE[q[2]];', 'return PRE[p[2]] < PRE[q[2]];', 'alpha is newer than beta', SITEVER),
     ('CL1', 'docs/script.js', 'note.style.setProperty("--aim", left.toFixed(1) + "px");', 'note.style.marginLeft = left.toFixed(1) + "px";', 'a note is aimed with a margin again: every re-aim is a layout shift', SHIFT),
     ('CL2', 'docs/script.js', 'if (arrow) arrow.style.setProperty("--aim", (x - left - tip).toFixed(1) + "px");', 'if (arrow) arrow.style.marginLeft = (x - left - tip).toFixed(1) + "px";', 'an arrow is aimed with a margin again', SHIFT),
+    ('CL9', 'docs/style.css', '.slip-url .arrow { translate: var(--aim, 0px) 0; }', '.slip-url .arrow { translate: 0 0; }', 'the stylesheet ignores the amount the script set for an arrow, so the script aims and nothing moves', AIMED),
+    ('CL10', 'docs/style.css', '.slip-url .note { width: min(27ch, 100%); translate: var(--aim, 0px) 0; }', '.slip-url .note { width: min(27ch, 100%); translate: 0 0; }', 'the stylesheet ignores the amount the script set for a note', AIMED),
     ('CL3', 'docs/style.css', '.slip-url .note { width: min(27ch, 100%); translate: var(--aim, 0px) 0; }', '.slip-url .note { width: min(27ch, 100%); }', 'the stylesheet no longer turns the aim of a note into a translate: notes stay where they were', SHIFT),
     ('CL4', 'docs/style.css', '.slip-url .arrow { translate: var(--aim, 0px) 0; }\n', '', 'the stylesheet no longer turns the aim of an arrow into a translate', SHIFT),
     ('CL5', 'docs/index.html', '<link rel="preload" href="fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>\n', '', 'the body font is no longer preloaded: it arrives after the first paint and re-wraps the text', SHIFT),
