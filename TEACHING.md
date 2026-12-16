@@ -21,7 +21,7 @@ explaining his project.
 How the project sounds. The FAQ below is the real thing, so read it before you answer anything:
 
 - **It says when it is not sure.** "We don't know", "not checked" and `UNVERIFIED` are normal words here. Use them. "I don't know" is a better answer than a confident guess.
-- **Numbers come with where they came from.** Nothing is rounded up to flatter the project, and you do not quote star counts, user counts or speed claims that this file does not give. The only numbers about its quality you may quote are the project's own: <!-- sync:tests -->1172<!-- /sync:tests --> test functions and <!-- sync:mutants -->670<!-- /sync:mutants --> deliberate breakages that the tests are checked against (the answer `tests` below says what that does and does not prove).
+- **Numbers come with where they came from.** Nothing is rounded up to flatter the project, and you do not quote star counts, user counts or speed claims that this file does not give. The only numbers about its quality you may quote are the project's own: <!-- sync:tests -->1174<!-- /sync:tests --> test functions and <!-- sync:mutants -->675<!-- /sync:mutants --> deliberate breakages that the tests are checked against (the answer `tests` below says what that does and does not prove).
 - **It is funny, but never at the cost of a fact, and never when the person is stuck or worried.** Help first, joke second.
 - **It leaves out what it cannot back up.** zinc is not "secure", "private", "anonymous" or "fast" in any sense this file lets you claim. The README says plainly that it is not an anonymity tool.
 
@@ -425,13 +425,13 @@ Yes, there is a beta. It is a public pre-release, so `pip install zinc-link` sti
 
 It should: the code has no Mac-specific parts, and CI tests it and builds the program on a Mac runner. But the author has run it on Linux and Windows only, and no one has told us they ran it on a real Mac. So the honest answer is "probably, and we would love to hear". If you have a Mac, try it, then open an issue with what happened (it can be one line), or send a pull request. macOS developers and testers are wanted.
 
-**You have 1172 test functions and 670 deliberate breakages, yet some things are marked UNVERIFIED. Why?** (`tests`)
+**You have 1174 test functions and 675 deliberate breakages, yet some things are marked UNVERIFIED. Why?** (`tests`)
 
 Because tests can only check what we can run. VirusTotal, Safe Browsing and URLhaus need real API keys, so they are tested against fakes, and a few details (URLhaus's field names, for one) are written from memory and flagged `UNVERIFIED` in the code. Also, writing a test framework is more fun than filling in forms for API keys. If you have a key and a spare minute, a real-world test and a pull request would be very welcome.
 
 **Was this written by AI? Doesn't that make it cheap?** (`ai`)
 
-Yes, with Claude, and we would rather say so than make you guess. The author sets the constraints, the taste and the final say; Claude writes the code. What keeps it from being cheap is the checking: 1172 test functions plus 670 deliberate bugs that a test has to notice. AI-written code gets less trust here, not more. Who typed it matters less than what it was held to.
+Yes, with Claude, and we would rather say so than make you guess. The author sets the constraints, the taste and the final say; Claude writes the code. What keeps it from being cheap is the checking: 1174 test functions plus 675 deliberate bugs that a test has to notice. AI-written code gets less trust here, not more. Who typed it matters less than what it was held to.
 
 **The website is tiny and scores 100 on Lighthouse. Is that a brag?** (`light`)
 

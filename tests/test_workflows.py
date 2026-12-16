@@ -319,6 +319,60 @@ def test_the_debian_package_takes_its_version_from_the_helper_and_the_file_name_
     assert 'VERSION="${GITHUB_REF_NAME#v}"' in run and '"release/zinc_${VERSION}_amd64.deb"' in run, "the file keeps the tag's spelling"
 
 
+def publish_step_lines():
+    """The release job's step that copies the bundle and creates the draft: its script, one logical line at a time, and the steps before it."""
+    steps = [s for s in JOBS["release"]["steps"] if "run" in s]
+    publish = next(i for i, s in enumerate(steps) if "gh release create" in s["run"])
+    return logical_lines(steps[publish]["run"]), steps[:publish]
+
+
+def test_the_checksum_list_gets_the_debian_package_added_after_the_bundle_is_copied_and_before_the_release_is_uploaded():
+    """v0.2.0-beta.1 shipped a SHA256SUMS.txt that does not name its .deb: the list is written in the report job, and the package is built
+    later, in the release job. So the release job adds one line for it, and the order matters in both directions: before the copy it would be
+    overwritten by the bundle's list, after the upload it would not be published."""
+    lines, before = publish_step_lines()
+    assert any("build-deb.sh" in s["run"] for s in before), "the package is built before the step that publishes it"
+    copy = next(i for i, ln in enumerate(lines) if ln.startswith("find bundle") and "release/" in ln)
+    upload = next(i for i, ln in enumerate(lines) if ln.startswith("if gh release view"))
+    adds = [i for i, ln in enumerate(lines) if "sha256sum" in ln]
+    assert len(adds) == 1 and copy < adds[0] < upload, (copy, adds, upload)
+    line = lines[adds[0]]
+    assert "zinc_*_amd64.deb" in line and "SHA256SUMS.txt" in line
+    assert ">> SHA256SUMS.txt" in line and "> SHA256SUMS.txt" not in line.replace(">> SHA256SUMS.txt", ""), "it adds to the list, it does not replace it"
+    assert re.search(r"cd release\b", line) or "release/" not in line, "the name in the list is the file's name, with no folder in front of it"
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the step is bash on Linux, and `bash` on a Windows PC may be a different one")
+def test_that_line_really_adds_the_package_to_the_list_in_the_form_the_other_lines_have_and_with_the_right_hash(tmp_path):
+    import hashlib
+    import shutil
+    import report
+    import site_data
+    if shutil.which("bash") is None or shutil.which("sha256sum") is None:
+        pytest.skip("needs bash and sha256sum")
+    assets = tmp_path / "assets"
+    assets.mkdir()
+    (assets / "zinc-linux-x64").write_bytes(b"the program")
+    (assets / "zinc_link-0.2.0rc1-py3-none-any.whl").write_bytes(b"the wheel")
+    (tmp_path / "bundle").mkdir()
+    for f in assets.iterdir():
+        shutil.copy(f, tmp_path / "bundle" / f.name)
+    report.write_sums(assets, tmp_path / "bundle" / "SHA256SUMS.txt")                      # what the report job wrote: no .deb in it
+    (tmp_path / "bundle" / "REPORT.md").write_text("report\n", encoding="utf-8")
+    (tmp_path / "release").mkdir()
+    (tmp_path / "release" / "zinc_0.2.0-rc.1_amd64.deb").write_bytes(b"the package")      # what the step before built
+    lines, _ = publish_step_lines()
+    start = next(i for i, ln in enumerate(lines) if ln.startswith("mkdir -p release"))
+    end = next(i for i, ln in enumerate(lines) if "sha256sum" in ln)
+    r = subprocess.run(["bash", "-e", "-c", "\n".join(lines[start:end + 1])], cwd=tmp_path, capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert r.returncode == 0, r.stderr
+    text = (tmp_path / "release" / "SHA256SUMS.txt").read_text(encoding="utf-8")
+    sums = site_data.parse_sums(text)
+    assert sums["zinc_0.2.0-rc.1_amd64.deb"] == hashlib.sha256(b"the package").hexdigest()
+    assert sums["zinc-linux-x64"] == hashlib.sha256(b"the program").hexdigest() and len(sums) == 3        # the two that were there are still there
+    assert text.endswith("\n") and all(len(ln.split("  ")) == 2 for ln in text.splitlines()), text       # one "hash  name" per line, like sha256sum writes
+
+
 def test_nuitka_is_installed_at_the_exact_version_whose_flags_were_checked():
     assert f'"{build_binary.NUITKA_PIN}"' in TEXT
 
