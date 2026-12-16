@@ -10,7 +10,7 @@ from .config import config_path, load_settings_with_warnings
 from .manager import Manager
 from .options import LEVELS, help_all
 from .store import Store
-from .term import HINT_SECONDS, console_hint
+from .term import HINT_SECONDS, console_farewell, console_hint
 
 
 def main(argv=None, *, sleep=time.sleep) -> None:
@@ -46,7 +46,13 @@ def main(argv=None, *, sleep=time.sleep) -> None:
     from .tui import ZincApp
     settings, warnings = load_settings_with_warnings()
     store = Store(":memory:")   # links die with the process (tunnels do too), so no file is kept
-    ZincApp(store, Manager(store, settings=settings), settings, warnings=warnings).run()
+    try:
+        ZincApp(store, Manager(store, settings=settings), settings, warnings=warnings).run()
+    finally:        # also when it crashed: Textual draws on stderr, and a console without an alternate screen keeps the interface on show
+        farewell = console_farewell()
+        if farewell and sys.stderr.isatty():
+            sys.stderr.write(farewell)
+            sys.stderr.flush()
 
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@ from tests.test_qr_dialog import painted, shows
 from tests.test_tui import drive
 from zinc import __main__ as entry
 from zinc.qr import fit_qr, qr_size, qr_text
-from zinc.term import HINT, HINT_SECONDS, console_hint, on_linux_console
+from zinc.term import CLEAR, HINT, HINT_SECONDS, console_farewell, console_hint, on_linux_console
 from zinc.tui import QRScreen
 from zinc.view import _SPARK, _SPARK_ASCII, spark
 
@@ -43,6 +43,18 @@ def test_the_hint_is_plain_ascii_that_fits_an_80_column_screen_and_says_what_to_
     lines = HINT.splitlines()
     assert 1 <= len(lines) <= 4 and max(map(len, lines)) <= 79, [len(x) for x in lines]
     assert "fbterm" in HINT and "kmscon" not in HINT and "CJK" in HINT and "README" in HINT and "ZINC_NO_HINT" in HINT and "TERM=linux" in HINT
+    assert "the pause" in HINT, "the screen holds still for a few seconds: say that ZINC_NO_HINT=1 ends that too"
+
+
+def test_the_hint_stays_long_enough_to_read_and_both_readmes_say_how_long():
+    """It was 2 seconds, which nobody could read (it took a screen recording). The number is the one the READMEs promise, in both languages."""
+    assert HINT_SECONDS >= 5, "four lines of English for a person looking at a screen that is about to go blank"
+    said = []
+    for name, pattern in (("README.md", r"waits (\d+) seconds"), ("README.zh-Hant.md", r"等 (\d+) 秒")):
+        found = re.findall(pattern, _console_section(name))
+        assert len(found) == 1, f"{name} must say once how long the hint stays"
+        said.append(int(found[0]))
+    assert said == [int(HINT_SECONDS)] * 2, (said, HINT_SECONDS)
 
 
 class Screen(io.StringIO):
@@ -58,7 +70,7 @@ class Screen(io.StringIO):
         return self.tty
 
 
-def run_main(monkeypatch, term, *, tty, hide=False):
+def run_main(monkeypatch, term, *, tty, hide=False, crash=False):
     """Call main() with a fake interface, returning what happened in which order."""
     log: list = []
     slept: list = []
@@ -70,6 +82,8 @@ def run_main(monkeypatch, term, *, tty, hide=False):
 
         def run(self):
             log.append("run")
+            if crash:
+                raise RuntimeError("the interface crashed")
 
     import zinc.tui
     monkeypatch.setattr(zinc.tui, "ZincApp", FakeApp)
@@ -78,25 +92,56 @@ def run_main(monkeypatch, term, *, tty, hide=False):
     monkeypatch.delenv("ZINC_NO_HINT", raising=False)
     if hide:
         monkeypatch.setenv("ZINC_NO_HINT", "1")
-    entry.main([], sleep=slept.append)
+    try:
+        entry.main([], sleep=slept.append)
+    except RuntimeError:
+        assert crash, "only the crash this helper asks for may get out"
+        log.append("crashed")
     return log, slept, err.getvalue()
 
 
 def test_main_prints_the_hint_before_the_interface_starts_and_waits_a_moment_when_somebody_is_looking(monkeypatch):
     log, slept, text = run_main(monkeypatch, "linux", tty=True)
-    assert text == HINT and log[0] == "hint" and log.index("app") > log.index("hint")
+    assert text == HINT + CLEAR and log[0] == "hint" and log.index("app") > log.index("hint")
     assert slept == [HINT_SECONDS]
+
+
+def test_leaving_zinc_on_the_kernel_console_clears_the_screen_because_the_console_cannot_put_it_back(monkeypatch):
+    """Every other terminal puts back what was on screen before zinc started; the kernel console has no alternate screen, so zinc's interface
+    stayed on the screen after it ended and scrolled away only after many Enter presses (reported from a real server)."""
+    log, slept, text = run_main(monkeypatch, "linux", tty=True)
+    assert log == ["hint", "app", "run", "hint"], "the clear comes after the interface has ended, and is one more write to the screen"
+    assert text.endswith(CLEAR)
+
+
+def test_the_screen_is_cleared_even_when_the_interface_crashed_and_the_crash_is_still_reported(monkeypatch):
+    log, slept, text = run_main(monkeypatch, "linux", tty=True, crash=True, hide=True)
+    assert log == ["app", "run", "hint", "crashed"], "the clear is written before the crash gets out, and the crash does get out"
+    assert text == CLEAR, "a crash must not leave the interface on the console"
+
+
+def test_the_clear_sequence_is_plain_ascii_that_resets_clears_and_homes_and_only_the_kernel_console_gets_it():
+    assert CLEAR.isascii() and "\x1b[0m" in CLEAR and "\x1b[2J" in CLEAR and CLEAR.endswith("\x1b[H")
+    assert console_farewell({"TERM": "linux"}) == CLEAR
+    assert console_farewell({"TERM": "linux", "ZINC_NO_HINT": "1"}) == CLEAR, "turning the hint off does not leave the interface on the screen"
+    for other in ("xterm-256color", "screen", "tmux-256color", "fbterm", "dumb", ""):
+        assert console_farewell({"TERM": other}) is None, other
+    assert console_farewell({}) is None
 
 
 def test_main_does_not_wait_when_nobody_is_looking(monkeypatch):
     log, slept, text = run_main(monkeypatch, "linux", tty=False)
-    assert text == HINT and slept == [], "stderr is a file or a pipe: a pause would only slow a script down"
+    assert text == HINT and slept == [], "stderr is a file or a pipe: a pause (or an escape sequence) would only get in a script's way"
 
 
-@pytest.mark.parametrize("term, hide", [("xterm-256color", False), ("linux", True)])
-def test_main_says_nothing_elsewhere_or_when_told_not_to(monkeypatch, term, hide):
-    log, slept, text = run_main(monkeypatch, term, tty=True, hide=hide)
+def test_main_says_nothing_on_other_terminals(monkeypatch):
+    log, slept, text = run_main(monkeypatch, "xterm-256color", tty=True)
     assert text == "" and slept == [] and log == ["app", "run"]
+
+
+def test_when_the_hint_is_turned_off_there_is_no_message_and_no_wait_but_the_screen_is_still_cleared_at_the_end(monkeypatch):
+    log, slept, text = run_main(monkeypatch, "linux", tty=True, hide=True)
+    assert text == CLEAR and slept == [] and log == ["app", "run", "hint"]
 
 
 # ---- characters the console has -----------------------------------------------------------------------------------------------------
@@ -190,7 +235,7 @@ def test_the_qr_dialog_on_a_screen_that_is_too_small_gives_its_size_in_ascii_too
 needs_pty = pytest.mark.skipif(sys.platform == "win32", reason="no pseudo-terminals on Windows")
 
 
-def run_in_pty(term, extra=None, seconds=7.0):
+def run_in_pty(term, extra=None, seconds=HINT_SECONDS + 7.0):
     """Start `python -m zinc` as if on a console named `term`, answer the terminal queries, and return what it wrote."""
     import fcntl
     import pty
@@ -227,7 +272,17 @@ def run_in_pty(term, extra=None, seconds=7.0):
             break
     try:
         os.write(fd, b"\x11")                           # ctrl+q
-        time.sleep(0.3)
+        leaving = time.time() + 2.0                     # and read what zinc writes on its way out
+        while time.time() < leaving:
+            ready, _, _ = select.select([fd], [], [], 0.1)
+            if ready:
+                try:
+                    chunk = os.read(fd, 65536)
+                except OSError:                         # the program has ended and the pty is closed
+                    break
+                if not chunk:
+                    break
+                buf += chunk
         os.kill(pid, signal.SIGKILL)
         os.waitpid(pid, 0)
     except OSError:
@@ -259,6 +314,7 @@ def test_on_the_kernel_console_the_real_program_says_so_in_ascii_first_and_only_
     kinds = colour_kinds(out)
     assert kinds["16"] > 0, "the program drew nothing, so this proves nothing"
     assert kinds["truecolor"] == 0 and kinds["256"] == 0, dict(kinds)
+    assert out.endswith(CLEAR), f"zinc must clear the screen as the last thing it does: {out[-60:]!r}"
 
 
 @needs_pty
@@ -266,6 +322,7 @@ def test_on_a_modern_terminal_the_same_program_prints_no_hint_and_does_use_rich_
     """The control for the test above: it shows that the colour check CAN see 24-bit colour when the terminal has it."""
     out = run_in_pty("xterm-256color", {"COLORTERM": "truecolor"})
     assert "kernel console" not in out and out.lstrip("\r\n").startswith("\x1b")
+    assert CLEAR not in out, "a terminal that has an alternate screen puts the screen back by itself"
     assert colour_kinds(out)["truecolor"] > 0, dict(colour_kinds(out))
 
 
@@ -295,6 +352,13 @@ def test_readme_gives_the_fbterm_recipe_the_tester_found_and_not_the_one_that_do
     assert never_remote in section, "fbterm cannot be started over SSH or inside tmux"
     assert "apt install kmscon" not in section, "kmscon is not packaged on Ubuntu 22.04"
     assert "UNVERIFIED" in section, "nobody has confirmed zinc's Chinese inside fbterm"
+
+
+@pytest.mark.parametrize("name, says", [("README.md", "When you leave zinc it clears the screen"), ("README.zh-Hant.md", "離開 zinc 時會把畫面清掉")])
+def test_both_readmes_say_that_leaving_zinc_clears_the_console_and_that_a_real_console_has_not_been_seen(name, says):
+    bullets = [b for b in _console_section(name).split("\n- ") if says in b]
+    assert len(bullets) == 1, f"{name} must say it once"
+    assert "UNVERIFIED" in bullets[0], "only a pseudo-terminal has been checked"
 
 
 def test_the_hint_and_both_readmes_name_the_same_fix():

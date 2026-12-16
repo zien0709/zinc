@@ -1,0 +1,37 @@
+{
+  "id": "console-hint-longer",
+  "title": "On the Linux console the hint stays 6 seconds, not 2, and says that ZINC_NO_HINT=1 ends the wait too",
+  "kind": "fix",
+  "why": "On the kernel console zinc prints four lines of English and then waits before its full-screen interface takes over. The wait was 2 seconds. The person following the Ubuntu 22.04 guide could not read it in that time, and it was only read at all by playing back a screen recording. The wait is now 6 seconds (four lines of English, read by someone whose screen is about to go mostly blank), the last line of the hint says that ZINC_NO_HINT=1 hides the message and the pause, and both READMEs promise the same number as the code.",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "The wait before the interface starts on the Linux console is at least 5 seconds, it is the number in both READMEs (6, in English and in Chinese), and it still only happens when someone is looking at the screen.",
+      "tests": [
+        "tests/test_linux_console.py::test_the_hint_stays_long_enough_to_read_and_both_readmes_say_how_long",
+        "tests/test_linux_console.py::test_main_prints_the_hint_before_the_interface_starts_and_waits_a_moment_when_somebody_is_looking",
+        "tests/test_linux_console.py::test_main_does_not_wait_when_nobody_is_looking"
+      ],
+      "mutants": [
+        "TH1",
+        "TH3",
+        "TH4"
+      ]
+    },
+    {
+      "id": "c2",
+      "text": "The hint tells the reader that ZINC_NO_HINT=1 hides the pause as well as the message, and still fits an 80-column screen in plain ASCII.",
+      "tests": [
+        "tests/test_linux_console.py::test_the_hint_is_plain_ascii_that_fits_an_80_column_screen_and_says_what_to_do"
+      ],
+      "mutants": [
+        "TH2"
+      ]
+    }
+  ],
+  "limits": [
+    "6 seconds is a judgement: long enough for a slow reader of English, short enough not to annoy. Nobody has timed real readers; it can be changed in one place (HINT_SECONDS in zinc/term.py) and the two READMEs.",
+    "The wait happens on every start on the kernel console while the hint is on. Anyone who does not want it sets ZINC_NO_HINT=1, or runs zinc inside fbterm, where TERM is not linux and there is no hint at all.",
+    "The wait cannot be cut short with a key: it is a plain sleep, and Ctrl+C during it ends zinc."
+  ]
+}

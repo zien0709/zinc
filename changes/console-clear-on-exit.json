@@ -1,0 +1,47 @@
+{
+  "id": "console-clear-on-exit",
+  "title": "Leaving zinc on the Linux console clears the screen, which that console cannot do for itself",
+  "kind": "fix",
+  "why": "Every other terminal gives a full-screen program an alternate screen and puts back what was there before when the program ends. The Linux kernel console has none, so after zinc ended its interface stayed on the screen and only scrolled away after many Enter presses (reported by the person testing on a real server). On TERM=linux, when stderr is a terminal (the stream Textual draws on), zinc now writes a reset, a clear and a cursor-home as the last thing it does, also when the interface crashed (the crash is still reported, after the clear). Turning the hint off does not turn this off: it is not a message.",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "On TERM=linux, when stderr is a terminal, the screen is cleared as the last write when the interface ends, and also when it crashed (the crash still gets out); it is not written on any other terminal, nor when stderr is a file or a pipe, and ZINC_NO_HINT=1 does not stop it. In a pseudo-terminal the real program ends with the clear sequence after Ctrl+Q on TERM=linux and writes none on a modern terminal.",
+      "tests": [
+        "tests/test_linux_console.py::test_leaving_zinc_on_the_kernel_console_clears_the_screen_because_the_console_cannot_put_it_back",
+        "tests/test_linux_console.py::test_the_screen_is_cleared_even_when_the_interface_crashed_and_the_crash_is_still_reported",
+        "tests/test_linux_console.py::test_the_clear_sequence_is_plain_ascii_that_resets_clears_and_homes_and_only_the_kernel_console_gets_it",
+        "tests/test_linux_console.py::test_when_the_hint_is_turned_off_there_is_no_message_and_no_wait_but_the_screen_is_still_cleared_at_the_end",
+        "tests/test_linux_console.py::test_main_says_nothing_on_other_terminals",
+        "tests/test_linux_console.py::test_main_does_not_wait_when_nobody_is_looking",
+        "tests/test_linux_console.py::test_on_the_kernel_console_the_real_program_says_so_in_ascii_first_and_only_uses_colours_the_console_has",
+        "tests/test_linux_console.py::test_on_a_modern_terminal_the_same_program_prints_no_hint_and_does_use_rich_colour"
+      ],
+      "mutants": [
+        "TX1",
+        "TX2",
+        "TX3",
+        "TX4",
+        "TX5",
+        "TX6",
+        "TX9"
+      ]
+    },
+    {
+      "id": "c2",
+      "text": "Both READMEs say once that leaving zinc clears the console screen, and that this is UNVERIFIED on a real console.",
+      "tests": [
+        "tests/test_linux_console.py::test_both_readmes_say_that_leaving_zinc_clears_the_console_and_that_a_real_console_has_not_been_seen"
+      ],
+      "mutants": [
+        "TX7",
+        "TX8"
+      ]
+    }
+  ],
+  "limits": [
+    "UNVERIFIED on a real console: the tests show that the right escape sequence is written last, in a pseudo-terminal; nobody has watched a real kernel console (or fbterm, where TERM is not linux and nothing is written) do it.",
+    "Only the visible screen is cleared. What already scrolled off the top (Shift+PageUp) is still there.",
+    "A zinc that is killed (SIGKILL, power cut) cannot clear anything; typing clear or pressing Ctrl+L does it by hand."
+  ]
+}

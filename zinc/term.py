@@ -14,13 +14,20 @@ HINT = (
     "zinc: this is the Linux kernel console (TERM=linux). It cannot draw Chinese,\n"
     "      so most of the screen will be blank. To read it, run zinc inside fbterm\n"
     "      with a CJK font (README, \"Linux server console\").\n"
-    "      ZINC_NO_HINT=1 hides this.\n"
+    "      ZINC_NO_HINT=1 hides this message and the pause.\n"
 )
-HINT_SECONDS = 2.0           # long enough to read four lines before the full-screen interface takes over
+CLEAR = "\x1b[0m\x1b[2J\x1b[H"   # put the colours back, clear the screen, cursor to the top left: what the console needs when zinc ends
+HINT_SECONDS = 6.0           # four lines of English, read by someone looking at a screen that is about to go blank: 2 seconds was too short (it took a screen recording to read it)
 
 
 def on_linux_console(env: Optional[Mapping[str, str]] = None) -> bool:
     return (os.environ if env is None else env).get("TERM", "") == "linux"
+
+
+def console_farewell(env: Optional[Mapping[str, str]] = None) -> Optional[str]:
+    """What to write when zinc ends, or None. Every other terminal puts back what was on the screen before zinc (the alternate screen);
+    the kernel console has none, so without this the interface stays on the screen and only scrolls away after many Enter presses."""
+    return CLEAR if on_linux_console(env) else None
 
 
 def console_hint(env: Optional[Mapping[str, str]] = None) -> Optional[str]:
