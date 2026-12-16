@@ -8,7 +8,8 @@
 A mutant that SURVIVES (all tests still pass) means a behaviour nobody is checking. Each run happens in a
 throw-away copy of the project, so the real files are never touched.
 A mutant whose tests need a real browser or node reports SKIPPED where there is none (nothing could be checked: it counts
-as neither caught nor missed).
+as neither caught nor missed). So does a mutant that only a test of another system can catch (NOT_ON_WINDOWS): where that
+test is skipped, running the mutant would show a "survivor" that the Linux run has already caught.
 """
 from __future__ import annotations
 
@@ -18,6 +19,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -49,6 +51,7 @@ SHIFT = ["tests/test_site.py::test_the_notes_are_aimed_with_translate_and_not_wi
          "tests/test_site.py::test_the_fonts_the_first_screen_is_set_in_are_preloaded_so_that_they_are_there_before_it_is_painted",
          "tests/test_site_browser.py::test_aiming_a_note_moves_it_with_translate_and_leaves_the_layout_alone"]     # the page must not jump about while it loads
 AIMED = ["tests/test_site_browser.py::test_aiming_a_note_moves_it_with_translate_and_leaves_the_layout_alone"]    # the one browser test that hands every note and arrow a known aim
+RUNNER = ["tests/test_tools.py", "-k", "test_runner_"]                                        # the runner itself: a copy that will not go away, one mutant that blows up, tests Windows skips
 ROLES = ["tests/test_site.py::test_no_element_is_given_a_role_it_may_not_have"]                # roles that the element may take
 SITEVER = ["tests/test_site_version.py"]                           # which release is newer, pre-releases included
 WEIGHT = ["tests/test_weight.py"]                                    # what a visitor downloads to open the website, against its budget
@@ -536,6 +539,18 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ('TX7', 'README.md', 'When you leave zinc it clears the screen.', 'When you leave zinc it leaves the screen alone.', 'the English README says the opposite', ["tests/test_linux_console.py", "-k", "not real_program and not modern_terminal"]),
     ('TX8', 'README.zh-Hant.md', '離開 zinc 時會把畫面清掉', '離開 zinc 時不會動畫面', 'the Chinese README says the opposite', ["tests/test_linux_console.py", "-k", "not real_program and not modern_terminal"]),
     ('TX9', 'zinc/__main__.py', '    finally:        # also when it crashed', '    except KeyboardInterrupt:\n        raise\n    else:        # also when it crashed', 'the screen is only cleared after a clean exit, a crash leaves the interface on the console', ["tests/test_linux_console.py", "-k", "not real_program and not modern_terminal"]),
+    ("MR1", "tools/mutate.py", "    for attempt in range(tries):\n", "    for attempt in range(1):\n", "a folder that Windows holds for a moment is tried only once, and the run goes back to dying on it", RUNNER),
+    ("MR2", "tools/mutate.py", "                sleep(pause)\n", "                pass\n", "the tries to delete a copy follow each other with no wait, so a program that is still closing has no time to let go", RUNNER),
+    ("MR3", "tools/mutate.py", "        except FileNotFoundError:\n            return True\n", "        except FileNotFoundError:\n            return False\n", "a copy that is already gone is reported as one that could not be deleted", RUNNER),
+    ("MR4", "tools/mutate.py", "        except OSError:\n            if attempt + 1 < tries:\n", "        except FileNotFoundError:\n            if attempt + 1 < tries:\n", "the refusal of Windows (WinError 32) is no longer caught, and it stops the whole run again", RUNNER),
+    ("MR5", "tools/mutate.py", "            if attempt + 1 < tries:\n", "            if True:\n", "the runner waits once more after the last try, for nothing", RUNNER),
+    ("MR6", "tools/mutate.py", "\n    except Exception as e:      # noqa: BLE001", "\n    except KeyError as e:      # noqa: BLE001", "one mutant that blows up (a full disk) is no longer its own BROKEN result", RUNNER),
+    ("MR7", "tools/mutate.py", "pool.map(run_one_safely, items):\n", "pool.map(run_one, items):\n", "the run does not use the safe wrapper, so one exception ends it and throws away what came after", RUNNER),
+    ("MR8", "tools/mutate.py", "        if not remove_tree(work):\n", "        if False:\n", "a copy that could not be deleted is left behind without a word", RUNNER),
+    ("MR9", "tools/mutate.py", "    if sys.platform == \"win32\" and (mid in NOT_ON_WINDOWS", "    if (mid in NOT_ON_WINDOWS", "the mutants for Windows are skipped on every system", RUNNER),
+    ("MR10", "tools/mutate.py", "or not_run_on_windows(tests)):\n        return mid, \"SKIPPED\"", "):\n        return mid, \"SKIPPED\"", "the field-test kit mutants are run on Windows, where their tests skip themselves", RUNNER),
+    ("MR11", "tools/mutate.py", "    return bool(paths) and all(p in WINDOWS_SKIPPED_FILES for p in paths)\n", "    return all(p in WINDOWS_SKIPPED_FILES for p in paths)\n", "a mutant that names no test file at all counts as one Windows skips", RUNNER),
+    ("MR12", "tools/mutate.py", "    return bool(paths) and all(p in WINDOWS_SKIPPED_FILES for p in paths)\n", "    return bool(paths) and any(p in WINDOWS_SKIPPED_FILES for p in paths)\n", "a mutant that has one more test file than the kit is skipped on Windows too, and loses its other catch", RUNNER),
     ("CF1", "README.md", "-n \"WenQuanYi Micro Hei\" -s 14", "-n \"WenQuanYi Micro Hei\" -s 18", "the README tells people the font size that was too big", ["tests/test_linux_console.py", "-k", "readme"]),
     ("CF2", "README.zh-Hant.md", "sudo usermod -aG video", "sudo usermod -aG audio", "the Chinese README names the wrong group, so fbterm cannot open the screen", ["tests/test_linux_console.py", "-k", "readme"]),
     ("CF3", "README.md", "never over SSH or inside tmux", "over SSH and inside tmux too", "the README says fbterm starts over SSH too", ["tests/test_linux_console.py", "-k", "readme"]),
@@ -784,14 +799,52 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
 COPIED_DIRS = ("tools", "packaging", ".github", "docs", "changes", "field-test", "guides")                       # what each mutant's throw-away copy gets besides zinc/ and tests/
 COPIED_FILES = ("pyproject.toml", "README.md", "README.zh-Hant.md", "CONTRIBUTING.md", "AGENTS.md", "SECURITY.md", "TEACHING.md", "LICENSE")
 
+WINDOWS_SKIPPED_FILES = ("tests/test_field_test.py",)       # test files that skip themselves whole on Windows (the field-test kit is for a Linux server)
+NOT_ON_WINDOWS: dict[str, str] = {                          # mutant id -> why Windows cannot catch it: only a test that is skipped there does (see run_one)
+    # Found by running every mutant whose tests sit in a file with a Windows-only skip, with those tests left out (the way Windows runs them).
+    "W4": "only test_a_cloudflared_that_ignores_sigterm_is_killed catches it, and that is skipped on Windows (terminate() is already a hard kill there)",
+    "J12": "only the smoke tests that start the program in a pseudo-terminal catch it, and those are skipped on Windows (no pty)",
+    "J13": "only the smoke tests that start the program in a pseudo-terminal catch it, and those are skipped on Windows (no pty)",
+    "J15": "only the live-check test with a shell-script stand-in for cloudflared catches it, and that is skipped on Windows",
+}
+
+
+def not_run_on_windows(tests) -> bool:
+    """True when every test file a mutant is judged by is one that Windows skips whole: running it there could only say "SKIPPED"."""
+    paths = [t.split("::")[0] for t in tests if t.startswith("tests/")]
+    return bool(paths) and all(p in WINDOWS_SKIPPED_FILES for p in paths)
+
+
+
+REMOVE_PAUSE = 1.0           # seconds between two tries to delete a throw-away copy
+
+
+def remove_tree(path, tries: int = 5, pause: float | None = None, sleep=time.sleep) -> bool:
+    """Delete a throw-away copy and say whether it is gone. It never raises: one folder that cannot be deleted must not stop the other
+    six hundred mutants. Windows refuses (WinError 32) while anything still has the folder or a file in it open, such as a stand-in
+    program a failed test left running, and lets go a moment later, so wait and try again before giving up."""
+    pause = REMOVE_PAUSE if pause is None else pause
+    for attempt in range(tries):
+        try:
+            shutil.rmtree(path)
+            return True
+        except FileNotFoundError:
+            return True
+        except OSError:
+            if attempt + 1 < tries:
+                sleep(pause)
+    return not Path(path).exists()
+
 
 def run_one(item) -> tuple[str, str, str]:
     mid, rel, old, new, what, tests = item
     src = (ROOT / rel).read_text(encoding="utf-8")
     if src.count(old) != 1:
         return mid, "BROKEN", f"pattern found {src.count(old)} times in {rel}"
-    with tempfile.TemporaryDirectory(prefix=f"mut-{mid}-") as tmp:
-        work = Path(tmp)
+    if sys.platform == "win32" and (mid in NOT_ON_WINDOWS or not_run_on_windows(tests)):
+        return mid, "SKIPPED", NOT_ON_WINDOWS.get(mid, "its tests are skipped on Windows")
+    work = Path(tempfile.mkdtemp(prefix=f"mut-{mid}-"))
+    try:
         shutil.copytree(ROOT / "zinc", work / "zinc", ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(ROOT / "tests", work / "tests", ignore=shutil.ignore_patterns("__pycache__"))
         for extra in COPIED_DIRS:
@@ -817,6 +870,18 @@ def run_one(item) -> tuple[str, str, str]:
             return mid, "SURVIVED", what
         first = next((ln for ln in out.splitlines() if ln.startswith("FAILED") or ln.startswith("ERROR")), "failed")
         return mid, "killed", first[:110]
+    finally:
+        if not remove_tree(work):
+            print(f"note: {work} could not be deleted (something still has it open); delete it by hand", file=sys.stderr, flush=True)
+
+
+def run_one_safely(item) -> tuple[str, str, str]:
+    """run_one, but whatever goes wrong with this one mutant (a full disk, a folder that cannot be copied) is its own BROKEN result:
+    pool.map would otherwise raise it in the middle of the run and throw away every result that came after."""
+    try:
+        return run_one(item)
+    except Exception as e:      # noqa: BLE001 - the point is to catch everything this one mutant can do
+        return item[0], "BROKEN", f"the runner failed on this one: {type(e).__name__}: {e}"[:200]
 
 
 USAGE = """usage: python tools/mutate.py [ID ...] [--report FILE] [--list]
@@ -857,14 +922,14 @@ def main(argv: list[str]) -> int:
     results, bad = [], 0
     jobs = max(1, int(os.environ.get("MUTATE_JOBS", "2")))
     with cf.ThreadPoolExecutor(max_workers=jobs) as pool:
-        for mid, status, info in pool.map(run_one, items):
+        for mid, status, info in pool.map(run_one_safely, items):
             print(f"{mid:4} {status:9} {info}", flush=True)
             results.append({"id": mid, "status": status, "info": info, "file": meta[mid][0], "bug": meta[mid][1]})
             bad += status in ("SURVIVED", "BROKEN")
     skipped = sum(r["status"] == "SKIPPED" for r in results)
     ran = len(items) - skipped
     print(f"\n{ran - bad}/{ran} mutants caught" + ("" if not bad else f"  ·  {bad} need attention")
-          + ("" if not skipped else f"  ·  {skipped} not run (they need a browser or node)"))
+          + ("" if not skipped else f"  ·  {skipped} not run here (they need a browser, node or another system)"))
     if report:
         report.parent.mkdir(parents=True, exist_ok=True)
         report.write_text(json.dumps({"total": ran, "caught": ran - bad, "needs_attention": bad, "skipped": skipped,

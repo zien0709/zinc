@@ -6,6 +6,7 @@ import os
 import stat
 import subprocess
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -623,6 +624,125 @@ def test_a_run_that_skipped_some_mutants_says_how_many_and_does_not_count_them_a
     assert (data["total"], data["caught"], data["skipped"], data["needs_attention"]) == (1, 1, 1, 0)   # ... and not a catch either
     assert "1/1 mutants caught" in capsys.readouterr().out
     assert {r["id"]: r["status"] for r in data["results"]} == {"T1": "killed", "T2": "SKIPPED"}
+
+
+# ---------- the runner on Windows: a folder that will not go away, one mutant that blows up, and tests that Windows skips ----------
+class _Rmtree:
+    """A stand-in for shutil.rmtree that fails the first `fail` times with what Windows says while something still has a file open."""
+
+    def __init__(self, fail, error=None):
+        self.fail, self.calls, self.error = fail, 0, error or PermissionError(13, "The process cannot access the file because it is being used by another process")
+
+    def __call__(self, path, *args, **kwargs):
+        self.calls += 1
+        if self.calls <= self.fail:
+            raise self.error
+
+
+def test_runner_retries_a_folder_that_windows_will_not_let_go_of_and_waits_between_tries(tmp_path):
+    """A full Windows run died at mutant W5 with PermissionError WinError 32 while deleting its copy, and the other 600 results were lost."""
+    rmtree, naps = _Rmtree(fail=2), []
+    shutil_stub = type("S", (), {"rmtree": staticmethod(rmtree)})
+    saved, mutate.shutil = mutate.shutil, shutil_stub
+    try:
+        assert mutate.remove_tree(tmp_path / "copy", tries=5, pause=0.25, sleep=naps.append) is True
+    finally:
+        mutate.shutil = saved
+    assert rmtree.calls == 3 and naps == [0.25, 0.25]            # it let go on the third try, after waiting twice
+
+
+def test_runner_gives_up_on_a_folder_that_never_goes_away_without_raising_and_says_it_is_still_there(tmp_path):
+    stuck = tmp_path / "copy"
+    stuck.mkdir()
+    rmtree, naps = _Rmtree(fail=99), []
+    saved, mutate.shutil = mutate.shutil, type("S", (), {"rmtree": staticmethod(rmtree)})
+    try:
+        assert mutate.remove_tree(stuck, tries=4, pause=0, sleep=naps.append) is False
+    finally:
+        mutate.shutil = saved
+    assert rmtree.calls == 4 and len(naps) == 3                  # four tries, three waits: none after the last
+    assert stuck.exists()
+
+
+def test_runner_treats_a_folder_that_is_already_gone_as_deleted_and_does_not_wait(tmp_path):
+    rmtree, naps = _Rmtree(fail=1, error=FileNotFoundError(2, "gone")), []
+    saved, mutate.shutil = mutate.shutil, type("S", (), {"rmtree": staticmethod(rmtree)})
+    try:
+        assert mutate.remove_tree(tmp_path / "copy", sleep=naps.append) is True
+    finally:
+        mutate.shutil = saved
+    assert rmtree.calls == 1 and naps == []
+
+
+def test_runner_keeps_the_verdict_when_the_copy_cannot_be_deleted_and_tells_you_where_it_is(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(mutate, "ROOT", mini_project(tmp_path))
+    monkeypatch.setattr(mutate, "REMOVE_PAUSE", 0)
+    scratch = tmp_path / "scratch"                                              # the copies go here, so that nothing else's is ever touched
+    scratch.mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", str(scratch))
+    rmtree = _Rmtree(fail=10 ** 6)
+    monkeypatch.setattr(mutate, "shutil", type("S", (), {"rmtree": staticmethod(rmtree), "copytree": staticmethod(mutate.shutil.copytree),
+                                                          "copy2": staticmethod(mutate.shutil.copy2),
+                                                          "ignore_patterns": staticmethod(mutate.shutil.ignore_patterns)}))
+    got = mutate.run_one(("T1", "zinc/a.py", "X = 1", "X = 2", "x is wrong", ["tests/test_checks.py"]))
+    assert got[1] == "killed" and "test_checks.py::test_x" in got[2]          # the verdict is still the test's
+    err = capsys.readouterr().err
+    (left,) = list(scratch.glob("mut-T1-*"))                                    # it really is still there, and the note names exactly it
+    assert str(left) in err and "could not be deleted" in err, err
+
+
+def test_runner_one_mutant_that_blows_up_is_its_own_broken_result_and_the_run_goes_on(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(mutate, "ROOT", mini_project(tmp_path))
+    monkeypatch.setattr(mutate, "M", [("T1", "zinc/a.py", "X = 1", "X = 2", "x is wrong", ["tests/test_checks.py"]),
+                                     ("T2", "zinc/a.py", "X = 1", "X = 3", "x is wrong again", ["tests/test_checks.py"])])
+    real = mutate.run_one
+
+    def run_one(item):
+        if item[0] == "T1":
+            raise OSError(28, "No space left on device")
+        return real(item)
+    monkeypatch.setattr(mutate, "run_one", run_one)
+    out_file = tmp_path / "out" / "mutation.json"
+    assert mutate.main(["--report", str(out_file)]) == 1                    # T1 needs attention ...
+    results = {r["id"]: r for r in json.loads(out_file.read_text(encoding="utf-8"))["results"]}
+    assert results["T1"]["status"] == "BROKEN" and "No space left" in results["T1"]["info"] and "OSError" in results["T1"]["info"]
+    assert results["T2"]["status"] == "killed"                               # ... and T2 still ran
+    assert "1/2 mutants caught" in capsys.readouterr().out
+
+
+def test_runner_on_windows_a_mutant_that_only_a_test_skipped_there_can_catch_is_skipped_and_never_started(tmp_path, monkeypatch):
+    monkeypatch.setattr(mutate, "ROOT", mini_project(tmp_path))
+    monkeypatch.setattr(mutate, "NOT_ON_WINDOWS", {"T1": "its only catch is a test that needs a POSIX signal"})
+    asked = _fake_pytest_child(monkeypatch, 1, stdout="FAILED tests/test_checks.py::test_x - assert 2 == 1\n1 failed in 0.01s\n")
+    row = ("T1", "zinc/a.py", "X = 1", "X = 2", "x is wrong", ["tests/test_checks.py"])
+    monkeypatch.setattr(mutate.sys, "platform", "win32")
+    assert mutate.run_one(row) == ("T1", "SKIPPED", "its only catch is a test that needs a POSIX signal")
+    assert asked == []                                                        # nothing was run: it would only have shown a survivor that the Linux run has caught
+    other = mutate.run_one(("T3", "zinc/a.py", "X = 1", "X = 4", "x is wrong", ["tests/test_checks.py"]))
+    assert other[1] == "killed" and len(asked) == 1                           # a mutant not on the list is run as usual on Windows
+    monkeypatch.setattr(mutate.sys, "platform", "linux")
+    assert mutate.run_one(row)[1] == "killed" and len(asked) == 2             # and on Linux the same mutant runs
+
+
+def test_runner_on_windows_the_field_test_kit_mutants_are_skipped_but_not_a_mutant_that_has_another_test_too(tmp_path, monkeypatch):
+    monkeypatch.setattr(mutate, "ROOT", mini_project(tmp_path))
+    asked = _fake_pytest_child(monkeypatch, 1, stdout="FAILED tests/test_checks.py::test_x - assert 2 == 1\n1 failed in 0.01s\n")
+    monkeypatch.setattr(mutate.sys, "platform", "win32")
+    kit = mutate.run_one(("T1", "zinc/a.py", "X = 1", "X = 2", "the kit breaks", ["tests/test_field_test.py", "-k", "something"]))
+    assert kit[1] == "SKIPPED" and "Windows" in kit[2] and asked == []
+    both = mutate.run_one(("T2", "zinc/a.py", "X = 1", "X = 2", "x is wrong", ["tests/test_field_test.py", "tests/test_checks.py"]))
+    assert both[1] == "killed" and len(asked) == 1                            # the other test file can still catch it on Windows
+    assert mutate.not_run_on_windows(["-k", "anything"]) is False             # no test file named: nothing to say about it
+    assert mutate.not_run_on_windows(["tests/test_field_test.py::test_a", "tests/test_field_test.py::test_b"]) is True
+
+
+def test_runner_the_windows_lists_name_real_mutants_and_files_that_really_skip_there():
+    ids = {m[0] for m in mutate.M}
+    assert set(mutate.NOT_ON_WINDOWS) <= ids, sorted(set(mutate.NOT_ON_WINDOWS) - ids)
+    assert all(reason.strip() for reason in mutate.NOT_ON_WINDOWS.values())
+    for name in mutate.WINDOWS_SKIPPED_FILES:
+        text = (ROOT / name).read_text(encoding="utf-8")
+        assert 'sys.platform == "win32"' in text and "allow_module_level=True" in text, f"{name} does not skip itself on Windows"
 
 
 def test_the_report_says_when_some_mutants_needed_a_browser_and_were_not_run(tmp_path):

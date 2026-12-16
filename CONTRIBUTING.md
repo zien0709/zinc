@@ -151,8 +151,9 @@ python tools/mutate.py S4 K1         # run only these (put your own id here)
 Set `MUTATE_JOBS=4` to run four at a time.
 
 `killed` means a test noticed. `SURVIVED` means a behaviour nobody checks: strengthen the test, not the mutant. `BROKEN` means the
-text to replace no longer matches the code. `SKIPPED` means its tests need a browser or node and there is none here: nothing was
-checked, so install them (below) and run it again. Run `python tools/sync_docs.py` afterwards: the mutant count on the site is counted
+text to replace no longer matches the code. `SKIPPED` means nothing was checked here: its tests need a browser or node and there is
+none, or (on Windows) only a test that Windows skips could catch it, such as one that needs a pseudo-terminal. Install them (below)
+and run it again, or run it on Linux. Run `python tools/sync_docs.py` afterwards: the mutant count on the site is counted
 from this file.
 
 ### 6. Commit
