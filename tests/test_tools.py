@@ -737,15 +737,35 @@ def test_runner_emit_replaces_what_the_stream_cannot_encode_and_prints_the_rest_
     assert raw.getvalue().decode("ascii").splitlines() == ["caf? ? ok", "plain"]
 
 
-def test_runner_asks_the_child_pytest_for_utf8_so_chinese_in_a_test_name_reads_back_whole(tmp_path, monkeypatch):
-    """The other half of the O2 crash: even where the console is fine, the child must not write in the console's own code page."""
+def test_runner_reads_a_child_that_writes_the_console_code_page_without_stopping(tmp_path, monkeypatch):
+    """The other half of the O2 crash: a Windows child pytest writes cp950 into the pipe, the runner reads UTF-8, and Chinese in the name of a
+    failing test does not decode. That must come out as a replacement character in the result, not as an exception that ends the run."""
     root = mini_project(tmp_path)
     (root / "tests" / "test_words.py").write_text("from zinc.a import X\n\n\ndef test_\u4e2d\u6587_x():\n    assert X == 1\n", encoding="utf-8")
     monkeypatch.setattr(mutate, "ROOT", root)
     monkeypatch.setenv("PYTHONIOENCODING", "cp950")                                   # what a Windows console gives the programs started from it
-    assert mutate.child_env()["PYTHONIOENCODING"] == "utf-8"
     mid, status, info = mutate.run_one(("T1", "zinc/a.py", "X = 1", "X = 2", "x is wrong", ["tests/test_words.py"]))
-    assert status == "killed" and "test_\u4e2d\u6587_x" in info and "\ufffd" not in info, info
+    assert (mid, status) == ("T1", "killed") and "FAILED tests/test_words.py::test_" in info, (status, info)
+    assert "\u4e2d" not in info, "the child did write cp950: this test is not about a child that happens to write UTF-8"
+
+
+def test_runner_judges_a_mutant_in_the_environment_it_runs_in_and_changes_none_of_it(tmp_path, monkeypatch):
+    """The first fix for the O2 crash told the child pytest to write UTF-8. That also made the setdefault of the same variable in
+    tests/conftest.py a no-op, so mutant EN11 (which spoils that line) survived, on every system. A mutant is judged exactly the way the suite runs."""
+    root = mini_project(tmp_path)
+    seen = tmp_path / "seen.txt"
+    (root / "tests" / "test_probe.py").write_text(
+        "import os\nimport pathlib\n\nfrom zinc.a import X\n\n\ndef test_probe():\n"
+        "    pathlib.Path(os.environ['PROBE_FILE']).write_text(repr(os.environ.get('PYTHONIOENCODING')), encoding='utf-8')\n    assert X == 1\n", encoding="utf-8")
+    monkeypatch.setattr(mutate, "ROOT", root)
+    monkeypatch.setenv("PROBE_FILE", str(seen))
+    row = ("T1", "zinc/a.py", "X = 1", "X = 2", "x is wrong", ["tests/test_probe.py"])
+    monkeypatch.delenv("PYTHONIOENCODING", raising=False)
+    assert mutate.run_one(row)[1] == "killed"
+    assert seen.read_text(encoding="utf-8") == "None", "the variable was not there, and the runner put one in"
+    monkeypatch.setenv("PYTHONIOENCODING", "cp950")
+    assert mutate.run_one(row)[1] == "killed"
+    assert seen.read_text(encoding="utf-8") == "'cp950'", "the variable was there, and the runner changed it"
 
 
 def test_runner_on_windows_a_mutant_that_only_a_test_skipped_there_can_catch_is_skipped_and_never_started(tmp_path, monkeypatch):

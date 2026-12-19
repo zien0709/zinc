@@ -553,8 +553,8 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ("MR10", "tools/mutate.py", "or not_run_on_windows(tests)):\n        return mid, \"SKIPPED\"", "):\n        return mid, \"SKIPPED\"", "the field-test kit mutants are run on Windows, where their tests skip themselves", RUNNER),
     ("MR11", "tools/mutate.py", "    return bool(paths) and all(p in WINDOWS_SKIPPED_FILES for p in paths)\n", "    return all(p in WINDOWS_SKIPPED_FILES for p in paths)\n", "a mutant that names no test file at all counts as one Windows skips", RUNNER),
     ("MR12", "tools/mutate.py", "    return bool(paths) and all(p in WINDOWS_SKIPPED_FILES for p in paths)\n", "    return bool(paths) and any(p in WINDOWS_SKIPPED_FILES for p in paths)\n", "a mutant that has one more test file than the kit is skipped on Windows too, and loses its other catch", RUNNER),
-    ("MR13", "tools/mutate.py", "    return {**os.environ, \"PYTHONIOENCODING\": \"utf-8\"}\n", "    return {**os.environ}\n", "the child pytest writes in the console's own code page again, and Chinese in a failing test's name reads back as U+FFFD", RUNNER),
-    ("MR14", "tools/mutate.py", "errors=\"replace\", env=child_env())", "errors=\"replace\")", "the child pytest is started without the UTF-8 setting, though the function that makes it exists", RUNNER),
+    ("MR13", "tools/mutate.py", "timeout=240, encoding=\"utf-8\", errors=\"replace\")", "timeout=240, encoding=\"utf-8\", errors=\"replace\", env={**os.environ, \"PYTHONIOENCODING\": \"utf-8\"})", "the child pytest is told to write UTF-8 again, which also turns the setdefault of that variable in tests/conftest.py into a no-op (EN11 survives)", RUNNER),
+    ("MR14", "tools/mutate.py", "timeout=240, encoding=\"utf-8\", errors=\"replace\")", "timeout=240, encoding=\"utf-8\", errors=\"strict\")", "a child that writes in the console's code page, Chinese and all, ends the run with UnicodeDecodeError instead of being read with a ? where it cannot be", RUNNER),
     ("MR15", "tools/mutate.py", "    except UnicodeEncodeError:\n        enc =", "    except ZeroDivisionError:\n        enc =", "a character the console cannot show ends the whole run again (O2 on Windows)", RUNNER),
     ("MR16", "tools/mutate.py", ".encode(enc, \"replace\").decode(enc)", ".encode(enc, \"ignore\").decode(enc)", "the character the console cannot show disappears without a trace instead of showing a ?", RUNNER),
     ("MR17", "tools/mutate.py", "            emit(f\"{mid:4} {status:9} {info}\")\n", "            print(f\"{mid:4} {status:9} {info}\", flush=True)\n", "the results are printed with plain print() again, and one bad character in one of them ends the run", RUNNER),
@@ -853,12 +853,6 @@ def remove_tree(path, tries: int = 5, pause: float | None = None, sleep=time.sle
     return not Path(path).exists()
 
 
-def child_env() -> dict:
-    """The environment of the pytest a mutant is judged by: ours, but with its output in UTF-8, which is how run_one reads it. A Windows console
-    makes the child write cp950, and the Chinese in the name of a failing test then read back as U+FFFD."""
-    return {**os.environ, "PYTHONIOENCODING": "utf-8"}
-
-
 def emit(line: str, file=None) -> None:
     """print() that cannot end the run: a console that cannot show a character (cp950 and U+FFFD, which stopped a full Windows run at O2)
     shows a ? in its place."""
@@ -889,8 +883,11 @@ def run_one(item) -> tuple[str, str, str]:
                 shutil.copy2(ROOT / extra, work / extra)
         (work / rel).write_text(src.replace(old, new), encoding="utf-8")
         try:
+            # The child gets our environment as it is: a mutant is judged exactly the way the suite runs. (Telling it to write UTF-8, to keep a Windows
+            # console's code page out of what we read, also switched off the setdefault of that very variable in tests/conftest.py: EN11 survived.)
+            # errors="replace" is what keeps a cp950 child from stopping the run; emit() is what keeps the console from doing it.
             r = subprocess.run([sys.executable, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", *tests],
-                               cwd=work, capture_output=True, text=True, timeout=240, encoding="utf-8", errors="replace", env=child_env())
+                               cwd=work, capture_output=True, text=True, timeout=240, encoding="utf-8", errors="replace")
         except subprocess.TimeoutExpired:
             return mid, "killed", "timeout (a hang counts as caught)"
         out = r.stdout + r.stderr

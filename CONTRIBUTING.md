@@ -153,8 +153,9 @@ Set `MUTATE_JOBS=4` to run four at a time.
 `killed` means a test noticed. `SURVIVED` means a behaviour nobody checks: strengthen the test, not the mutant. `BROKEN` means the
 text to replace no longer matches the code. `SKIPPED` means nothing was checked here: its tests need a browser or node and there is
 none, or (on Windows) only a test that Windows skips could catch it, such as one that needs a pseudo-terminal. Install them (below)
-and run it again, or run it on Linux. Run `python tools/sync_docs.py` afterwards: the mutant count on the site is counted
-from this file.
+and run it again, or run it on Linux. The runner starts every mutant's tests with your environment as it is, so a variable you set
+yourself (`PYTHONIOENCODING`, `PYTHONUTF8`) can hide a mutant that spoils the line which sets it (EN11 does): unset it for a full run.
+Run `python tools/sync_docs.py` afterwards: the mutant count on the site is counted from this file.
 
 ### 6. Commit
 
