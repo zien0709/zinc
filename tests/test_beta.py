@@ -103,8 +103,10 @@ def test_the_documents_say_how_to_get_this_version_and_name_what_the_build_plan_
 
 def test_the_same_documents_are_wrong_for_the_next_beta_and_for_the_release_that_follows():
     """The check has teeth only if it fails when the version moves on and the documents do not."""
-    _, readmes, faq = real()
-    for later in ("0.2.0b2", "0.2.0rc1"):
+    version, readmes, faq = real()
+    found = re.fullmatch(r"(.*?(?:a|b|rc))(\d+)", version)
+    assert found, f"{version} is not a pre-release: this check ends the day the beta paragraph is removed"
+    for later in (f"{found[1]}{int(found[2]) + 1}", "9.9.9rc1"):               # the next one of the same kind, and a version that is not this one at all
         said = problems(later, readmes, faq)
         assert any("pipx install" in s for s in said), f"{later}: the old address went unnoticed: {said}"
     said = problems("0.2.0", readmes, faq)
