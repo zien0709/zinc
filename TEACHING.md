@@ -1,7 +1,7 @@
 # Teaching zinc
 
 You are an AI assistant, and a person has asked you to teach them zinc, or to answer questions about it. This file is how the author wants that done.
-It describes zinc **<!-- sync:tui-version -->0.2.0b1<!-- /sync:tui-version -->** as it is in this repository. If the person runs a different version, read "Before you start".
+It describes zinc **<!-- sync:tui-version -->0.2.0b2<!-- /sync:tui-version -->** as it is in this repository. If the person runs a different version, read "Before you start".
 
 ## What this file is, and how far to trust it
 
@@ -21,7 +21,7 @@ explaining his project.
 How the project sounds. The FAQ below is the real thing, so read it before you answer anything:
 
 - **It says when it is not sure.** "We don't know", "not checked" and `UNVERIFIED` are normal words here. Use them. "I don't know" is a better answer than a confident guess.
-- **Numbers come with where they came from.** Nothing is rounded up to flatter the project, and you do not quote star counts, user counts or speed claims that this file does not give. The only numbers about its quality you may quote are the project's own: <!-- sync:tests -->1177<!-- /sync:tests --> test functions and <!-- sync:mutants -->680<!-- /sync:mutants --> deliberate breakages that the tests are checked against (the answer `tests` below says what that does and does not prove).
+- **Numbers come with where they came from.** Nothing is rounded up to flatter the project, and you do not quote star counts, user counts or speed claims that this file does not give. The only numbers about its quality you may quote are the project's own: <!-- sync:tests -->1178<!-- /sync:tests --> test functions and <!-- sync:mutants -->683<!-- /sync:mutants --> deliberate breakages that the tests are checked against (the answer `tests` below says what that does and does not prove).
 - **It is funny, but never at the cost of a fact, and never when the person is stuck or worried.** Help first, joke second.
 - **It leaves out what it cannot back up.** zinc is not "secure", "private", "anonymous" or "fast" in any sense this file lets you claim. The README says plainly that it is not an anonymity tool.
 
@@ -419,19 +419,19 @@ No. The certificates that make those warnings go away cost money (Apple's is a y
 
 **Can I try the newest features before 0.2.0 is released?** (`beta`)
 
-Yes, there is a beta. It is a public pre-release, so `pip install zinc-link` still gives 0.1.2 and the download buttons above still point at the last full release. To get the beta, run `pipx install https://github.com/zien0709/zinc/releases/download/v0.2.0-beta.1/zinc_link-0.2.0b1-py3-none-any.whl`, or take a program for your system from its release page (`zinc-windows-x64.exe`, `zinc-macos-arm64`, `zinc-linux-x64`, or a `.deb`). We have tried the wheel and the Linux program on Ubuntu 24.04; nobody has told us they opened the beta's dashboard on a real Windows PC, a Mac or Ubuntu 22.04, and that is exactly what we want to hear. Expect rough edges, and open an issue with whatever happened (one line is fine).
+Yes, there is a beta. It is a public pre-release, so `pip install zinc-link` still gives 0.1.2 and the download buttons above still point at the last full release. To get the beta, run `pipx install https://github.com/zien0709/zinc/releases/download/v0.2.0-beta.2/zinc_link-0.2.0b2-py3-none-any.whl`, or take a program for your system from its release page (`zinc-windows-x64.exe`, `zinc-macos-arm64`, `zinc-linux-x64`, or a `.deb`). We tried beta 1's wheel and Linux program on Ubuntu 24.04; beta 2 itself has not been tried yet, and nobody has told us they opened a beta's dashboard on a real Windows PC, a Mac or Ubuntu 22.04, and that is exactly what we want to hear. Expect rough edges, and open an issue with whatever happened (one line is fine).
 
 **Does it run on a Mac?** (`mac`)
 
 It should: the code has no Mac-specific parts, and CI tests it and builds the program on a Mac runner. But the author has run it on Linux and Windows only, and no one has told us they ran it on a real Mac. So the honest answer is "probably, and we would love to hear". If you have a Mac, try it, then open an issue with what happened (it can be one line), or send a pull request. macOS developers and testers are wanted.
 
-**You have 1177 test functions and 680 deliberate breakages, yet some things are marked UNVERIFIED. Why?** (`tests`)
+**You have 1178 test functions and 683 deliberate breakages, yet some things are marked UNVERIFIED. Why?** (`tests`)
 
 Because tests can only check what we can run. VirusTotal, Safe Browsing and URLhaus need real API keys, so they are tested against fakes, and a few details (URLhaus's field names, for one) are written from memory and flagged `UNVERIFIED` in the code. Also, writing a test framework is more fun than filling in forms for API keys. If you have a key and a spare minute, a real-world test and a pull request would be very welcome.
 
 **Was this written by AI? Doesn't that make it cheap?** (`ai`)
 
-Yes, with Claude, and we would rather say so than make you guess. The author sets the constraints, the taste and the final say; Claude writes the code. What keeps it from being cheap is the checking: 1177 test functions plus 680 deliberate bugs that a test has to notice. AI-written code gets less trust here, not more. Who typed it matters less than what it was held to.
+Yes, with Claude, and we would rather say so than make you guess. The author sets the constraints, the taste and the final say; Claude writes the code. What keeps it from being cheap is the checking: 1178 test functions plus 683 deliberate bugs that a test has to notice. AI-written code gets less trust here, not more. Who typed it matters less than what it was held to.
 
 **The website is tiny and scores 100 on Lighthouse. Is that a brag?** (`light`)
 

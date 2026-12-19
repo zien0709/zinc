@@ -71,17 +71,18 @@ what the person's `zinc` will mean later. Say what you see in one line (system, 
 Make the SSH window wide: at least 120 columns. A narrower window can cut the link off the screen and `./ft linkcheck` then cannot find it.
 
 ### Step 1 💻 Fetch the beta
-`./ft fetch`. It downloads three files from the release `v0.2.0-beta.1`: the program `zinc-linux-x64`, the package `zinc_0.2.0-beta.1_amd64.deb`
-and the wheel `zinc_link-0.2.0b1-py3-none-any.whl` (for pipx), and checks each against the release's own `SHA256SUMS.txt`. A file the list does not
-name counts as failed, never as passed. Pass: `RESULT fetch: PASS`. `zinc --version` on the beta prints `zinc 0.2.0b1`.
-**Known gap in this release:** its `SHA256SUMS.txt` does not list the `.deb` (the package is built after the list is written). `./ft fetch` then checks the
-`.deb` against a hash that was seen once, on 2026-12-15, and says so in a NOTE; that is a weaker check. Put that in the report; it still counts as PASS.
+`./ft fetch`. It downloads three files from the release `v0.2.0-beta.2`: the program `zinc-linux-x64`, the package `zinc_0.2.0-beta.2_amd64.deb`
+and the wheel `zinc_link-0.2.0b2-py3-none-any.whl` (for pipx), and checks each against the release's own `SHA256SUMS.txt`. A file the list does not
+name counts as failed, never as passed. Pass: `RESULT fetch: PASS`. `zinc --version` on the beta prints `zinc 0.2.0b2`.
+**Since beta 2 the release's `SHA256SUMS.txt` should list the `.deb` too** (beta 1's list did not; a line was added to the release job, which is **UNVERIFIED** until a
+release is built with it). If `./ft fetch` says `FAIL` for the `.deb` with `does not list it`, the package cannot be checked: put the sha256 it printed in the report, skip
+step 5 (do not install the `.deb`), and go on with the other steps.
 If the server cannot reach GitHub: on the second computer download the three files and `SHA256SUMS.txt` from the release page into one folder, `scp`
 that folder to the server, then `FT_BASE_URL=file:///path/to/that/folder ./ft fetch` there.
 
 ### Step 2 💻 T1: does the Linux program start here?
 `./ft program`. It prints the system's glibc, runs the program with `--version`, `--config-path` and `--help-settings basic`.
-- Pass: `RESULT program: PASS prints zinc 0.2.0b1`. The first run takes a few seconds (a one-file program unpacks itself).
+- Pass: `RESULT program: PASS prints zinc 0.2.0b2`. The first run takes a few seconds (a one-file program unpacks itself).
 - `FAIL needs glibc N`: **this is the result that matters most.** The program still needs a newer glibc than 22.04 has. Keep the exact RESULT line.
   Everything else in the test can still go on; T1 is finished with a failure.
 
@@ -145,6 +146,7 @@ Remind the person that every zinc must be closed (`tmux ls` shows nothing left),
 | You see | It means | What to do |
 |---|---|---|
 | `fetch` FAIL, could not download | the server cannot reach GitHub | the file:// route in step 1 |
+| `fetch` FAIL, does not list it, so it cannot be checked | the release's `SHA256SUMS.txt` lacks the `.deb` (the fix is UNVERIFIED) | report the sha256 it printed; skip step 5; the other steps do not need the `.deb` |
 | `fetch` FAIL, does not list it, and its sha256 is not the one seen on 2026-12-15 | the `.deb` is not the one that was looked at, or the release was rebuilt | report both hashes; do not install the `.deb` (skip step 5) |
 | `fetch` FAIL, sha256 is X, the release says Y | the download is damaged or changed | run it once more; if it repeats, stop and report both hashes |
 | `program` FAIL needs glibc N | the Linux program is not built for 22.04 | keep the line; carry on with steps 4 to 7 using pipx's `zinc` instead of the program |
@@ -168,7 +170,7 @@ Fill this in, and add the `ft-results-*.tar.gz` if the person wants to send it. 
 a host name or an address; the `./ft` output has none, and the person's own words should not either.
 
 ```text
-zinc field test, Ubuntu 22.04 Server, zinc 0.2.0b1, <date>, one tester
+zinc field test, Ubuntu 22.04 Server, zinc 0.2.0b2, <date>, one tester
 T1 Linux program      : PASS | FAIL | not run     <the RESULT line>
 T2 pipx + form cursor : PASS | FAIL | not run     cursor in the first box without Tab: program yes | no, pipx build yes | no
      hint on the bare console says: <their words>

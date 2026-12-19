@@ -178,8 +178,21 @@ def test_a_file_the_release_does_not_list_fails_when_it_is_not_the_one_seen_befo
     assert "is not the one seen on 2026-12-15" in say_of(capsys)
 
 
-def test_only_the_deb_has_a_hash_seen_before_and_it_is_a_real_sha256():
-    assert set(ft.OBSERVED) == {ft.DEB} and re.fullmatch(r"[0-9a-f]{64}", ft.OBSERVED[ft.DEB])
+def test_a_deb_the_release_does_not_list_fails_and_prints_its_hash_so_the_tester_can_put_it_in_the_report(box, capsys, monkeypatch):
+    """The playbook tells the tester to copy that hash into the report and to skip the .deb step, so the line has to carry it."""
+    monkeypatch.setenv("FT_BASE_URL", release(box / "rel", unlisted=(ft.DEB,)))
+    assert ft.main(["fetch"]) == 1
+    out = say_of(capsys)
+    want = ft.hashlib.sha256((ft.DEB + " contents").encode()).hexdigest()
+    assert f"FAIL {ft.DEB}: SHA256SUMS.txt does not list it, so it cannot be checked (its sha256 is {want})" in out
+    assert "RESULT fetch: FAIL" in out and "1 file(s) not usable" in out
+
+
+def test_nothing_is_trusted_on_sight_but_what_is_there_is_only_the_deb_with_a_real_sha256():
+    """Beta 1's .deb had no line in SHA256SUMS.txt, so its hash was taken from one download. Beta 2's list is meant to name it: the list is empty again,
+    and whoever fills it later must do it for the .deb only, with a real hash."""
+    assert set(ft.OBSERVED) <= {ft.DEB} and all(re.fullmatch(r"[0-9a-f]{64}", h) for h in ft.OBSERVED.values())
+    assert ft.OBSERVED == {}, "a hash seen once is a weaker check than the release's own list: do not add one without saying so in the playbook"
 
 
 def test_without_the_checksum_file_nothing_is_called_checked(box, capsys, monkeypatch):
@@ -192,10 +205,10 @@ def test_without_the_checksum_file_nothing_is_called_checked(box, capsys, monkey
 
 # ---- program ---------------------------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("body,ok,fragment", [
-    ('[ "$1" = "--version" ] && echo "zinc 0.2.0b1"; exit 0', True, "prints zinc 0.2.0b1"),
+    (f'[ "$1" = "--version" ] && echo "zinc {ft.VERSION}"; exit 0', True, f"prints zinc {ft.VERSION}"),
     ("cat <<'EOF'\n./zinc: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.42' not found (required by ./zinc)\nEOF\nexit 1", False, "needs glibc 2.42"),
-    ('echo "zinc 0.1.2"; exit 0', False, "did not print zinc 0.2.0b1"),
-    ('echo "zinc 0.2.0b1"; exit 1', False, "did not print zinc 0.2.0b1 (exit 1)"),
+    ('echo "zinc 0.1.2"; exit 0', False, f"did not print zinc {ft.VERSION}"),
+    (f'echo "zinc {ft.VERSION}"; exit 1', False, f"did not print zinc {ft.VERSION} (exit 1)"),
 ])
 def test_the_program_step_passes_only_on_the_right_version_and_names_a_glibc_that_is_too_old(box, capsys, body, ok, fragment):
     fake(Path(os.environ["FT_HOME"]), ft.PROGRAM, body)
@@ -253,7 +266,7 @@ def test_the_pipx_step_passes_only_if_the_installed_program_prints_the_beta_vers
     (home / ft.WHEEL).write_bytes(b"x")
     fake(box / "home" / ".local" / "bin", "zinc", 'echo "zinc 0.1.2"')
     assert ft.main(["pipx"]) == 1
-    fake(box / "home" / ".local" / "bin", "zinc", 'echo "zinc 0.2.0b1"')
+    fake(box / "home" / ".local" / "bin", "zinc", f'echo "zinc {ft.VERSION}"')
     assert ft.main(["pipx"]) == 0
     assert "RESULT pipx: PASS" in say_of(capsys)
 
@@ -287,13 +300,13 @@ def test_doctor_counts_a_site_that_cannot_be_reached_as_a_problem(box, capsys, m
 
 
 def test_the_report_has_the_facts_a_reader_needs_lists_every_zinc_on_the_path_and_keeps_the_person_out_of_it(box, capsys, monkeypatch):
-    fake(box / "bin", "zinc", 'echo "zinc 0.2.0b1"')
+    fake(box / "bin", "zinc", f'echo "zinc {ft.VERSION}"')
     monkeypatch.setenv("PATH", f"{box / 'bin'}{os.pathsep}{os.environ['PATH']}")
     assert ft.main(["report", "before beta"]) == 0
     text = saved("report-before-beta.txt")
     for key in ("system:", "kernel:", "glibc:", "python3:", "pipx:", "cloudflared:", "fbterm package:", "TERM:", "groups:", "/dev/fb0:", "fb size:", "Chinese fonts:"):
         assert key in text, key
-    assert "zinc 0.2.0b1" in text and str(box / "bin" / "zinc").replace(str(Path.home()), "~") in text or "bin/zinc" in text
+    assert f"zinc {ft.VERSION}" in text and str(box / "bin" / "zinc").replace(str(Path.home()), "~") in text or "bin/zinc" in text
     assert socket.gethostname() not in text or len(socket.gethostname()) < 2
     assert str(Path.home()) not in text.replace("~", "")
 
@@ -684,9 +697,11 @@ def test_the_playbook_is_written_for_a_chat_assistant_that_cannot_run_anything()
     assert "ask for the one `RESULT` line" in flat and "Never describe output you were not given" in flat
 
 
-def test_the_playbook_tells_the_known_gap_in_the_release_checksums():
+def test_the_playbook_says_the_release_checksums_should_name_the_deb_now_and_what_to_do_when_they_do_not():
     flat = " ".join(PLAYBOOK.split())
-    assert "its `SHA256SUMS.txt` does not list the `.deb`" in flat and "a weaker check" in flat
+    assert "should list the `.deb` too" in flat and "**UNVERIFIED** until a release is built with it" in flat
+    assert "skip step 5 (do not install the `.deb`)" in flat and "does not list it, so it cannot be checked" in flat
+    assert ft.TAG in flat and ft.DEB in flat and ft.WHEEL in flat and f"zinc {ft.VERSION}" in flat, "the playbook names the files and the version the kit is pinned to"
 
 
 def test_the_debs_own_description_does_not_carry_its_maintainers_email_into_what_is_saved(box, capsys):

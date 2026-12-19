@@ -40,16 +40,16 @@ gets a plain 404, exactly as if nothing lived there.
 
 You need **Python <!-- sync:python-floor -->3.10<!-- /sync:python-floor --> or newer** and **cloudflared**.
 
-### Try the beta first (0.2.0 beta 1)
+### Try the beta first (0.2.0 beta 2)
 
-The newest features are in a beta that is not on PyPI (`pip install zinc-link` still gives 0.1.2). It is a pre-release: expect rough edges, and please tell us what breaks. Tried: the wheel installs from the address below and prints `zinc 0.2.0b1`, and the Linux program opens its dashboard on Ubuntu 24.04. Not yet: nobody has told us they opened the beta's dashboard by hand on Windows or macOS, which is what we most want to hear.
+The newest features are in a beta that is not on PyPI (`pip install zinc-link` still gives 0.1.2). It is a pre-release: expect rough edges, and please tell us what breaks. Tried, on beta 1: the wheel installs and prints its version, and the Linux program opens its dashboard on Ubuntu 24.04. Not yet: beta 2 itself has not been tried by anyone, and nobody has told us they opened a beta's dashboard by hand on Windows or macOS, which is what we most want to hear.
 
 ```bash
-pipx install https://github.com/zien0709/zinc/releases/download/v0.2.0-beta.1/zinc_link-0.2.0b1-py3-none-any.whl
-zinc --version                 # zinc 0.2.0b1
+pipx install https://github.com/zien0709/zinc/releases/download/v0.2.0-beta.2/zinc_link-0.2.0b2-py3-none-any.whl
+zinc --version                 # zinc 0.2.0b2
 ```
 
-No Python? Take a program from [the beta's release page](../../releases/tag/v0.2.0-beta.1): `zinc-windows-x64.exe`, `zinc-macos-arm64` or `zinc-linux-x64`, or `zinc_0.2.0-beta.1_amd64.deb` on Debian/Ubuntu. Leave the `zinc-nuitka-*` files for later: they are experimental. The Linux program is built on Ubuntu 22.04, so it needs glibc 2.35 or newer.
+No Python? Take a program from [the beta's release page](../../releases/tag/v0.2.0-beta.2): `zinc-windows-x64.exe`, `zinc-macos-arm64` or `zinc-linux-x64`, or `zinc_0.2.0-beta.2_amd64.deb` on Debian/Ubuntu. Leave the `zinc-nuitka-*` files for later: they are experimental. The Linux program is built on Ubuntu 22.04, so it needs glibc 2.35 or newer.
 
 ### Option 1: pip (PyPI)
 
@@ -234,8 +234,8 @@ fine; hundreds is untested.
 
 | | Status |
 |---|---|
-| Linux, Python <!-- sync:pythons-slash -->3.10 / 3.11 / 3.12 / 3.13<!-- /sync:pythons-slash --> | The whole automated suite (<!-- sync:tests -->1177<!-- /sync:tests --> test functions, mutation-checked) passes on each. Also passes on the declared minimum dependency versions (<!-- sync:deps-min -->aiohttp 3.14.4, Textual 4.0.0, Rich 13.9.4, segno 1.6.1<!-- /sync:deps-min -->) on <!-- sync:python-floor-job -->3.13<!-- /sync:python-floor-job -->. |
-| Windows, macOS | Pure-Python code, no OS-specific calls except the config path and file permissions. The author has run zinc, and the full test suite, by hand on a Windows PC. **No one has reported running it on a Mac yet, so macOS developers and testers are wanted:** try it and tell us what happened, or send a pull request. The CI is set up to run the test suite (<!-- sync:tests -->1177<!-- /sync:tests --> test functions) on windows-latest (Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->) and macos-latest (Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->) on every tag release, and to build and smoke-test each platform's own binary. |
+| Linux, Python <!-- sync:pythons-slash -->3.10 / 3.11 / 3.12 / 3.13<!-- /sync:pythons-slash --> | The whole automated suite (<!-- sync:tests -->1178<!-- /sync:tests --> test functions, mutation-checked) passes on each. Also passes on the declared minimum dependency versions (<!-- sync:deps-min -->aiohttp 3.14.4, Textual 4.0.0, Rich 13.9.4, segno 1.6.1<!-- /sync:deps-min -->) on <!-- sync:python-floor-job -->3.13<!-- /sync:python-floor-job -->. |
+| Windows, macOS | Pure-Python code, no OS-specific calls except the config path and file permissions. The author has run zinc, and the full test suite, by hand on a Windows PC. **No one has reported running it on a Mac yet, so macOS developers and testers are wanted:** try it and tell us what happened, or send a pull request. The CI is set up to run the test suite (<!-- sync:tests -->1178<!-- /sync:tests --> test functions) on windows-latest (Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->) and macos-latest (Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->) on every tag release, and to build and smoke-test each platform's own binary. |
 | Real `cloudflared` | The tunnel handling is tested against a faithful fake. By hand, the author has confirmed that real quick tunnels do pass the visitor's country (`CF-IPCountry`). Not checked against the real thing: the Protected Quick Tunnels recipe above, and hundreds of tunnels at once. |
 | VirusTotal / Safe Browsing / URLhaus | Tested against fakes. URLhaus's endpoint and field names are from memory and flagged `UNVERIFIED` in the code. |
 | Locale rule table (google / youtube / microsoft / wikipedia / apple) | From memory, marked `UNVERIFIED_RULES`; the target's own `hreflang` is always tried first. |
@@ -376,13 +376,13 @@ The list above, the one on the [website](https://zien0709.github.io/zinc/#can) a
 
 ```bash
 pip install -e ".[dev]"
-pytest -q                       # <!-- sync:tests -->1177<!-- /sync:tests --> test functions
+pytest -q                       # <!-- sync:tests -->1178<!-- /sync:tests --> test functions
 pytest -q -n 2 --dist loadscope # the same on two workers (pytest-xdist): about twice as fast on two cores
 python tools/mutate.py          # break the code on purpose, one change at a time; every mutant must be caught
 python tools/mutate.py --list
 ```
 
-`tools/mutate.py` applies <!-- sync:mutants -->680<!-- /sync:mutants --> small deliberate bugs (an off-by-one here, a missing escape there, a loosened workflow
+`tools/mutate.py` applies <!-- sync:mutants -->683<!-- /sync:mutants --> small deliberate bugs (an off-by-one here, a missing escape there, a loosened workflow
 gate) in throw-away copies and requires the tests to fail for each one. A "SURVIVED" line means a behaviour nobody was checking.
 
 ## Responsible use
@@ -398,7 +398,7 @@ zinc is for sharing your own work with people you know: a prototype, a file, a p
 
 zinc was built with Claude. The author set the constraints (free, no account, self-hostable, nothing the browser has to trust), the taste and the final say; Claude wrote the code.
 
-What makes that believable is the checking, not anyone's word: <!-- sync:tests -->1177<!-- /sync:tests --> test functions, plus <!-- sync:mutants -->680<!-- /sync:mutants --> deliberate bugs that `tools/mutate.py` plants one at a time to see whether a test notices. A mutant that survives means a weak test, so each one is either fixed with a better test or removed with a comment saying why it changes nothing. AI-written code gets less trust here, not more: whatever we could not run is labelled `UNVERIFIED` instead of assumed.
+What makes that believable is the checking, not anyone's word: <!-- sync:tests -->1178<!-- /sync:tests --> test functions, plus <!-- sync:mutants -->683<!-- /sync:mutants --> deliberate bugs that `tools/mutate.py` plants one at a time to see whether a test notices. A mutant that survives means a weak test, so each one is either fixed with a better test or removed with a comment saying why it changes nothing. AI-written code gets less trust here, not more: whatever we could not run is labelled `UNVERIFIED` instead of assumed.
 
 ## License
 

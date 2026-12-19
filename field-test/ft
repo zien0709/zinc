@@ -39,15 +39,16 @@ import zlib
 from datetime import datetime
 from pathlib import Path
 
-TAG = "v0.2.0-beta.1"
-VERSION = "0.2.0b1"                       # what `zinc --version` prints, without the word zinc
+TAG = "v0.2.0-beta.2"
+VERSION = "0.2.0b2"                       # what `zinc --version` prints, without the word zinc
 BASE = "https://github.com/zien0709/zinc/releases/download/" + TAG
-PROGRAM, DEB, WHEEL = "zinc-linux-x64", "zinc_0.2.0-beta.1_amd64.deb", "zinc_link-0.2.0b1-py3-none-any.whl"
+PROGRAM, DEB, WHEEL = "zinc-linux-x64", "zinc_0.2.0-beta.2_amd64.deb", "zinc_link-0.2.0b2-py3-none-any.whl"
 SUMS = "SHA256SUMS.txt"
 DEB_PROGRAM = "/usr/local/bin/zinc"       # where the .deb puts the program
 LINK_HOST = r"[A-Za-z0-9-]+\.trycloudflare\.com"
-# The release's SHA256SUMS.txt does not list the .deb (it is built after the list is written). Seen on 2026-12-15, by downloading it; not published by the release.
-OBSERVED = {DEB: "95a83ab54ffe9cf2a7f76387b99f3769b22a7f54a90ffc82b1e1fcb2959a3cf5"}
+# A file the release's SHA256SUMS.txt does not list can only be checked against a hash somebody saw once. Beta 1's list did not name its .deb (it was built after the list
+# was written); from beta 2 the list is meant to (UNVERIFIED until a release is built with the fix), so nothing is trusted on sight here: an unlisted file fails.
+OBSERVED = {}
 GOOD_FOR_A_VISITOR = {200, 301, 302, 303, 307, 308}
 HELP = {
     "doctor": "is this machine ready (tools, network, framebuffer)?",
@@ -243,7 +244,7 @@ def cmd_fetch(_args: list[str]) -> int:
                 say(f"FAIL {name}: {SUMS} does not list it, and its sha256 {got} is not the one seen on 2026-12-15 ({OBSERVED[name]})")
                 bad += 1
         elif want is None:
-            say(f"FAIL {name}: {SUMS} does not list it, so it cannot be checked")
+            say(f"FAIL {name}: {SUMS} does not list it, so it cannot be checked (its sha256 is {got})")
             bad += 1
         elif got != want:
             say(f"FAIL {name}: sha256 is {got}, the release says {want}")
