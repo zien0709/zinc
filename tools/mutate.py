@@ -14,6 +14,7 @@ test is skipped, running the mutant would show a "survivor" that the Linux run h
 from __future__ import annotations
 
 import concurrent.futures as cf
+import os
 import re
 import shutil
 import subprocess
@@ -229,7 +230,7 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ('J33', 'tools/floor_requirements.py', 'if not m:\n            raise SystemExit(f"cannot turn', 'if False:\n            raise SystemExit(f"cannot turn', 'a floor that cannot be pinned is silently mangled', TOOLS),
     ('J34', 'tools/report.py', 'if smoke is None:\n        problems.append("the wheel was not smoke-tested")', 'if False:\n        problems.append("the wheel was not smoke-tested")', 'an untested wheel passes', TOOLS),
     ('K9', 'zinc/store.py', 'unknown = set(cols) - self._UPDATABLE', 'unknown = set()', 'a column name in a link update is not checked against the allow-list (SQL injection if a caller ever passes user text)', GAPS),
-    ('J35', 'tools/mutate.py', '    if unknown:\n        print(f"error: unknown mutant', '    if False:\n        print(f"error: unknown mutant', 'a mistyped mutant id is a green 0/0 run', TOOLS),
+    ('J35', 'tools/mutate.py', '    if unknown:\n        emit(f"error: unknown mutant', '    if False:\n        emit(f"error: unknown mutant', 'a mistyped mutant id is a green 0/0 run', TOOLS),
     ('J36', 'tools/mutate.py', 'i = argv.index("--report")\n        if i + 1 >= len(argv) or', 'i = argv.index("--report")\n        if False and i + 1 >= len(argv) or', '--report without a file name crashes with a traceback', TOOLS),
     ('WF1', '.github/workflows/ci.yml', "cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}", 'cancel-in-progress: true', 'a second push cancels a release that is being built', WFT),
     ('WF2', '.github/workflows/ci.yml', "if: ${{ !cancelled() && needs.plan.outputs.run_release == 'true' && needs.report.result == 'success' }}", "if: ${{ !cancelled() && needs.report.result == 'success' }}", 'every manual run creates a GitHub release', WFT),
@@ -552,6 +553,11 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ("MR10", "tools/mutate.py", "or not_run_on_windows(tests)):\n        return mid, \"SKIPPED\"", "):\n        return mid, \"SKIPPED\"", "the field-test kit mutants are run on Windows, where their tests skip themselves", RUNNER),
     ("MR11", "tools/mutate.py", "    return bool(paths) and all(p in WINDOWS_SKIPPED_FILES for p in paths)\n", "    return all(p in WINDOWS_SKIPPED_FILES for p in paths)\n", "a mutant that names no test file at all counts as one Windows skips", RUNNER),
     ("MR12", "tools/mutate.py", "    return bool(paths) and all(p in WINDOWS_SKIPPED_FILES for p in paths)\n", "    return bool(paths) and any(p in WINDOWS_SKIPPED_FILES for p in paths)\n", "a mutant that has one more test file than the kit is skipped on Windows too, and loses its other catch", RUNNER),
+    ("MR13", "tools/mutate.py", "    return {**os.environ, \"PYTHONIOENCODING\": \"utf-8\"}\n", "    return {**os.environ}\n", "the child pytest writes in the console's own code page again, and Chinese in a failing test's name reads back as U+FFFD", RUNNER),
+    ("MR14", "tools/mutate.py", "errors=\"replace\", env=child_env())", "errors=\"replace\")", "the child pytest is started without the UTF-8 setting, though the function that makes it exists", RUNNER),
+    ("MR15", "tools/mutate.py", "    except UnicodeEncodeError:\n        enc =", "    except ZeroDivisionError:\n        enc =", "a character the console cannot show ends the whole run again (O2 on Windows)", RUNNER),
+    ("MR16", "tools/mutate.py", ".encode(enc, \"replace\").decode(enc)", ".encode(enc, \"ignore\").decode(enc)", "the character the console cannot show disappears without a trace instead of showing a ?", RUNNER),
+    ("MR17", "tools/mutate.py", "            emit(f\"{mid:4} {status:9} {info}\")\n", "            print(f\"{mid:4} {status:9} {info}\", flush=True)\n", "the results are printed with plain print() again, and one bad character in one of them ends the run", RUNNER),
     ("CF1", "README.md", "-n \"WenQuanYi Micro Hei\" -s 14", "-n \"WenQuanYi Micro Hei\" -s 18", "the README tells people the font size that was too big", ["tests/test_linux_console.py", "-k", "readme"]),
     ("CF2", "README.zh-Hant.md", "sudo usermod -aG video", "sudo usermod -aG audio", "the Chinese README names the wrong group, so fbterm cannot open the screen", ["tests/test_linux_console.py", "-k", "readme"]),
     ("CF3", "README.md", "never over SSH or inside tmux", "over SSH and inside tmux too", "the README says fbterm starts over SSH too", ["tests/test_linux_console.py", "-k", "readme"]),
@@ -812,6 +818,8 @@ NOT_ON_WINDOWS: dict[str, str] = {                          # mutant id -> why W
     "J12": "only the smoke tests that start the program in a pseudo-terminal catch it, and those are skipped on Windows (no pty)",
     "J13": "only the smoke tests that start the program in a pseudo-terminal catch it, and those are skipped on Windows (no pty)",
     "J15": "only the live-check test with a shell-script stand-in for cloudflared catches it, and that is skipped on Windows",
+    # Round two: the tests that check a POSIX permission bit (test_options, test_reputation, test_tui_settings, the zip's executable bit) skip that line on Windows.
+    "F3": "only the three tests that read the key file's permission bits catch it, and Windows has no such bits (they skip that line there)",
 }
 
 
@@ -842,6 +850,23 @@ def remove_tree(path, tries: int = 5, pause: float | None = None, sleep=time.sle
     return not Path(path).exists()
 
 
+def child_env() -> dict:
+    """The environment of the pytest a mutant is judged by: ours, but with its output in UTF-8, which is how run_one reads it. A Windows console
+    makes the child write cp950, and the Chinese in the name of a failing test then read back as U+FFFD."""
+    return {**os.environ, "PYTHONIOENCODING": "utf-8"}
+
+
+def emit(line: str, file=None) -> None:
+    """print() that cannot end the run: a console that cannot show a character (cp950 and U+FFFD, which stopped a full Windows run at O2)
+    shows a ? in its place."""
+    file = file or sys.stdout
+    try:
+        print(line, file=file, flush=True)
+    except UnicodeEncodeError:
+        enc = getattr(file, "encoding", None) or "ascii"
+        print(line.encode(enc, "replace").decode(enc), file=file, flush=True)
+
+
 def run_one(item) -> tuple[str, str, str]:
     mid, rel, old, new, what, tests = item
     src = (ROOT / rel).read_text(encoding="utf-8")
@@ -862,7 +887,7 @@ def run_one(item) -> tuple[str, str, str]:
         (work / rel).write_text(src.replace(old, new), encoding="utf-8")
         try:
             r = subprocess.run([sys.executable, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", *tests],
-                               cwd=work, capture_output=True, text=True, timeout=240, encoding="utf-8", errors="replace")
+                               cwd=work, capture_output=True, text=True, timeout=240, encoding="utf-8", errors="replace", env=child_env())
         except subprocess.TimeoutExpired:
             return mid, "killed", "timeout (a hang counts as caught)"
         out = r.stdout + r.stderr
@@ -878,7 +903,7 @@ def run_one(item) -> tuple[str, str, str]:
         return mid, "killed", first[:110]
     finally:
         if not remove_tree(work):
-            print(f"note: {work} could not be deleted (something still has it open); delete it by hand", file=sys.stderr, flush=True)
+            emit(f"note: {work} could not be deleted (something still has it open); delete it by hand", file=sys.stderr)
 
 
 def run_one_safely(item) -> tuple[str, str, str]:
@@ -921,7 +946,7 @@ def main(argv: list[str]) -> int:
     want = set(argv)
     unknown = sorted(want - {m[0] for m in M})
     if unknown:
-        print(f"error: unknown mutant id(s): {', '.join(unknown)}  (see --list)", file=sys.stderr)
+        emit(f"error: unknown mutant id(s): {', '.join(unknown)}  (see --list)", file=sys.stderr)
         return 2
     items = [m for m in M if not want or m[0] in want]
     meta = {m[0]: (m[1], m[4]) for m in M}
@@ -929,13 +954,13 @@ def main(argv: list[str]) -> int:
     jobs = max(1, int(os.environ.get("MUTATE_JOBS", "2")))
     with cf.ThreadPoolExecutor(max_workers=jobs) as pool:
         for mid, status, info in pool.map(run_one_safely, items):
-            print(f"{mid:4} {status:9} {info}", flush=True)
+            emit(f"{mid:4} {status:9} {info}")
             results.append({"id": mid, "status": status, "info": info, "file": meta[mid][0], "bug": meta[mid][1]})
             bad += status in ("SURVIVED", "BROKEN")
     skipped = sum(r["status"] == "SKIPPED" for r in results)
     ran = len(items) - skipped
-    print(f"\n{ran - bad}/{ran} mutants caught" + ("" if not bad else f"  ·  {bad} need attention")
-          + ("" if not skipped else f"  ·  {skipped} not run here (they need a browser, node or another system)"))
+    emit(f"\n{ran - bad}/{ran} mutants caught" + ("" if not bad else f"  ·  {bad} need attention")
+         + ("" if not skipped else f"  ·  {skipped} not run here (they need a browser, node or another system)"))
     if report:
         report.parent.mkdir(parents=True, exist_ok=True)
         report.write_text(json.dumps({"total": ran, "caught": ran - bad, "needs_attention": bad, "skipped": skipped,

@@ -1,6 +1,7 @@
 """The release tooling (tools/*.py) is code too: it gets tests, because a broken CI run costs real minutes."""
 import asyncio
 import functools
+import io
 import json
 import os
 import stat
@@ -708,6 +709,43 @@ def test_runner_one_mutant_that_blows_up_is_its_own_broken_result_and_the_run_go
     assert results["T1"]["status"] == "BROKEN" and "No space left" in results["T1"]["info"] and "OSError" in results["T1"]["info"]
     assert results["T2"]["status"] == "killed"                               # ... and T2 still ran
     assert "1/2 mutants caught" in capsys.readouterr().out
+
+
+def test_runner_a_console_that_cannot_show_a_character_gets_a_question_mark_and_the_run_goes_on(monkeypatch):
+    """A full Windows run (cp950 console) stopped at mutant O2: the failing test's name had Chinese in it, the child wrote it in cp950, the
+    runner read that as UTF-8 and got U+FFFD, and print() could not show U+FFFD on the console. The first 108 results were all there was."""
+    raw = io.BytesIO()
+    console = io.TextIOWrapper(raw, encoding="cp950", errors="strict")
+    monkeypatch.setattr(sys, "stdout", console)
+    monkeypatch.setattr(mutate, "M", [("T1", "zinc/a.py", "X = 1", "X = 2", "x", ["tests/test_checks.py"]),
+                                     ("T2", "zinc/a.py", "X = 1", "X = 3", "y", ["tests/test_checks.py"])])
+    monkeypatch.setattr(mutate, "run_one", lambda item: (item[0], "killed", "FAILED tests/test_options.py::test_range_edges - ValueError: \ufffdu\ufffd"))
+    assert mutate.main([]) == 0
+    console.flush()
+    lines = raw.getvalue().decode("cp950").splitlines()
+    assert [ln.split()[0] for ln in lines[:2]] == ["T1", "T2"], lines                  # both results are on the screen, in order ...
+    assert "?u?" in lines[0] and "\ufffd" not in lines[0], lines[0]                    # ... with a ? where the console cannot show the character
+    assert "2/2 mutants caught" in lines[-1], lines
+
+
+def test_runner_emit_replaces_what_the_stream_cannot_encode_and_prints_the_rest_as_it_is():
+    raw = io.BytesIO()
+    stream = io.TextIOWrapper(raw, encoding="ascii", errors="strict")
+    mutate.emit("caf\u00e9 \u4e2d ok", file=stream)
+    mutate.emit("plain", file=stream)
+    stream.flush()
+    assert raw.getvalue().decode("ascii").splitlines() == ["caf? ? ok", "plain"]
+
+
+def test_runner_asks_the_child_pytest_for_utf8_so_chinese_in_a_test_name_reads_back_whole(tmp_path, monkeypatch):
+    """The other half of the O2 crash: even where the console is fine, the child must not write in the console's own code page."""
+    root = mini_project(tmp_path)
+    (root / "tests" / "test_words.py").write_text("from zinc.a import X\n\n\ndef test_\u4e2d\u6587_x():\n    assert X == 1\n", encoding="utf-8")
+    monkeypatch.setattr(mutate, "ROOT", root)
+    monkeypatch.setenv("PYTHONIOENCODING", "cp950")                                   # what a Windows console gives the programs started from it
+    assert mutate.child_env()["PYTHONIOENCODING"] == "utf-8"
+    mid, status, info = mutate.run_one(("T1", "zinc/a.py", "X = 1", "X = 2", "x is wrong", ["tests/test_words.py"]))
+    assert status == "killed" and "test_\u4e2d\u6587_x" in info and "\ufffd" not in info, info
 
 
 def test_runner_on_windows_a_mutant_that_only_a_test_skipped_there_can_catch_is_skipped_and_never_started(tmp_path, monkeypatch):
