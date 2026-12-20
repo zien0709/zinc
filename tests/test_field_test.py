@@ -47,10 +47,16 @@ needs_tmux = pytest.mark.skipif(shutil.which("tmux") is None, reason="tmux is no
 
 
 def stop_tmux(sock):
-    """Stop the private tmux server, only where tmux is installed: machines without it skip the tmux tests (see needs_tmux)."""
+    """Stop the private tmux server, only where tmux is installed: machines without it skip the tmux tests (see needs_tmux).
+
+    Tests that pretend a tool is installed patch shutil.which, and the patch is still on while box tears down, so a
+    tmux that cannot be started is treated as a server that does not need stopping."""
     if shutil.which("tmux") is None:
         return
-    subprocess.run(["tmux", "kill-server"], stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL, env={**os.environ, "TMUX_TMPDIR": sock})
+    try:
+        subprocess.run(["tmux", "kill-server"], stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL, env={**os.environ, "TMUX_TMPDIR": sock})
+    except FileNotFoundError:
+        pass
 
 
 @pytest.fixture
@@ -73,6 +79,17 @@ def test_a_machine_without_tmux_is_not_asked_to_stop_a_server(monkeypatch, tmp_p
     monkeypatch.setattr(subprocess, "run", lambda *args, **kwargs: calls.append(args))
     stop_tmux(str(tmp_path))
     assert calls == []
+
+
+def test_a_test_that_pretends_tmux_is_installed_does_not_fail_teardown_on_a_machine_without_it(monkeypatch, tmp_path):
+    monkeypatch.setattr(shutil, "which", lambda name: "/usr/bin/" + name)
+    missing = FileNotFoundError(2, "No such file or directory", "tmux")
+
+    def no_tmux(*args, **kwargs):
+        raise missing
+
+    monkeypatch.setattr(subprocess, "run", no_tmux)
+    stop_tmux(str(tmp_path))
 
 
 def say_of(capsys):
