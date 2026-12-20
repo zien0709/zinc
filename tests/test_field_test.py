@@ -46,6 +46,13 @@ ft = load()
 needs_tmux = pytest.mark.skipif(shutil.which("tmux") is None, reason="tmux is not installed")
 
 
+def stop_tmux(sock):
+    """Stop the private tmux server, only where tmux is installed: machines without it skip the tmux tests (see needs_tmux)."""
+    if shutil.which("tmux") is None:
+        return
+    subprocess.run(["tmux", "kill-server"], stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL, env={**os.environ, "TMUX_TMPDIR": sock})
+
+
 @pytest.fixture
 def box(tmp_path, monkeypatch):
     """A private FT_HOME, no dry run, and a private tmux socket (a short folder: socket paths are limited to about 100 characters)."""
@@ -56,8 +63,16 @@ def box(tmp_path, monkeypatch):
     monkeypatch.setenv("TMUX_TMPDIR", sock)
     monkeypatch.setenv("FT_RETRY_SECONDS", "0")
     yield tmp_path
-    subprocess.run(["tmux", "kill-server"], stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL, env={**os.environ, "TMUX_TMPDIR": sock})
+    stop_tmux(sock)
     shutil.rmtree(sock, ignore_errors=True)
+
+
+def test_a_machine_without_tmux_is_not_asked_to_stop_a_server(monkeypatch, tmp_path):
+    monkeypatch.setattr(shutil, "which", lambda name: None)
+    calls = []
+    monkeypatch.setattr(subprocess, "run", lambda *args, **kwargs: calls.append(args))
+    stop_tmux(str(tmp_path))
+    assert calls == []
 
 
 def say_of(capsys):

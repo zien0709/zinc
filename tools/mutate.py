@@ -808,6 +808,7 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ("FT28", "field-test/ft", "OBSERVED = {}", "OBSERVED = {\"zinc_0.2.0-beta.2_amd64.deb\": \"0\" * 64}", "a hash nobody saw is trusted for the .deb", ["tests/test_field_test.py", "-x", "-q"]),
     ("FT24", "field-test/ft", "text = re.sub(r\"[\\w.+-]+@(?:[\\w-]+\\.)+[A-Za-z]{2,}\", \"<email>\", text)", "text = re.sub(r\"[\\w.+-]+@(?:[\\w-]+\\.)+[A-Za-z]{2,}\", \"<email>\", text) if False else text", "an email address in a package description is saved and shown", ["tests/test_field_test.py", "-x", "-q"]),
     ("FT25", "field-test/ft", "            if text != last:\n                kept += 1", "            if True:\n                kept += 1", "the watcher saves every look at the screen, not only the ones that differ", ["tests/test_field_test.py", "-x", "-q"]),
+    ("FT29", "tests/test_field_test.py", "    if shutil.which(\"tmux\") is None:\n        return\n", "", "every test's teardown asks tmux to stop a server on a machine without tmux (the macOS CI runner), so 33 tests error after passing", ["tests/test_field_test.py::test_a_machine_without_tmux_is_not_asked_to_stop_a_server"]),
 ]
 
 
