@@ -329,8 +329,8 @@ def cmd_report(args: list[str]) -> int:
         ("zinc on PATH", zincs),
         ("TERM", os.environ.get("TERM", "(not set)")), ("charmap", probe(["locale", "charmap"])),
         ("groups", probe(["groups"])), ("/dev/fb0", probe(["ls", "-l", "/dev/fb0"])),
-        ("fb size", (fb / "virtual_size").read_text().strip() if (fb / "virtual_size").exists() else "(no framebuffer in sysfs)"),
-        ("fb bits per pixel", (fb / "bits_per_pixel").read_text().strip() if (fb / "bits_per_pixel").exists() else "(none)"),
+        ("fb size", (fb / "virtual_size").read_text(encoding="utf-8").strip() if (fb / "virtual_size").exists() else "(no framebuffer in sysfs)"),
+        ("fb bits per pixel", (fb / "bits_per_pixel").read_text(encoding="utf-8").strip() if (fb / "bits_per_pixel").exists() else "(none)"),
         ("Chinese fonts", probe(["bash", "-c", "fc-list :lang=zh family | sort -u | head -3"])),
     ]
     found = [p for p in zincs.splitlines() if p.startswith("/")]
@@ -460,10 +460,10 @@ def cmd_shot(args: list[str]) -> int:
     name = safe(args[0]) if args else datetime.now().strftime("%H%M%S")
     dev, sysdir = Path(os.environ.get("FT_FB_DEV", "/dev/fb0")), Path(os.environ.get("FT_FB_SYS", "/sys/class/graphics/fb0"))
     try:
-        w, h = (int(x) for x in (sysdir / "virtual_size").read_text().strip().split(","))
-        bpp, stride = int((sysdir / "bits_per_pixel").read_text()), int((sysdir / "stride").read_text())
+        w, h = (int(x) for x in (sysdir / "virtual_size").read_text(encoding="utf-8").strip().split(","))
+        bpp, stride = int((sysdir / "bits_per_pixel").read_text(encoding="utf-8")), int((sysdir / "stride").read_text(encoding="utf-8"))
         if (sysdir / "modes").exists():
-            m = re.search(r"(\d+)x(\d+)", (sysdir / "modes").read_text())
+            m = re.search(r"(\d+)x(\d+)", (sysdir / "modes").read_text(encoding="utf-8"))
             if m and int(m.group(1)) <= w and int(m.group(2)) <= h:
                 w, h = int(m.group(1)), int(m.group(2))
         with open(dev, "rb") as f:

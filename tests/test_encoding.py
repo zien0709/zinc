@@ -27,6 +27,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCANNED_DIRS = ("zinc", "tools", "tests", "packaging")
+EXTRA_PYTHON_FILES = ("field-test/ft",)                # Python source with no .py suffix: the kit a tester copies to a Linux server
 SUBPROCESS_CALLS = {"run", "Popen", "check_output", "check_call", "call"}
 TEMPFILE_CALLS = {"NamedTemporaryFile", "TemporaryFile", "SpooledTemporaryFile"}
 MODE_LETTERS = set("rwxabt+U")                 # what a file mode can contain, so "http://..." is not mistaken for one
@@ -112,6 +113,8 @@ def python_files():
         for path in sorted((ROOT / d).rglob("*.py")):
             if "__pycache__" not in path.parts:
                 yield path
+    for name in EXTRA_PYTHON_FILES:
+        yield ROOT / name
 
 
 # ---- the whole repository
@@ -127,7 +130,7 @@ def test_nothing_in_the_repository_depends_on_the_computers_own_text_encoding():
 
 def test_the_scan_really_looks_at_every_folder_with_code_in_it():
     seen = {p.relative_to(ROOT).parts[0] for p in python_files()}
-    assert seen == {"zinc", "tools", "tests", "packaging"}, seen          # spelled out here: comparing the list with itself proves nothing
+    assert seen == {"zinc", "tools", "tests", "packaging", "field-test"}, seen   # spelled out here: comparing the list with itself proves nothing
     assert sum(1 for _ in python_files()) >= 40            # a scan that quietly finds nothing would pass forever
 
 
