@@ -39,15 +39,16 @@ import zlib
 from datetime import datetime
 from pathlib import Path
 
-TAG = "v0.2.0-beta.2"
-VERSION = "0.2.0b2"                       # what `zinc --version` prints, without the word zinc
+TAG = "v0.2.0-beta.3"
+VERSION = "0.2.0b3"                       # what `zinc --version` prints, without the word zinc
 BASE = "https://github.com/zien0709/zinc/releases/download/" + TAG
-PROGRAM, DEB, WHEEL = "zinc-linux-x64", "zinc_0.2.0-beta.2_amd64.deb", "zinc_link-0.2.0b2-py3-none-any.whl"
+PROGRAM, DEB, WHEEL = "zinc-linux-x64", "zinc_0.2.0-beta.3_amd64.deb", "zinc_link-0.2.0b3-py3-none-any.whl"
 SUMS = "SHA256SUMS.txt"
 DEB_PROGRAM = "/usr/local/bin/zinc"       # where the .deb puts the program
 LINK_HOST = r"[A-Za-z0-9-]+\.trycloudflare\.com"
 # A file the release's SHA256SUMS.txt does not list can only be checked against a hash somebody saw once. Beta 1's list did not name its .deb (it was built after the list
-# was written); from beta 2 the list is meant to (UNVERIFIED until a release is built with the fix), so nothing is trusted on sight here: an unlisted file fails.
+# was written); from beta 2 on the list does (the maintainer's agent saw the line in beta 2's draft, a build that was never published), so nothing is trusted on
+# sight here: an unlisted file fails.
 OBSERVED = {}
 GOOD_FOR_A_VISITOR = {200, 301, 302, 303, 307, 308}
 HELP = {

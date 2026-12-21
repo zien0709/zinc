@@ -190,7 +190,7 @@ def test_a_deb_the_release_does_not_list_fails_and_prints_its_hash_so_the_tester
 
 
 def test_nothing_is_trusted_on_sight_but_what_is_there_is_only_the_deb_with_a_real_sha256():
-    """Beta 1's .deb had no line in SHA256SUMS.txt, so its hash was taken from one download. Beta 2's list is meant to name it: the list is empty again,
+    """Beta 1's .deb had no line in SHA256SUMS.txt, so its hash was taken from one download. From beta 2 on the list names it: the list is empty again,
     and whoever fills it later must do it for the .deb only, with a real hash."""
     assert set(ft.OBSERVED) <= {ft.DEB} and all(re.fullmatch(r"[0-9a-f]{64}", h) for h in ft.OBSERVED.values())
     assert ft.OBSERVED == {}, "a hash seen once is a weaker check than the release's own list: do not add one without saying so in the playbook"
@@ -693,7 +693,7 @@ def test_the_playbook_is_written_for_a_chat_assistant_that_cannot_run_anything()
 
 def test_the_playbook_says_the_release_checksums_should_name_the_deb_now_and_what_to_do_when_they_do_not():
     flat = " ".join(PLAYBOOK.split())
-    assert "should list the `.deb` too" in flat and "**UNVERIFIED** until a release is built with it" in flat
+    assert "lists the `.deb` too, from beta 2 on" in flat and "no tester has run `./ft fetch` against a published release yet" in flat
     assert "skip step 5 (do not install the `.deb`)" in flat and "does not list it, so it cannot be checked" in flat
     assert ft.TAG in flat and ft.DEB in flat and ft.WHEEL in flat and f"zinc {ft.VERSION}" in flat, "the playbook names the files and the version the kit is pinned to"
 

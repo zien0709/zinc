@@ -1,7 +1,7 @@
 # Teaching zinc
 
 You are an AI assistant, and a person has asked you to teach them zinc, or to answer questions about it. This file is how the author wants that done.
-It describes zinc **<!-- sync:tui-version -->0.2.0b2<!-- /sync:tui-version -->** as it is in this repository. If the person runs a different version, read "Before you start".
+It describes zinc **<!-- sync:tui-version -->0.2.0b3<!-- /sync:tui-version -->** as it is in this repository. If the person runs a different version, read "Before you start".
 
 ## What this file is, and how far to trust it
 
@@ -419,7 +419,7 @@ No. The certificates that make those warnings go away cost money (Apple's is a y
 
 **Can I try the newest features before 0.2.0 is released?** (`beta`)
 
-Yes, there is a beta. It is a public pre-release, so `pip install zinc-link` still gives 0.1.2 and the download buttons above still point at the last full release. To get the beta, run `pipx install https://github.com/zien0709/zinc/releases/download/v0.2.0-beta.2/zinc_link-0.2.0b2-py3-none-any.whl`, or take a program for your system from its release page (`zinc-windows-x64.exe`, `zinc-macos-arm64`, `zinc-linux-x64`, or a `.deb`). We tried beta 1's wheel and Linux program on Ubuntu 24.04; beta 2 itself has not been tried yet, and nobody has told us they opened a beta's dashboard on a real Windows PC, a Mac or Ubuntu 22.04, and that is exactly what we want to hear. Expect rough edges, and open an issue with whatever happened (one line is fine).
+Yes, there is a beta. It is a public pre-release, so `pip install zinc-link` still gives 0.1.2 and the download buttons above still point at the last full release. To get the beta, run `pipx install https://github.com/zien0709/zinc/releases/download/v0.2.0-beta.3/zinc_link-0.2.0b3-py3-none-any.whl`, or take a program for your system from its release page (`zinc-windows-x64.exe`, `zinc-macos-arm64`, `zinc-linux-x64`, or a `.deb`). We tried beta 1's wheel and Linux program on Ubuntu 24.04; beta 3 itself has not been tried yet (beta 2 was tagged, but its build failed a test on macOS, so it was never published), and nobody has told us they opened a beta's dashboard on a real Windows PC, a Mac or Ubuntu 22.04, and that is exactly what we want to hear. Expect rough edges, and open an issue with whatever happened (one line is fine).
 
 **Does it run on a Mac?** (`mac`)
 

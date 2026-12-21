@@ -30,16 +30,16 @@
 
 需要 **Python <!-- sync:python-floor -->3.10<!-- /sync:python-floor --> 以上** 和 **cloudflared**。
 
-### 先試試 beta（0.2.0 beta 2）
+### 先試試 beta（0.2.0 beta 3）
 
-最新的功能放在 beta 裡，它不在 PyPI 上（`pip install zinc-link` 拿到的仍是 0.1.2）。這是預發行版：難免粗糙，壞了請告訴我們。beta 1 試過的：wheel 能裝並印出版本，Linux 的程式在 Ubuntu 24.04 上能打開主畫面。還沒有的：beta 2 本身還沒有人試過，也沒有人告訴我們他在 Windows 或 macOS 上親手打開過 beta 的主畫面，那正是我們最想聽到的。
+最新的功能放在 beta 裡，它不在 PyPI 上（`pip install zinc-link` 拿到的仍是 0.1.2）。這是預發行版：難免粗糙，壞了請告訴我們。beta 1 試過的：wheel 能裝並印出版本，Linux 的程式在 Ubuntu 24.04 上能打開主畫面。還沒有的：beta 3 本身還沒有人試過（beta 2 打了 tag，但它的建置在 macOS 的一個測試失敗，所以從來沒有發佈），也沒有人告訴我們他在 Windows 或 macOS 上親手打開過 beta 的主畫面，那正是我們最想聽到的。
 
 ```bash
-pipx install https://github.com/zien0709/zinc/releases/download/v0.2.0-beta.2/zinc_link-0.2.0b2-py3-none-any.whl
-zinc --version                 # zinc 0.2.0b2
+pipx install https://github.com/zien0709/zinc/releases/download/v0.2.0-beta.3/zinc_link-0.2.0b3-py3-none-any.whl
+zinc --version                 # zinc 0.2.0b3
 ```
 
-沒有 Python？到 [beta 的發佈頁](../../releases/tag/v0.2.0-beta.2)拿程式：`zinc-windows-x64.exe`、`zinc-macos-arm64` 或 `zinc-linux-x64`，Debian/Ubuntu 也可以用 `zinc_0.2.0-beta.2_amd64.deb`。`zinc-nuitka-*` 那幾個先別碰：它們是實驗性的。Linux 的程式是在 Ubuntu 22.04 上建的，所以需要 glibc 2.35 以上。
+沒有 Python？到 [beta 的發佈頁](../../releases/tag/v0.2.0-beta.3)拿程式：`zinc-windows-x64.exe`、`zinc-macos-arm64` 或 `zinc-linux-x64`，Debian/Ubuntu 也可以用 `zinc_0.2.0-beta.3_amd64.deb`。`zinc-nuitka-*` 那幾個先別碰：它們是實驗性的。Linux 的程式是在 Ubuntu 22.04 上建的，所以需要 glibc 2.35 以上。
 
 ### 方式 1：pip（PyPI）
 

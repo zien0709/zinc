@@ -40,16 +40,16 @@ gets a plain 404, exactly as if nothing lived there.
 
 You need **Python <!-- sync:python-floor -->3.10<!-- /sync:python-floor --> or newer** and **cloudflared**.
 
-### Try the beta first (0.2.0 beta 2)
+### Try the beta first (0.2.0 beta 3)
 
-The newest features are in a beta that is not on PyPI (`pip install zinc-link` still gives 0.1.2). It is a pre-release: expect rough edges, and please tell us what breaks. Tried, on beta 1: the wheel installs and prints its version, and the Linux program opens its dashboard on Ubuntu 24.04. Not yet: beta 2 itself has not been tried by anyone, and nobody has told us they opened a beta's dashboard by hand on Windows or macOS, which is what we most want to hear.
+The newest features are in a beta that is not on PyPI (`pip install zinc-link` still gives 0.1.2). It is a pre-release: expect rough edges, and please tell us what breaks. Tried, on beta 1: the wheel installs and prints its version, and the Linux program opens its dashboard on Ubuntu 24.04. Not yet: beta 3 itself has not been tried by anyone (beta 2 was tagged, but its build failed a test on macOS, so it was never published), and nobody has told us they opened a beta's dashboard by hand on Windows or macOS, which is what we most want to hear.
 
 ```bash
-pipx install https://github.com/zien0709/zinc/releases/download/v0.2.0-beta.2/zinc_link-0.2.0b2-py3-none-any.whl
-zinc --version                 # zinc 0.2.0b2
+pipx install https://github.com/zien0709/zinc/releases/download/v0.2.0-beta.3/zinc_link-0.2.0b3-py3-none-any.whl
+zinc --version                 # zinc 0.2.0b3
 ```
 
-No Python? Take a program from [the beta's release page](../../releases/tag/v0.2.0-beta.2): `zinc-windows-x64.exe`, `zinc-macos-arm64` or `zinc-linux-x64`, or `zinc_0.2.0-beta.2_amd64.deb` on Debian/Ubuntu. Leave the `zinc-nuitka-*` files for later: they are experimental. The Linux program is built on Ubuntu 22.04, so it needs glibc 2.35 or newer.
+No Python? Take a program from [the beta's release page](../../releases/tag/v0.2.0-beta.3): `zinc-windows-x64.exe`, `zinc-macos-arm64` or `zinc-linux-x64`, or `zinc_0.2.0-beta.3_amd64.deb` on Debian/Ubuntu. Leave the `zinc-nuitka-*` files for later: they are experimental. The Linux program is built on Ubuntu 22.04, so it needs glibc 2.35 or newer.
 
 ### Option 1: pip (PyPI)
 

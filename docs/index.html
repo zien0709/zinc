@@ -815,8 +815,8 @@ python -m zinc</code>
         <span lang="zh-Hant"><b>真的部分：</b>按鍵、表單、設定畫面，以及裡面全部 <!-- sync:settings -->69<!-- /sync:settings --> 項設定，都是建置網頁時從 zinc 自己的原始碼讀出來的。<b>假的部分：</b>訪客、QR 圖和隧道。這裡的網址哪裡也去不了。</span>
       </p>
       <p class="fine">
-        <span lang="en">This screen was generated from zinc <b data-sim="version"><!-- sync:tui-version -->0.2.0b2<!-- /sync:tui-version --></b>. When the keys or settings change in the code, this page is rebuilt from them, and the build fails if a key has no explanation.</span>
-        <span lang="zh-Hant">這個畫面是依 zinc <b data-sim="version"><!-- sync:tui-version -->0.2.0b2<!-- /sync:tui-version --></b> 產生的。程式碼裡的按鍵或設定一改，網頁就會重新依它產生；有按鍵沒寫說明的話，建置會失敗。</span>
+        <span lang="en">This screen was generated from zinc <b data-sim="version"><!-- sync:tui-version -->0.2.0b3<!-- /sync:tui-version --></b>. When the keys or settings change in the code, this page is rebuilt from them, and the build fails if a key has no explanation.</span>
+        <span lang="zh-Hant">這個畫面是依 zinc <b data-sim="version"><!-- sync:tui-version -->0.2.0b3<!-- /sync:tui-version --></b> 產生的。程式碼裡的按鍵或設定一改，網頁就會重新依它產生；有按鍵沒寫說明的話，建置會失敗。</span>
       </p>
       <p class="fine" id="sim-newer" hidden>
         <span lang="en">A newer zinc (<b data-sim="latest"></b>) is out, so the real screen may have changed since this copy was made. <code>zinc --version</code> tells you which one you have.</span>
@@ -1305,11 +1305,11 @@ python -m zinc</code>
         <summary><span lang="en">Can I try the newest features before 0.2.0 is released?</span><span lang="zh-Hant">能不能在 0.2.0 正式發佈前先試最新功能？</span></summary>
         <div class="qa-body">
           <div lang="en">
-            <p>Yes, there is a beta. It is a public pre-release, so <code>pip install zinc-link</code> still gives 0.1.2 and the download buttons above still point at the last full release. To get the beta, run <code>pipx install https://github.com/zien0709/zinc/releases/download/v0.2.0-beta.2/zinc_link-0.2.0b2-py3-none-any.whl</code>, or take a program for your system from its release page (<code>zinc-windows-x64.exe</code>, <code>zinc-macos-arm64</code>, <code>zinc-linux-x64</code>, or a <code>.deb</code>). We tried beta 1's wheel and Linux program on Ubuntu 24.04; beta 2 itself has not been tried yet, and nobody has told us they opened a beta's dashboard on a real Windows PC, a Mac or Ubuntu 22.04, and that is exactly what we want to hear. Expect rough edges, and open an issue with whatever happened (one line is fine).</p>
+            <p>Yes, there is a beta. It is a public pre-release, so <code>pip install zinc-link</code> still gives 0.1.2 and the download buttons above still point at the last full release. To get the beta, run <code>pipx install https://github.com/zien0709/zinc/releases/download/v0.2.0-beta.3/zinc_link-0.2.0b3-py3-none-any.whl</code>, or take a program for your system from its release page (<code>zinc-windows-x64.exe</code>, <code>zinc-macos-arm64</code>, <code>zinc-linux-x64</code>, or a <code>.deb</code>). We tried beta 1's wheel and Linux program on Ubuntu 24.04; beta 3 itself has not been tried yet (beta 2 was tagged, but its build failed a test on macOS, so it was never published), and nobody has told us they opened a beta's dashboard on a real Windows PC, a Mac or Ubuntu 22.04, and that is exactly what we want to hear. Expect rough edges, and open an issue with whatever happened (one line is fine).</p>
             <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#install" rel="noopener">README.md: Install</a></p>
           </div>
           <div lang="zh-Hant">
-            <p>可以，有 beta。這是公開的預發行版，所以 <code>pip install zinc-link</code> 拿到的仍是 0.1.2，上面的下載按鈕也還指向上一個正式版。要裝 beta：<code>pipx install https://github.com/zien0709/zinc/releases/download/v0.2.0-beta.2/zinc_link-0.2.0b2-py3-none-any.whl</code>，或到它的發佈頁拿適合你系統的程式（<code>zinc-windows-x64.exe</code>、<code>zinc-macos-arm64</code>、<code>zinc-linux-x64</code>，或 <code>.deb</code>）。beta 1 的 wheel 和 Linux 程式我們在 Ubuntu 24.04 上試過能裝能開；beta 2 本身還沒有人試過，也沒有人告訴我們在真的 Windows 電腦、Mac 或 Ubuntu 22.04 上打開過 beta 的主畫面，那正是我們最想聽到的。難免粗糙，遇到什麼就開個 issue 說一聲（一行也行）。</p>
+            <p>可以，有 beta。這是公開的預發行版，所以 <code>pip install zinc-link</code> 拿到的仍是 0.1.2，上面的下載按鈕也還指向上一個正式版。要裝 beta：<code>pipx install https://github.com/zien0709/zinc/releases/download/v0.2.0-beta.3/zinc_link-0.2.0b3-py3-none-any.whl</code>，或到它的發佈頁拿適合你系統的程式（<code>zinc-windows-x64.exe</code>、<code>zinc-macos-arm64</code>、<code>zinc-linux-x64</code>，或 <code>.deb</code>）。beta 1 的 wheel 和 Linux 程式我們在 Ubuntu 24.04 上試過能裝能開；beta 3 本身還沒有人試過（beta 2 打了 tag，但它的建置在 macOS 的一個測試失敗，所以從來沒有發佈），也沒有人告訴我們在真的 Windows 電腦、Mac 或 Ubuntu 22.04 上打開過 beta 的主畫面，那正是我們最想聽到的。難免粗糙，遇到什麼就開個 issue 說一聲（一行也行）。</p>
             <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E5%AE%89%E8%A3%9D" rel="noopener">README.zh-Hant.md: 安裝</a></p>
           </div>
         </div>
