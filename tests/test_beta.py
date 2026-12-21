@@ -130,3 +130,34 @@ def test_the_tag_the_documents_point_at_is_the_tag_the_release_guard_accepts_for
     version = ci_plan.read_version(ROOT)
     if pre_release(version):
         assert ci_plan.check_tag(ci_plan.tag_for(version), version) is None
+
+
+def beta_steps() -> list[str]:
+    """The numbered steps of CONTRIBUTING's "Hand testers a beta" section, each joined into one line."""
+    section = read("CONTRIBUTING.md").split("### Hand testers a beta", 1)[1].split("\n### ", 1)[0]
+    return [" ".join(step.split()) for step in re.split(r"\n(?=\d+\. )", section)[1:]]
+
+
+def test_contributing_says_to_rehearse_the_whole_run_by_hand_before_the_beta_tag_is_pushed():
+    """Beta 2's tag run failed on a test that only fails on a Mac (a fixture asked a tmux that the macOS runner does not have to stop a server). Nothing
+    but a tag ran those tests, so the tag was spent. The workflow can be run by hand with every operating system, without a tag: CONTRIBUTING has to say
+    to do that first, and what it says has to be something the workflow really offers."""
+    steps = beta_steps()
+    rehearse = [i for i, s in enumerate(steps) if "Rehearse the whole run by hand" in s]
+    push = [i for i, s in enumerate(steps) if "Push the tag" in s]
+    assert len(rehearse) == 1 and len(push) == 1 and rehearse[0] < push[0], (rehearse, push)
+    said = steps[rehearse[0]]
+    assert "`platforms` = `all`" in said and "`tests` = `full`" in said and "*mutation* ticked" in said and "Only a green rehearsal gets a tag" in said
+    assert "before the tag exists" in said
+    all_steps = " ".join(steps)
+    assert "Never move or reuse a tag" in all_steps and "fix `main` and use the next number" in all_steps and "beta 3 is the first build with the fix" in all_steps
+    workflow = read(".github/workflows/ci.yml")
+    assert "options: [linux, linux+windows, all]" in workflow and "options: [min, full]" in workflow, "the rehearsal CONTRIBUTING describes is not what the button offers"
+    assert re.search(r"mutation:\n\s+description:[^\n]*\n\s+type: boolean", workflow), "the button has no mutation switch"
+    # "Only a green rehearsal gets a tag" says nothing unless the rehearsal is the tag's run without the release itself.
+    rehearsal = ci_plan.plan({"EVENT": "workflow_dispatch", "REF": "refs/heads/main", "PLATFORMS": "all", "TESTS": "full", "MUTATION": "true"})
+    tagged = ci_plan.plan({"EVENT": "push", "REF": "refs/tags/" + ci_plan.tag_for(ci_plan.read_version(ROOT))})
+    for key in ("test_matrix", "run_mutation", "run_live", "run_security", "run_package"):
+        assert rehearsal[key] == tagged[key], f"the rehearsal differs from a tag run in {key}"
+    assert {b["name"] for b in rehearsal["build_matrix"]} == {b["name"] for b in tagged["build_matrix"] if not b["experimental"]}
+    assert tagged["run_release"] is True and rehearsal["run_release"] is False

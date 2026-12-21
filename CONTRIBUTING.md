@@ -376,14 +376,22 @@ carries a pre-release word, nothing goes to PyPI, and the release stays a pre-re
 
 1. Set `__version__` to `0.2.0b1`, commit it, then check the tag: `python tools/ci_plan.py --check-tag v0.2.0-beta.1`.
 2. Leave the repository variable `PUBLISH_PYPI` unset. Testers do not need PyPI, because the wheel is on the release page.
-3. Push the tag `v0.2.0-beta.1`. The run writes a **draft** pre-release. Read `REPORT.md`. After re-running the same tag, check that there is
+3. **Rehearse the whole run by hand before the tag exists.** In the *Actions* tab press *Run workflow* on `main` with `platforms` = `all`,
+   `tests` = `full` and *mutation* ticked. That runs what a tag run can fail on (the tests on Linux, Windows and macOS, mutation, the real
+   cloudflared check, security, packaging and the PyInstaller programs) without a tag and without a release. Only the experimental Nuitka
+   builds are left out: they may fail without failing a run. Only a green rehearsal gets a tag. The tests on macOS only ever run there and on a tag, so a test that cannot work on a Mac
+   (beta 2's did: a fixture asked a tmux that the runner does not have to stop a server) shows up in the rehearsal, where fixing it is
+   free, and not on the tag, where it cannot be undone.
+4. Push the tag `v0.2.0-beta.1`. The run writes a **draft** pre-release. Read `REPORT.md`. After re-running the same tag, check that there is
    still one draft and not two: that `gh release view` finds a draft by its tag is **UNVERIFIED**.
-4. Press *Publish* on the draft. A pre-release is never marked "Latest", so `/releases/latest`, and the website that reads it, keep showing
+5. Press *Publish* on the draft. A pre-release is never marked "Latest", so `/releases/latest`, and the website that reads it, keep showing
    the last full release.
-5. Tell testers: `pipx install https://github.com/zien0709/zinc/releases/download/v0.2.0-beta.1/zinc_link-0.2.0b1-py3-none-any.whl`, or
+6. Tell testers: `pipx install https://github.com/zien0709/zinc/releases/download/v0.2.0-beta.1/zinc_link-0.2.0b1-py3-none-any.whl`, or
    download the program from the release page, and report what `zinc --version` prints (`zinc 0.2.0b1`).
-6. The next beta is `0.2.0b2` and `v0.2.0-beta.2`. Never move or reuse a tag: it names what was built. The real release is `0.2.0`.
-7. The README (both languages) and the FAQ item `beta` already tell testers how to get the beta. They name the files from `__version__`, so for the next beta change the address in `README.md`, `README.zh-Hant.md` and `docs/data/faq.json`; `tests/test_beta.py` says what each must contain. For the real release, remove all three: the same test fails until they are gone.
+7. The next beta is `0.2.0b2` and `v0.2.0-beta.2`. Never move or reuse a tag: it names what was built. If a tagged run fails, fix `main` and
+   use the next number: beta 2's run failed on that macOS fixture, was never published, and beta 3 is the first build with the fix. The
+   failed run and its tag stay as the record. The real release is `0.2.0`.
+8. The README (both languages) and the FAQ item `beta` already tell testers how to get the beta. They name the files from `__version__`, so for the next beta change the address in `README.md`, `README.zh-Hant.md` and `docs/data/faq.json`; `tests/test_beta.py` says what each must contain. For the real release, remove all three: the same test fails until they are gone.
 
 ### Rehearse with a release candidate
 
