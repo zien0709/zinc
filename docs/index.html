@@ -714,15 +714,81 @@ python -m zinc</code>
         </div>
       </div>
       <aside class="missions-box" aria-labelledby="h-missions">
-        <h3 id="h-missions"><span lang="en">Five things to try</span><span lang="zh-Hant">五件可以試的事</span></h3>
-        <ol class="missions">
-          <li data-mission="new"><span lang="en">Make a link: press <kbd>n</kbd>, paste any <code>https://</code> address, press <kbd>Enter</kbd>.</span><span lang="zh-Hant">建一條連結：按 <kbd>n</kbd>，貼上任何 <code>https://</code> 網址，按 <kbd>Enter</kbd>。</span></li>
-          <li data-mission="suffix"><span lang="en">Choose your own suffix: in the form open <code lang="zh-TW">進階</code>, type <code>a</code> into <code lang="zh-TW">自訂後綴</code>, and look at the address you get.</span><span lang="zh-Hant">自己決定後綴：在表單展開「進階」，在「自訂後綴」打 <code>a</code>，看看拿到的網址。</span></li>
-          <li data-mission="length"><span lang="en">Change the random length for good: <kbd>k</kbd>, switch to <code lang="zh-TW">進階</code>, pick <code lang="zh-TW">暗號長度</code>, type <code>6</code>, <kbd>Enter</kbd>, then <code lang="zh-TW">儲存</code>. Make another link.</span><span lang="zh-Hant">永久改隨機長度：按 <kbd>k</kbd>，切到「進階」，選「暗號長度」，輸入 <code>6</code>，按 <kbd>Enter</kbd>，再按「儲存」。然後再建一條。</span></li>
-          <li data-mission="time"><span lang="en">Give a link ten more minutes (<kbd>e</kbd>) or pause it (<kbd>p</kbd>).</span><span lang="zh-Hant">替一條連結加十分鐘（<kbd>e</kbd>）或暫停它（<kbd>p</kbd>）。</span></li>
-          <li data-mission="destroy"><span lang="en">End one: <kbd>d</kbd> for a gentle goodbye, capital <kbd>D</kbd> for the real thing.</span><span lang="zh-Hant">結束一條：<kbd>d</kbd> 是溫柔的告別，大寫 <kbd>D</kbd> 才是來真的。</span></li>
-        </ol>
-        <p class="sim-count"><span lang="en">Done:</span><span lang="zh-Hant">完成：</span> <b id="sim-count">0 / 5</b></p>
+        <h3 id="h-missions"><span lang="en">Things to try</span><span lang="zh-Hant">可以試的事</span></h3>
+        <div class="chapter-tabs" id="chapter-tabs"></div>
+        <!-- sync:missions -->
+        <div class="chapter" data-chapter="first">
+          <h4><span lang="en">Your first link</span><span lang="zh-Hant">第一條連結</span></h4>
+          <p class="badge-name"><span lang="en">Link maker</span><span lang="zh-Hant">造連結的人</span></p>
+          <ol class="missions">
+            <li data-mission="new" data-done="{&quot;on&quot;:&quot;created&quot;}"><span lang="en">Make a link: press <kbd>n</kbd>, paste any <code>https://</code> address, press <kbd>Enter</kbd>.</span><span lang="zh-Hant">建一條連結：按 <kbd>n</kbd>，貼上任何 <code>https://</code> 網址，按 <kbd>Enter</kbd>。</span></li>
+            <li data-mission="suffix" data-done="{&quot;on&quot;:&quot;created&quot;,&quot;where&quot;:{&quot;customToken&quot;:true}}"><span lang="en">Choose your own suffix: in the form open <code lang="zh-TW">進階</code> and type <code>a</code> into <code lang="zh-TW">自訂後綴</code>.</span><span lang="zh-Hant">自己決定後綴：表單展開「進階」，在「自訂後綴」打 <code>a</code>。</span></li>
+            <li data-mission="name" data-done="{&quot;on&quot;:&quot;created&quot;,&quot;where&quot;:{&quot;named&quot;:true}}"><span lang="en">Give a new link a name only you can see (<code lang="zh-TW">名稱</code>, under <code lang="zh-TW">進階</code>).</span><span lang="zh-Hant">替新連結取一個只有你看得到的名稱（「進階」裡的「名稱」）。</span></li>
+            <li data-mission="copy" data-done="{&quot;on&quot;:&quot;pressed&quot;,&quot;where&quot;:{&quot;action&quot;:&quot;copy&quot;}}"><span lang="en">Copy the selected link's address with <kbd>c</kbd>.</span><span lang="zh-Hant">按 <kbd>c</kbd> 複製選取連結的網址。</span></li>
+            <li data-mission="qr" data-done="{&quot;on&quot;:&quot;qr&quot;}"><span lang="en">Show its QR code with <kbd>q</kbd>.</span><span lang="zh-Hant">按 <kbd>q</kbd> 看它的 QR 碼。</span></li>
+            <li data-mission="save" data-done="{&quot;on&quot;:&quot;pressed&quot;,&quot;where&quot;:{&quot;action&quot;:&quot;save&quot;}}"><span lang="en">Save the QR code as files with <kbd>s</kbd>.</span><span lang="zh-Hant">按 <kbd>s</kbd> 把 QR 碼存成檔案。</span></li>
+          </ol>
+        </div>
+        <div class="chapter" data-chapter="care">
+          <h4><span lang="en">Looking after links</span><span lang="zh-Hant">照顧你的連結</span></h4>
+          <p class="badge-name"><span lang="en">Caretaker</span><span lang="zh-Hant">連結保母</span></p>
+          <ol class="missions">
+            <li data-mission="extend" data-done="{&quot;on&quot;:&quot;extended&quot;}"><span lang="en">Give a link ten more minutes with <kbd>e</kbd>.</span><span lang="zh-Hant">按 <kbd>e</kbd> 替一條連結加十分鐘。</span></li>
+            <li data-mission="pause" data-done="{&quot;on&quot;:&quot;paused&quot;,&quot;where&quot;:{&quot;paused&quot;:true}}"><span lang="en">Pause a link with <kbd>p</kbd>.</span><span lang="zh-Hant">按 <kbd>p</kbd> 暫停一條連結。</span></li>
+            <li data-mission="resume" data-done="{&quot;on&quot;:&quot;paused&quot;,&quot;where&quot;:{&quot;paused&quot;:false}}"><span lang="en">Press <kbd>p</kbd> again to wake it up.</span><span lang="zh-Hant">再按一次 <kbd>p</kbd> 讓它醒來。</span></li>
+            <li data-mission="edit" data-done="{&quot;on&quot;:&quot;edited&quot;}"><span lang="en">Change where a link goes with <kbd>t</kbd>. The address stays the same.</span><span lang="zh-Hant">按 <kbd>t</kbd> 改連結要去的地方，網址不會變。</span></li>
+            <li data-mission="clone" data-done="{&quot;on&quot;:&quot;created&quot;,&quot;where&quot;:{&quot;clone&quot;:true}}"><span lang="en">Copy a link's rules into a brand-new address with <kbd>y</kbd>.</span><span lang="zh-Hant">按 <kbd>y</kbd> 把規則複製成一條全新網址。</span></li>
+          </ol>
+        </div>
+        <div class="chapter" data-chapter="end">
+          <h4><span lang="en">Endings</span><span lang="zh-Hant">讓它結束</span></h4>
+          <p class="badge-name"><span lang="en">Closer</span><span lang="zh-Hant">善終大師</span></p>
+          <ol class="missions">
+            <li data-mission="ttl" data-done="{&quot;on&quot;:&quot;created&quot;,&quot;where&quot;:{&quot;ttlMinutes&quot;:5}}"><span lang="en">Make a link that lives five minutes: type <code>5</code> into <code lang="zh-TW">存活分鐘</code>.</span><span lang="zh-Hant">做一條只活五分鐘的連結：「存活分鐘」打 <code>5</code>。</span></li>
+            <li data-mission="cap" data-done="{&quot;on&quot;:&quot;created&quot;,&quot;where&quot;:{&quot;capped&quot;:true}}"><span lang="en">Make a link with a visitor limit (<code lang="zh-TW">人數上限</code>).</span><span lang="zh-Hant">做一條有「人數上限」的連結。</span></li>
+            <li data-mission="soft" data-done="{&quot;on&quot;:&quot;soft&quot;}"><span lang="en">Say a gentle goodbye with <kbd>d</kbd>: visitors get a tombstone.</span><span lang="zh-Hant">按 <kbd>d</kbd> 溫柔告別：訪客看到墓碑。</span></li>
+            <li data-mission="revive" data-done="{&quot;on&quot;:&quot;extended&quot;,&quot;where&quot;:{&quot;revived&quot;:true}}"><span lang="en">Changed your mind? Press <kbd>e</kbd> before the grace time runs out.</span><span lang="zh-Hant">反悔了？寬限時間用完前按 <kbd>e</kbd>。</span></li>
+            <li data-mission="hard" data-done="{&quot;on&quot;:&quot;hard&quot;}"><span lang="en">End one for real with capital <kbd>D</kbd>, then confirm.</span><span lang="zh-Hant">按大寫 <kbd>D</kbd> 再確認，這次是來真的。</span></li>
+          </ol>
+        </div>
+        <div class="chapter" data-chapter="gates">
+          <h4><span lang="en">Gates and games</span><span lang="zh-Hant">玩法與門禁</span></h4>
+          <p class="badge-name"><span lang="en">Gatekeeper</span><span lang="zh-Hant">守門人</span></p>
+          <ol class="missions">
+            <li data-mission="note" data-done="{&quot;on&quot;:&quot;created&quot;,&quot;where&quot;:{&quot;mode&quot;:&quot;note&quot;}}"><span lang="en">Make a <code lang="zh-TW">紙條</code> link with a message in <code lang="zh-TW">紙條內容</code>.</span><span lang="zh-Hant">做一條「紙條」連結，在「紙條內容」寫句話。</span></li>
+            <li data-mission="count" data-done="{&quot;on&quot;:&quot;created&quot;,&quot;where&quot;:{&quot;mode&quot;:&quot;count&quot;}}"><span lang="en">Make a <code lang="zh-TW">第 N 位發現者</code> link.</span><span lang="zh-Hant">做一條「第 N 位發現者」連結。</span></li>
+            <li data-mission="box" data-done="{&quot;on&quot;:&quot;created&quot;,&quot;where&quot;:{&quot;mode&quot;:&quot;box&quot;,&quot;targets&quot;:{&quot;min&quot;:2}}}"><span lang="en">Make a blind box: two addresses separated by a space, gate <code lang="zh-TW">盲盒</code>.</span><span lang="zh-Hant">做一個盲盒：兩個網址用空格分開，玩法選「盲盒」。</span></li>
+            <li data-mission="trap" data-done="{&quot;on&quot;:&quot;created&quot;,&quot;where&quot;:{&quot;mode&quot;:&quot;door&quot;,&quot;trap&quot;:true}}"><span lang="en">Make doors with a trap: <code>https://a.example !</code>, gate <code lang="zh-TW">選一扇門</code>.</span><span lang="zh-Hant">做有陷阱的門：<code>https://a.example !</code>，玩法選「選一扇門」。</span></li>
+            <li data-mission="password" data-done="{&quot;on&quot;:&quot;created&quot;,&quot;where&quot;:{&quot;password&quot;:true}}"><span lang="en">Lock a link with a password (<code lang="zh-TW">進階</code>).</span><span lang="zh-Hant">替連結上密碼（在「進階」）。</span></li>
+            <li data-mission="passes" data-done="{&quot;on&quot;:&quot;created&quot;,&quot;where&quot;:{&quot;passLimit&quot;:true}}"><span lang="en">Let only the first few through (<code lang="zh-TW">通關上限</code>).</span><span lang="zh-Hant">只讓前幾位通關（「通關上限」）。</span></li>
+          </ol>
+        </div>
+        <div class="chapter" data-chapter="routes">
+          <h4><span lang="en">Send people different ways</span><span lang="zh-Hant">把人分流</span></h4>
+          <p class="badge-name"><span lang="en">Traffic warden</span><span lang="zh-Hant">分流警察</span></p>
+          <ol class="missions">
+            <li data-mission="weight" data-done="{&quot;on&quot;:&quot;created&quot;,&quot;where&quot;:{&quot;weighted&quot;:true}}"><span lang="en">Favour one of two targets: <code>https://a.example*3 https://b.example</code>, gate <code lang="zh-TW">盲盒</code>.</span><span lang="zh-Hant">讓其中一個目標比較常抽中：<code>https://a.example*3 https://b.example</code>，玩法選「盲盒」。</span></li>
+            <li data-mission="country" data-done="{&quot;on&quot;:&quot;created&quot;,&quot;where&quot;:{&quot;country&quot;:true}}"><span lang="en">Send one country elsewhere: in <code lang="zh-TW">規則</code> type <code>TW=https://tw.example</code>.</span><span lang="zh-Hant">讓某個國家走別的路：「規則」打 <code>TW=https://tw.example</code>。</span></li>
+            <li data-mission="continent" data-done="{&quot;on&quot;:&quot;created&quot;,&quot;where&quot;:{&quot;continent&quot;:true}}"><span lang="en">Do the same for a continent: <code>asia=https://asia.example</code>.</span><span lang="zh-Hant">整個洲也可以：<code>asia=https://asia.example</code>。</span></li>
+            <li data-mission="lang" data-done="{&quot;on&quot;:&quot;created&quot;,&quot;where&quot;:{&quot;lang&quot;:true}}"><span lang="en">Route by the visitor's language: <code>lang:ja=https://ja.example</code>.</span><span lang="zh-Hant">按訪客語言分流：<code>lang:ja=https://ja.example</code>。</span></li>
+            <li data-mission="device" data-done="{&quot;on&quot;:&quot;created&quot;,&quot;where&quot;:{&quot;device&quot;:true}}"><span lang="en">Route by device: <code>device:ios=https://ios.example</code>.</span><span lang="zh-Hant">按裝置分流：<code>device:ios=https://ios.example</code>。</span></li>
+            <li data-mission="starts" data-done="{&quot;on&quot;:&quot;created&quot;,&quot;where&quot;:{&quot;scheduled&quot;:true}}"><span lang="en">Make a link that opens later: <code>+1h</code> into <code lang="zh-TW">開放時間</code>.</span><span lang="zh-Hant">做一條晚點才開的連結：「開放時間」打 <code>+1h</code>。</span></li>
+          </ol>
+        </div>
+        <div class="chapter" data-chapter="yours">
+          <h4><span lang="en">Make it yours</span><span lang="zh-Hant">調成你的樣子</span></h4>
+          <p class="badge-name"><span lang="en">Tinkerer</span><span lang="zh-Hant">改造王</span></p>
+          <ol class="missions">
+            <li data-mission="length" data-done="{&quot;on&quot;:&quot;saved&quot;,&quot;where&quot;:{&quot;keys&quot;:{&quot;has&quot;:&quot;token_length&quot;}}}"><span lang="en">Press <kbd>k</kbd>, switch to <code lang="zh-TW">進階</code>, set <code lang="zh-TW">暗號長度</code> to <code>6</code>, then <code lang="zh-TW">儲存</code>.</span><span lang="zh-Hant">按 <kbd>k</kbd> 切到「進階」，把「暗號長度」改成 <code>6</code>，再按「儲存」。</span></li>
+            <li data-mission="mode" data-done="{&quot;on&quot;:&quot;saved&quot;,&quot;where&quot;:{&quot;keys&quot;:{&quot;has&quot;:&quot;default_mode&quot;}}}"><span lang="en">In <kbd>k</kbd>, change <code lang="zh-TW">預設玩法</code> and save it.</span><span lang="zh-Hant">在設定（<kbd>k</kbd>）裡改「預設玩法」並儲存。</span></li>
+            <li data-mission="preset" data-done="{&quot;on&quot;:&quot;saved&quot;,&quot;where&quot;:{&quot;preset&quot;:true}}"><span lang="en">In <kbd>k</kbd>, apply a ready-made bundle (<code lang="zh-TW">套用組合</code>) and save.</span><span lang="zh-Hant">在設定裡「套用組合」，再儲存。</span></li>
+            <li data-mission="override" data-done="{&quot;on&quot;:&quot;created&quot;,&quot;where&quot;:{&quot;override&quot;:true}}"><span lang="en">Give one link its own look: <code>theme=dark</code> into <code lang="zh-TW">本條連結的設定覆寫</code>.</span><span lang="zh-Hant">只改一條連結的外觀：「本條連結的設定覆寫」打 <code>theme=dark</code>。</span></li>
+            <li data-mission="export" data-done="{&quot;on&quot;:&quot;pressed&quot;,&quot;where&quot;:{&quot;action&quot;:&quot;export&quot;}}"><span lang="en">Write the visit log to files with <kbd>x</kbd>.</span><span lang="zh-Hant">按 <kbd>x</kbd> 把造訪紀錄匯出成檔案。</span></li>
+            <li data-mission="rescan" data-done="{&quot;on&quot;:&quot;pressed&quot;,&quot;where&quot;:{&quot;action&quot;:&quot;rescan&quot;}}"><span lang="en">Run the safety checks again with <kbd>r</kbd>.</span><span lang="zh-Hant">按 <kbd>r</kbd> 重跑一次安全檢查。</span></li>
+          </ol>
+        </div>
+        <!-- /sync:missions -->
+        <p class="sim-count"><span lang="en">Done in this chapter:</span><span lang="zh-Hant">本章完成：</span> <b id="sim-count">0 / 6</b> <span lang="en">All:</span><span lang="zh-Hant">全部：</span> <b id="sim-total">0 / 34</b></p>
       </aside>
     </div>
 
@@ -1328,7 +1394,7 @@ python -m zinc</code>
         </div>
       </details>
       <details class="qa" id="fqa-tests">
-        <summary><span lang="en">You have <!-- n:tests -->1182<!-- /n:tests --> test functions and <!-- n:mutants -->694<!-- /n:mutants --> deliberate breakages, yet some things are marked UNVERIFIED. Why?</span><span lang="zh-Hant">你們有 <!-- n:tests -->1182<!-- /n:tests --> 個測試函式和 <!-- n:mutants -->694<!-- /n:mutants --> 個故意弄壞程式的變異測試，但有些規則卻標註 <code>UNVERIFIED</code>，為什麼？</span></summary>
+        <summary><span lang="en">You have <!-- n:tests -->1186<!-- /n:tests --> test functions and <!-- n:mutants -->702<!-- /n:mutants --> deliberate breakages, yet some things are marked UNVERIFIED. Why?</span><span lang="zh-Hant">你們有 <!-- n:tests -->1186<!-- /n:tests --> 個測試函式和 <!-- n:mutants -->702<!-- /n:mutants --> 個故意弄壞程式的變異測試，但有些規則卻標註 <code>UNVERIFIED</code>，為什麼？</span></summary>
         <div class="qa-body">
           <div lang="en">
             <p>Because tests can only check what we can run. VirusTotal, Safe Browsing and URLhaus need real API keys, so they are tested against fakes, and a few details (URLhaus's field names, for one) are written from memory and flagged <code>UNVERIFIED</code> in the code. Also, writing a test framework is more fun than filling in forms for API keys. If you have a key and a spare minute, a real-world test and a pull request would be very welcome.</p>
@@ -1344,11 +1410,11 @@ python -m zinc</code>
         <summary><span lang="en">Was this written by AI? Doesn't that make it cheap?</span><span lang="zh-Hant">這是 AI 寫的嗎？會不會很廉價？</span></summary>
         <div class="qa-body">
           <div lang="en">
-            <p>Yes, with Claude, and we would rather say so than make you guess. The author sets the constraints, the taste and the final say; Claude writes the code. What keeps it from being cheap is the checking: <!-- n:tests -->1182<!-- /n:tests --> test functions plus <!-- n:mutants -->694<!-- /n:mutants --> deliberate bugs that a test has to notice. AI-written code gets less trust here, not more. Who typed it matters less than what it was held to.</p>
+            <p>Yes, with Claude, and we would rather say so than make you guess. The author sets the constraints, the taste and the final say; Claude writes the code. What keeps it from being cheap is the checking: <!-- n:tests -->1186<!-- /n:tests --> test functions plus <!-- n:mutants -->702<!-- /n:mutants --> deliberate bugs that a test has to notice. AI-written code gets less trust here, not more. Who typed it matters less than what it was held to.</p>
             <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#how-it-was-made" rel="noopener">README.md: How it was made</a></p>
           </div>
           <div lang="zh-Hant">
-            <p>是，和 Claude 一起做的，與其讓你猜，不如直接說。限制、品味和最後決定由作者來，程式由 Claude 寫。讓它不廉價的是驗收：<!-- n:tests -->1182<!-- /n:tests --> 個測試函式，加上 <!-- n:mutants -->694<!-- /n:mutants --> 個故意埋的 bug，每一個都得被測試抓到。這裡對 AI 寫的程式是更不信任，不是更信任。誰在敲鍵盤沒那麼重要，重要的是它被要求達到什麼標準。</p>
+            <p>是，和 Claude 一起做的，與其讓你猜，不如直接說。限制、品味和最後決定由作者來，程式由 Claude 寫。讓它不廉價的是驗收：<!-- n:tests -->1186<!-- /n:tests --> 個測試函式，加上 <!-- n:mutants -->702<!-- /n:mutants --> 個故意埋的 bug，每一個都得被測試抓到。這裡對 AI 寫的程式是更不信任，不是更信任。誰在敲鍵盤沒那麼重要，重要的是它被要求達到什麼標準。</p>
             <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E6%80%8E%E9%BA%BC%E5%81%9A%E7%9A%84" rel="noopener">README.zh-Hant.md: 怎麼做的</a></p>
           </div>
         </div>
@@ -1357,11 +1423,11 @@ python -m zinc</code>
         <summary><span lang="en">With all those tests and automated builds, why so few stars?</span><span lang="zh-Hant">既然都寫了這麼多測試與自動化打包，為什麼現在才只有幾顆 Star？</span></summary>
         <div class="qa-body">
           <div lang="en">
-            <p>Because the author spent the time writing <!-- n:mutants -->694<!-- /n:mutants --> bugs on purpose (<code>tools/mutate.py</code>) and hasn't got round to marketing yet. Since you've read this far, how about a star at the top right? <span data-needs="stars" hidden>(right now: <b data-fact="stars"></b>)</span></p>
+            <p>Because the author spent the time writing <!-- n:mutants -->702<!-- /n:mutants --> bugs on purpose (<code>tools/mutate.py</code>) and hasn't got round to marketing yet. Since you've read this far, how about a star at the top right? <span data-needs="stars" hidden>(right now: <b data-fact="stars"></b>)</span></p>
             <p class="see">Details: <a href="https://github.com/zien0709/zinc/blob/main/README.md#develop" rel="noopener">README.md: Develop</a></p>
           </div>
           <div lang="zh-Hant">
-            <p>因為作者把時間都拿去寫那 <!-- n:mutants -->694<!-- /n:mutants --> 個「故意把程式碼改壞」的變異測試（<code>tools/mutate.py</code>），還沒空去社群媒體上做行銷。既然你都看到這行字了，不順手按個右上角的 ⭐ 嗎？<span data-needs="stars" hidden>（目前 <b data-fact="stars"></b> 顆）</span></p>
+            <p>因為作者把時間都拿去寫那 <!-- n:mutants -->702<!-- /n:mutants --> 個「故意把程式碼改壞」的變異測試（<code>tools/mutate.py</code>），還沒空去社群媒體上做行銷。既然你都看到這行字了，不順手按個右上角的 ⭐ 嗎？<span data-needs="stars" hidden>（目前 <b data-fact="stars"></b> 顆）</span></p>
             <p class="see">詳細請看：<a href="https://github.com/zien0709/zinc/blob/main/README.zh-Hant.md#%E9%96%8B%E7%99%BC" rel="noopener">README.zh-Hant.md: 開發</a></p>
           </div>
         </div>
@@ -1370,10 +1436,10 @@ python -m zinc</code>
         <summary><span lang="en">The website is tiny and scores 100 on Lighthouse. Is that a brag?</span><span lang="zh-Hant">網站這麼小，Lighthouse 還拿滿分，這是在炫耀嗎？</span></summary>
         <div class="qa-body">
           <div lang="en">
-            <p>A little, and we brought receipts. The first screen of the English page is about 210 KB over the wire, in 14 requests, with no framework and nothing fetched from anyone else's server. The 2025 Web Almanac (HTTP Archive, crawl of July 2025, bytes transferred) puts the median home page at 2.56 MB on a phone and 2.86 MB on a desktop, with about 75 requests on a phone, and says the lightest tenth of home pages came in at 589 KB or less. So this page is about a twelfth of the median phone home page, and lighter than the lightest tenth. On speed we only have lab runs, so here they are with their conditions: on 10 December DebugBear loaded the English page from US East over a throttled 12 Mbps line with a mid-range device profile (Chrome 157, Lighthouse 13.5) and measured a score of 100, a Largest Contentful Paint of 1.27 s (Google calls anything under 2.5 s good) and 49 ms of main-thread blocking, where the Almanac's median page blocks for 92 ms on a desktop profile and 1,916 ms on a phone profile; PageSpeed Insights on its phone profile gave 99 for performance and 100 for accessibility, best practices and SEO. Read the comparison as a size, not a ranking: the Almanac's numbers come from another test rig, and ours are single runs of one page, not what visitors measured. And small is not the same as instant: the first paint took about 1.3 s on that line, slower than some heavy pages, and the typing animation keeps the processor busy for a few seconds after that. The heavy ones are not villains. On 9 December the same profile weighed the front page of <code>github.com</code> at 1.84 MB, <code>chatgpt.com</code> at 1.04 MB, <code>claude.com</code> at 3.07 MB and <code>ycombinator.com</code> at 21.6 MB: they are whole products with logins, not one page with a pretend terminal on it. This project's own repository page on GitHub does a different job again (it is a code browser, with a file list and a history), and a day later it weighed 1.84 MB, scored 67 and blocked for 1.56 s. The Chinese page is heavier, because its handwriting font is another 270 KB or so. The build fails if the English page passes 250 KB or the Chinese one passes 550 KB (<code>python tools/weight.py</code> prints both), so the brag has to keep paying for itself.</p>
+            <p>A little, and we brought receipts. The first screen of the English page is about 220 KB over the wire, in 14 requests, with no framework and nothing fetched from anyone else's server. The 2025 Web Almanac (HTTP Archive, crawl of July 2025, bytes transferred) puts the median home page at 2.56 MB on a phone and 2.86 MB on a desktop, with about 75 requests on a phone, and says the lightest tenth of home pages came in at 589 KB or less. So this page is about a twelfth of the median phone home page, and lighter than the lightest tenth. On speed we only have lab runs, so here they are with their conditions: on 10 December DebugBear loaded the English page from US East over a throttled 12 Mbps line with a mid-range device profile (Chrome 157, Lighthouse 13.5) and measured a score of 100, a Largest Contentful Paint of 1.27 s (Google calls anything under 2.5 s good) and 49 ms of main-thread blocking, where the Almanac's median page blocks for 92 ms on a desktop profile and 1,916 ms on a phone profile; PageSpeed Insights on its phone profile gave 99 for performance and 100 for accessibility, best practices and SEO. Read the comparison as a size, not a ranking: the Almanac's numbers come from another test rig, and ours are single runs of one page, not what visitors measured. And small is not the same as instant: the first paint took about 1.3 s on that line, slower than some heavy pages, and the typing animation keeps the processor busy for a few seconds after that. The heavy ones are not villains. On 9 December the same profile weighed the front page of <code>github.com</code> at 1.84 MB, <code>chatgpt.com</code> at 1.04 MB, <code>claude.com</code> at 3.07 MB and <code>ycombinator.com</code> at 21.6 MB: they are whole products with logins, not one page with a pretend terminal on it. This project's own repository page on GitHub does a different job again (it is a code browser, with a file list and a history), and a day later it weighed 1.84 MB, scored 67 and blocked for 1.56 s. The Chinese page is heavier, because its handwriting font is another 270 KB or so. The build fails if the English page passes 250 KB or the Chinese one passes 550 KB (<code>python tools/weight.py</code> prints both), so the brag has to keep paying for itself.</p>
           </div>
           <div lang="zh-Hant">
-            <p>有一點，而且我們有帶收據，所以允許自己得意一下。英文頁首屏的傳輸量約 210 KB、14 個請求，沒有框架，也不跟別人的伺服器要任何東西。2025 年 Web Almanac（HTTP Archive，2025 年 7 月的爬取，以傳輸的位元組計）算出的首頁中位數：手機 2.56 MB、桌機 2.86 MB，手機約 75 個請求；最輕的那一成首頁是 589 KB 以下。所以這一頁大約只有手機首頁中位數的十二分之一，比「最輕的那一成」還輕。速度我們只有實驗室數據，連同測試條件一起交代：12 月 10 日 DebugBear 從美東節點、限速 12 Mbps、中階裝置設定（Chrome 157、Lighthouse 13.5）載入英文頁，得到 100 分、最大內容繪製（LCP）1.27 秒（Google 把 2.5 秒內視為良好）、主執行緒阻塞 49 毫秒；Almanac 的中位數頁面，桌機設定下阻塞 92 毫秒、手機設定下 1,916 毫秒。PageSpeed Insights 的手機設定給了效能 99，無障礙、最佳做法、SEO 都是 100。這個比較請當成「大小」來看，不是排名：Almanac 的數字來自另一套測試機器，我們的則是單一頁面的單次測試，不是訪客的實測。還有，小不等於快：這一頁在那條線上的首次繪製大約 1.3 秒，比有些很重的頁面還慢，之後打字動畫還會讓處理器忙上好幾秒。比較重的那些也不是壞人：12 月 9 日同一組設定下，<code>github.com</code> 首頁是 1.84 MB，<code>chatgpt.com</code> 1.04 MB，<code>claude.com</code> 3.07 MB，<code>ycombinator.com</code> 21.6 MB，它們是有登入的完整產品，不是一頁外加一個假終端機。這個專案自己在 GitHub 上的儲存庫頁面又是另一份工作（它是程式碼瀏覽器，有檔案清單和歷史），隔天測是 1.84 MB、67 分、阻塞 1.56 秒。中文頁比較重，因為手寫字型還要再多約 270 KB。英文頁超過 250 KB、或中文頁超過 550 KB，建置就會失敗（<code>python tools/weight.py</code> 會印出兩個數字），所以這份炫耀得持續付出代價。</p>
+            <p>有一點，而且我們有帶收據，所以允許自己得意一下。英文頁首屏的傳輸量約 220 KB、14 個請求，沒有框架，也不跟別人的伺服器要任何東西。2025 年 Web Almanac（HTTP Archive，2025 年 7 月的爬取，以傳輸的位元組計）算出的首頁中位數：手機 2.56 MB、桌機 2.86 MB，手機約 75 個請求；最輕的那一成首頁是 589 KB 以下。所以這一頁大約只有手機首頁中位數的十二分之一，比「最輕的那一成」還輕。速度我們只有實驗室數據，連同測試條件一起交代：12 月 10 日 DebugBear 從美東節點、限速 12 Mbps、中階裝置設定（Chrome 157、Lighthouse 13.5）載入英文頁，得到 100 分、最大內容繪製（LCP）1.27 秒（Google 把 2.5 秒內視為良好）、主執行緒阻塞 49 毫秒；Almanac 的中位數頁面，桌機設定下阻塞 92 毫秒、手機設定下 1,916 毫秒。PageSpeed Insights 的手機設定給了效能 99，無障礙、最佳做法、SEO 都是 100。這個比較請當成「大小」來看，不是排名：Almanac 的數字來自另一套測試機器，我們的則是單一頁面的單次測試，不是訪客的實測。還有，小不等於快：這一頁在那條線上的首次繪製大約 1.3 秒，比有些很重的頁面還慢，之後打字動畫還會讓處理器忙上好幾秒。比較重的那些也不是壞人：12 月 9 日同一組設定下，<code>github.com</code> 首頁是 1.84 MB，<code>chatgpt.com</code> 1.04 MB，<code>claude.com</code> 3.07 MB，<code>ycombinator.com</code> 21.6 MB，它們是有登入的完整產品，不是一頁外加一個假終端機。這個專案自己在 GitHub 上的儲存庫頁面又是另一份工作（它是程式碼瀏覽器，有檔案清單和歷史），隔天測是 1.84 MB、67 分、阻塞 1.56 秒。中文頁比較重，因為手寫字型還要再多約 270 KB。英文頁超過 250 KB、或中文頁超過 550 KB，建置就會失敗（<code>python tools/weight.py</code> 會印出兩個數字），所以這份炫耀得持續付出代價。</p>
           </div>
         </div>
       </details>
@@ -1776,5 +1842,10 @@ python -m zinc</code>
   </div>
 </footer>
 
+<div class="achievement" id="achievement" role="status" aria-live="polite">
+  <span class="achievement-cup" aria-hidden="true">🏆</span>
+  <p><b><span lang="en">Achievement unlocked</span><span lang="zh-Hant">成就解鎖</span></b><span id="achievement-name"></span></p>
+</div>
+<canvas class="fireworks" id="fireworks" aria-hidden="true"></canvas>
 </body>
 </html>

@@ -1,0 +1,515 @@
+{
+ "schema": 1,
+ "chapters": [
+  {
+   "id": "first",
+   "title": {
+    "en": "Your first link",
+    "zh": "第一條連結"
+   },
+   "badge": {
+    "en": "Link maker",
+    "zh": "造連結的人"
+   },
+   "items": [
+    {
+     "id": "new",
+     "text": {
+      "en": "Make a link: press [[n]], paste any `https://` address, press [[Enter]].",
+      "zh": "建一條連結：按 [[n]]，貼上任何 `https://` 網址，按 [[Enter]]。"
+     },
+     "done": {
+      "on": "created"
+     }
+    },
+    {
+     "id": "suffix",
+     "text": {
+      "en": "Choose your own suffix: in the form open `進階` and type `a` into `自訂後綴`.",
+      "zh": "自己決定後綴：表單展開「進階」，在「自訂後綴」打 `a`。"
+     },
+     "done": {
+      "on": "created",
+      "where": {
+       "customToken": true
+      }
+     }
+    },
+    {
+     "id": "name",
+     "text": {
+      "en": "Give a new link a name only you can see (`名稱`, under `進階`).",
+      "zh": "替新連結取一個只有你看得到的名稱（「進階」裡的「名稱」）。"
+     },
+     "done": {
+      "on": "created",
+      "where": {
+       "named": true
+      }
+     }
+    },
+    {
+     "id": "copy",
+     "text": {
+      "en": "Copy the selected link's address with [[c]].",
+      "zh": "按 [[c]] 複製選取連結的網址。"
+     },
+     "done": {
+      "on": "pressed",
+      "where": {
+       "action": "copy"
+      }
+     }
+    },
+    {
+     "id": "qr",
+     "text": {
+      "en": "Show its QR code with [[q]].",
+      "zh": "按 [[q]] 看它的 QR 碼。"
+     },
+     "done": {
+      "on": "qr"
+     }
+    },
+    {
+     "id": "save",
+     "text": {
+      "en": "Save the QR code as files with [[s]].",
+      "zh": "按 [[s]] 把 QR 碼存成檔案。"
+     },
+     "done": {
+      "on": "pressed",
+      "where": {
+       "action": "save"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "care",
+   "title": {
+    "en": "Looking after links",
+    "zh": "照顧你的連結"
+   },
+   "badge": {
+    "en": "Caretaker",
+    "zh": "連結保母"
+   },
+   "items": [
+    {
+     "id": "extend",
+     "text": {
+      "en": "Give a link ten more minutes with [[e]].",
+      "zh": "按 [[e]] 替一條連結加十分鐘。"
+     },
+     "done": {
+      "on": "extended"
+     }
+    },
+    {
+     "id": "pause",
+     "text": {
+      "en": "Pause a link with [[p]].",
+      "zh": "按 [[p]] 暫停一條連結。"
+     },
+     "done": {
+      "on": "paused",
+      "where": {
+       "paused": true
+      }
+     }
+    },
+    {
+     "id": "resume",
+     "text": {
+      "en": "Press [[p]] again to wake it up.",
+      "zh": "再按一次 [[p]] 讓它醒來。"
+     },
+     "done": {
+      "on": "paused",
+      "where": {
+       "paused": false
+      }
+     }
+    },
+    {
+     "id": "edit",
+     "text": {
+      "en": "Change where a link goes with [[t]]. The address stays the same.",
+      "zh": "按 [[t]] 改連結要去的地方，網址不會變。"
+     },
+     "done": {
+      "on": "edited"
+     }
+    },
+    {
+     "id": "clone",
+     "text": {
+      "en": "Copy a link's rules into a brand-new address with [[y]].",
+      "zh": "按 [[y]] 把規則複製成一條全新網址。"
+     },
+     "done": {
+      "on": "created",
+      "where": {
+       "clone": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "title": {
+    "en": "Endings",
+    "zh": "讓它結束"
+   },
+   "badge": {
+    "en": "Closer",
+    "zh": "善終大師"
+   },
+   "items": [
+    {
+     "id": "ttl",
+     "text": {
+      "en": "Make a link that lives five minutes: type `5` into `存活分鐘`.",
+      "zh": "做一條只活五分鐘的連結：「存活分鐘」打 `5`。"
+     },
+     "done": {
+      "on": "created",
+      "where": {
+       "ttlMinutes": 5
+      }
+     }
+    },
+    {
+     "id": "cap",
+     "text": {
+      "en": "Make a link with a visitor limit (`人數上限`).",
+      "zh": "做一條有「人數上限」的連結。"
+     },
+     "done": {
+      "on": "created",
+      "where": {
+       "capped": true
+      }
+     }
+    },
+    {
+     "id": "soft",
+     "text": {
+      "en": "Say a gentle goodbye with [[d]]: visitors get a tombstone.",
+      "zh": "按 [[d]] 溫柔告別：訪客看到墓碑。"
+     },
+     "done": {
+      "on": "soft"
+     }
+    },
+    {
+     "id": "revive",
+     "text": {
+      "en": "Changed your mind? Press [[e]] before the grace time runs out.",
+      "zh": "反悔了？寬限時間用完前按 [[e]]。"
+     },
+     "done": {
+      "on": "extended",
+      "where": {
+       "revived": true
+      }
+     }
+    },
+    {
+     "id": "hard",
+     "text": {
+      "en": "End one for real with capital [[D]], then confirm.",
+      "zh": "按大寫 [[D]] 再確認，這次是來真的。"
+     },
+     "done": {
+      "on": "hard"
+     }
+    }
+   ]
+  },
+  {
+   "id": "gates",
+   "title": {
+    "en": "Gates and games",
+    "zh": "玩法與門禁"
+   },
+   "badge": {
+    "en": "Gatekeeper",
+    "zh": "守門人"
+   },
+   "items": [
+    {
+     "id": "note",
+     "text": {
+      "en": "Make a `紙條` link with a message in `紙條內容`.",
+      "zh": "做一條「紙條」連結，在「紙條內容」寫句話。"
+     },
+     "done": {
+      "on": "created",
+      "where": {
+       "mode": "note"
+      }
+     }
+    },
+    {
+     "id": "count",
+     "text": {
+      "en": "Make a `第 N 位發現者` link.",
+      "zh": "做一條「第 N 位發現者」連結。"
+     },
+     "done": {
+      "on": "created",
+      "where": {
+       "mode": "count"
+      }
+     }
+    },
+    {
+     "id": "box",
+     "text": {
+      "en": "Make a blind box: two addresses separated by a space, gate `盲盒`.",
+      "zh": "做一個盲盒：兩個網址用空格分開，玩法選「盲盒」。"
+     },
+     "done": {
+      "on": "created",
+      "where": {
+       "mode": "box",
+       "targets": {
+        "min": 2
+       }
+      }
+     }
+    },
+    {
+     "id": "trap",
+     "text": {
+      "en": "Make doors with a trap: `https://a.example !`, gate `選一扇門`.",
+      "zh": "做有陷阱的門：`https://a.example !`，玩法選「選一扇門」。"
+     },
+     "done": {
+      "on": "created",
+      "where": {
+       "mode": "door",
+       "trap": true
+      }
+     }
+    },
+    {
+     "id": "password",
+     "text": {
+      "en": "Lock a link with a password (`進階`).",
+      "zh": "替連結上密碼（在「進階」）。"
+     },
+     "done": {
+      "on": "created",
+      "where": {
+       "password": true
+      }
+     }
+    },
+    {
+     "id": "passes",
+     "text": {
+      "en": "Let only the first few through (`通關上限`).",
+      "zh": "只讓前幾位通關（「通關上限」）。"
+     },
+     "done": {
+      "on": "created",
+      "where": {
+       "passLimit": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "routes",
+   "title": {
+    "en": "Send people different ways",
+    "zh": "把人分流"
+   },
+   "badge": {
+    "en": "Traffic warden",
+    "zh": "分流警察"
+   },
+   "items": [
+    {
+     "id": "weight",
+     "text": {
+      "en": "Favour one of two targets: `https://a.example*3 https://b.example`, gate `盲盒`.",
+      "zh": "讓其中一個目標比較常抽中：`https://a.example*3 https://b.example`，玩法選「盲盒」。"
+     },
+     "done": {
+      "on": "created",
+      "where": {
+       "weighted": true
+      }
+     }
+    },
+    {
+     "id": "country",
+     "text": {
+      "en": "Send one country elsewhere: in `規則` type `TW=https://tw.example`.",
+      "zh": "讓某個國家走別的路：「規則」打 `TW=https://tw.example`。"
+     },
+     "done": {
+      "on": "created",
+      "where": {
+       "country": true
+      }
+     }
+    },
+    {
+     "id": "continent",
+     "text": {
+      "en": "Do the same for a continent: `asia=https://asia.example`.",
+      "zh": "整個洲也可以：`asia=https://asia.example`。"
+     },
+     "done": {
+      "on": "created",
+      "where": {
+       "continent": true
+      }
+     }
+    },
+    {
+     "id": "lang",
+     "text": {
+      "en": "Route by the visitor's language: `lang:ja=https://ja.example`.",
+      "zh": "按訪客語言分流：`lang:ja=https://ja.example`。"
+     },
+     "done": {
+      "on": "created",
+      "where": {
+       "lang": true
+      }
+     }
+    },
+    {
+     "id": "device",
+     "text": {
+      "en": "Route by device: `device:ios=https://ios.example`.",
+      "zh": "按裝置分流：`device:ios=https://ios.example`。"
+     },
+     "done": {
+      "on": "created",
+      "where": {
+       "device": true
+      }
+     }
+    },
+    {
+     "id": "starts",
+     "text": {
+      "en": "Make a link that opens later: `+1h` into `開放時間`.",
+      "zh": "做一條晚點才開的連結：「開放時間」打 `+1h`。"
+     },
+     "done": {
+      "on": "created",
+      "where": {
+       "scheduled": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "yours",
+   "title": {
+    "en": "Make it yours",
+    "zh": "調成你的樣子"
+   },
+   "badge": {
+    "en": "Tinkerer",
+    "zh": "改造王"
+   },
+   "items": [
+    {
+     "id": "length",
+     "text": {
+      "en": "Press [[k]], switch to `進階`, set `暗號長度` to `6`, then `儲存`.",
+      "zh": "按 [[k]] 切到「進階」，把「暗號長度」改成 `6`，再按「儲存」。"
+     },
+     "done": {
+      "on": "saved",
+      "where": {
+       "keys": {
+        "has": "token_length"
+       }
+      }
+     }
+    },
+    {
+     "id": "mode",
+     "text": {
+      "en": "In [[k]], change `預設玩法` and save it.",
+      "zh": "在設定（[[k]]）裡改「預設玩法」並儲存。"
+     },
+     "done": {
+      "on": "saved",
+      "where": {
+       "keys": {
+        "has": "default_mode"
+       }
+      }
+     }
+    },
+    {
+     "id": "preset",
+     "text": {
+      "en": "In [[k]], apply a ready-made bundle (`套用組合`) and save.",
+      "zh": "在設定裡「套用組合」，再儲存。"
+     },
+     "done": {
+      "on": "saved",
+      "where": {
+       "preset": true
+      }
+     }
+    },
+    {
+     "id": "override",
+     "text": {
+      "en": "Give one link its own look: `theme=dark` into `本條連結的設定覆寫`.",
+      "zh": "只改一條連結的外觀：「本條連結的設定覆寫」打 `theme=dark`。"
+     },
+     "done": {
+      "on": "created",
+      "where": {
+       "override": true
+      }
+     }
+    },
+    {
+     "id": "export",
+     "text": {
+      "en": "Write the visit log to files with [[x]].",
+      "zh": "按 [[x]] 把造訪紀錄匯出成檔案。"
+     },
+     "done": {
+      "on": "pressed",
+      "where": {
+       "action": "export"
+      }
+     }
+    },
+    {
+     "id": "rescan",
+     "text": {
+      "en": "Run the safety checks again with [[r]].",
+      "zh": "按 [[r]] 重跑一次安全檢查。"
+     },
+     "done": {
+      "on": "pressed",
+      "where": {
+       "action": "rescan"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

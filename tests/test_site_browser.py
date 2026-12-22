@@ -712,7 +712,7 @@ def test_the_try_it_screen_loads_clean_with_two_sample_links_and_a_button_for_ev
     assert sim_rows(page).count() == 2
     assert page.locator("#sim .sim-foot .sim-key").count() == len(data["keys"])
     assert [k.split()[0] for k in page.locator("#sim .sim-foot .sim-key").all_inner_texts()] == [k["key"].replace("ctrl+", "^") for k in data["keys"]]
-    assert page.inner_text("#sim-count") == "0 / 5"
+    assert page.inner_text("#sim-count") == "0 / 6"
     assert sim_url(page)                                                # the selected sample link shows its address
     assert problems == []
 
@@ -733,7 +733,7 @@ def test_enter_makes_a_link_with_a_random_secret_and_ticks_the_first_mission(ope
     sim_make_link(page)
     url = sim_url(page)
     assert url and len(url.rsplit("/", 1)[1]) == 12                     # the real default: 12 random characters
-    assert done_missions(page) == ["new"] and page.inner_text("#sim-count") == "1 / 5"
+    assert done_missions(page) == ["new"] and page.inner_text("#sim-count") == "1 / 6"
     assert "https://example.org/x" in page.inner_text("#sim .sim-detail")
     assert problems == []
 
@@ -782,7 +782,7 @@ def test_a_link_can_be_extended_paused_destroyed_softly_and_destroyed_for_real(o
     page.keyboard.press("D")
     page.click(".sim-dialog [data-id='yes']")
     assert "死亡" in first()
-    assert set(done_missions(page)) == {"time", "destroy"}
+    assert set(done_missions(page)) == {"pause", "resume", "extend", "soft", "hard"}
 
 
 def test_changing_the_random_length_in_the_settings_screen_changes_the_next_link(open_page):
@@ -819,7 +819,7 @@ def test_start_over_puts_everything_back(open_page):
     sim_make_link(page)
     assert done_missions(page) == ["new"]
     page.click("#sim-reset")
-    assert sim_rows(page).count() == 2 and done_missions(page) == [] and page.inner_text("#sim-count") == "0 / 5"
+    assert sim_rows(page).count() == 2 and done_missions(page) == [] and page.inner_text("#sim-count") == "0 / 6"
 
 
 def test_the_footer_buttons_work_with_a_mouse_or_a_finger(open_page):
@@ -1461,3 +1461,141 @@ def test_the_ink_is_only_for_the_handwritten_notes_and_never_for_the_link_or_wit
     still.wait_for_timeout(300)
     assert still.locator(".ink").count() == 0
     assert still.locator(".note-host span[lang=en]").inner_text().strip() == "Cloudflare picks this part. New on every run."
+
+
+# ---- the chapters of things to try: every step can really be done in this screen, and finishing them is noticed
+
+def mission_form(page, targets="https://example.org/x", mode=None, **fields):
+    """Open the new-link form on the screen, fill it and press the create button; wait for the new row."""
+    before = sim_rows(page).count()
+    page.locator("#sim").focus()
+    page.keyboard.press("n")
+    page.fill("#sim-f-targets", targets)
+    if mode:
+        page.select_option("#sim-f-mode", mode)
+    if fields:
+        page.locator(".sim-coll").evaluate("e => e.open = true")
+    for name, value in fields.items():
+        page.fill(f"#sim-f-{name}", value)
+    page.click('.sim-dialog [data-id="ok"]')
+    wait_until(page, f"document.querySelectorAll('#sim .sim-rows .sim-row').length === {before + 1}", 4)
+
+
+def mission_keys(page, *keys):
+    page.locator("#sim").focus()
+    for key in keys:
+        page.keyboard.press(key)
+
+
+def mission_setting(page, key, value=None, preset=None):
+    mission_keys(page, "k")
+    page.select_option("#sim-level", "advanced")
+    if preset:
+        page.select_option("#sim-preset", preset)
+        page.click('.sim-dialog [data-id="apply-preset"]')
+    else:
+        page.click(f'[data-key="{key}"]')
+        page.fill("#sim-value", value)
+        page.keyboard.press("Enter")
+    page.click('.sim-dialog [data-id="ok"]')
+
+
+def mission_edit(page):
+    mission_keys(page, "t")
+    page.fill("#sim-f-targets", "https://example.org/changed")
+    page.click('.sim-dialog [data-id="ok"]')
+
+
+def mission_hard(page):
+    mission_keys(page, "D")
+    page.click('.sim-dialog [data-id="yes"]')
+
+
+def mission_qr(page):
+    mission_keys(page, "q")
+    page.keyboard.press("Escape")
+
+
+HOW = {
+    "new": lambda p: mission_form(p),
+    "suffix": lambda p: mission_form(p, token="a"),
+    "name": lambda p: mission_form(p, name="mine"),
+    "copy": lambda p: mission_keys(p, "c"),
+    "qr": mission_qr,
+    "save": lambda p: mission_keys(p, "s"),
+    "extend": lambda p: mission_keys(p, "e"),
+    "pause": lambda p: mission_keys(p, "p"),
+    "resume": lambda p: mission_keys(p, "p"),
+    "edit": mission_edit,
+    "clone": lambda p: (mission_keys(p, "y"), p.click('.sim-dialog [data-id="ok"]'), p.wait_for_timeout(900)),
+    "ttl": lambda p: mission_form(p, ttl="5") if p.locator(".sim-dialog").count() == 0 else None,
+    "cap": lambda p: mission_form(p, maxo="3"),
+    "soft": lambda p: mission_keys(p, "d"),
+    "revive": lambda p: mission_keys(p, "e"),
+    "hard": mission_hard,
+    "note": lambda p: mission_form(p, mode="note", message="hi"),
+    "count": lambda p: mission_form(p, mode="count"),
+    "box": lambda p: mission_form(p, "https://a.example https://b.example", mode="box"),
+    "trap": lambda p: mission_form(p, "https://a.example !", mode="door"),
+    "password": lambda p: mission_form(p, password="sesame"),
+    "passes": lambda p: mission_form(p, passes="3"),
+    "weight": lambda p: mission_form(p, "https://a.example*3 https://b.example", mode="box"),
+    "country": lambda p: mission_form(p, geo="TW=https://tw.example"),
+    "continent": lambda p: mission_form(p, geo="asia=https://asia.example"),
+    "lang": lambda p: mission_form(p, geo="lang:ja=https://ja.example"),
+    "device": lambda p: mission_form(p, geo="device:ios=https://ios.example"),
+    "starts": lambda p: mission_form(p, starts="+1h"),
+    "length": lambda p: mission_setting(p, "token_length", "6"),
+    "mode": lambda p: mission_setting(p, "default_mode", "note"),
+    "preset": lambda p: mission_setting(p, None, preset="fun"),
+    "override": lambda p: mission_form(p, message="hi", ovr="theme=dark"),
+    "export": lambda p: mission_keys(p, "x"),
+    "rescan": lambda p: mission_keys(p, "r"),
+}
+
+
+def mission_chapters():
+    return json.loads((DOCS / "data" / "missions.json").read_text(encoding="utf-8"))["chapters"]
+
+
+def test_every_step_in_every_chapter_can_be_done_and_finishing_is_celebrated(open_page):
+    chapters = mission_chapters()
+    ids = [i["id"] for c in chapters for i in c["items"]]
+    assert sorted(ids) == sorted(HOW), "a step without a way to do it here has never been proved possible"
+    page, problems = open_page(motion=True)
+    for number, chapter in enumerate(chapters):
+        page.locator("#chapter-tabs button").nth(number).click()
+        for n, item in enumerate(chapter["items"], 1):
+            assert item["id"] not in done_missions(page) or item["id"] in ("new", "ttl"), f"{item['id']} was ticked before it was done"
+            HOW[item["id"]](page)
+            assert item["id"] in done_missions(page), f"doing {item['id']} did not tick it"
+        assert page.inner_text("#sim-count") == f"{len(chapter['items'])} / {len(chapter['items'])}"
+        assert page.locator("#achievement.on").count() == 1
+        assert chapter["badge"]["en"] in page.locator("#achievement-name").text_content()
+        assert page.locator("#chapter-tabs button").nth(number).inner_text().startswith("✓")
+    assert page.inner_text("#sim-total") == f"{len(ids)} / {len(ids)}"
+    assert page.locator("#fireworks.on").count() == 1
+    assert problems == []
+
+
+def test_only_the_chosen_chapter_is_shown_and_nothing_celebrates_early(open_page):
+    page, _ = open_page(motion=True)
+    shown = lambda: [c.get_attribute("data-chapter") for c in page.locator(".chapter").all() if c.is_visible()]  # noqa: E731
+    ids = [c["id"] for c in mission_chapters()]
+    assert shown() == ids[:1]
+    page.locator("#chapter-tabs button").nth(3).click()
+    assert shown() == ids[3:4] and page.inner_text("#sim-count") == "0 / 6"
+    mission_keys(page, "c", "e", "p")
+    mission_form(page, mode="box")                                      # a blind box with one target is not the step that asks for two
+    assert set(done_missions(page)) == {"copy", "extend", "pause", "new"}   # not "resume", not "revive", not "box"
+    assert page.locator("#achievement.on").count() == 0 and page.locator("#fireworks.on").count() == 0
+
+
+def test_with_reduced_motion_finishing_a_chapter_still_shows_its_badge_and_there_are_no_fireworks_at_the_end(open_page):
+    page, _ = open_page()                                               # open_page's default: reduced motion
+    for chapter in mission_chapters():
+        for item in chapter["items"]:
+            HOW[item["id"]](page)
+    assert page.locator("#achievement.on").count() == 1
+    assert page.inner_text("#sim-total").split(" / ")[0] == page.inner_text("#sim-total").split(" / ")[1]
+    assert page.locator("#fireworks.on").count() == 0

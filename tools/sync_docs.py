@@ -318,6 +318,40 @@ def pair_html(pair: dict[str, str], ctx: dict[str, Any], tag: str = "span") -> s
                    for key, code in (("en", "en"), ("zh", "zh-Hant")))
 
 
+def load_missions(root: Path) -> list[dict[str, Any]]:
+    """docs/data/missions.json: the chapters of things to try beside the pretend screen. Ids are unique, every text is in both languages."""
+    chapters = json.loads((root / "docs" / "data" / "missions.json").read_text(encoding="utf-8"))["chapters"]
+    seen: set[str] = set()
+    for c in chapters:
+        if not 5 <= len(c["items"]) <= 6:
+            raise SyncError(f"missions.json: chapter {c['id']} needs 5 or 6 items (has {len(c['items'])})")
+        for x in [c, *c["items"]]:
+            if x["id"] in seen:
+                raise SyncError(f"missions.json: the id {x['id']} is used twice")
+            seen.add(x["id"])
+        for pair in [c["title"], c["badge"], *(i["text"] for i in c["items"])]:
+            if not (pair.get("en", "").strip() and pair.get("zh", "").strip()):
+                raise SyncError(f"missions.json: chapter {c['id']} has a text that is not in both languages")
+    return chapters
+
+
+def html_missions(chapters: list[dict[str, Any]], ctx: dict[str, Any]) -> str:
+    def both(pair: dict[str, str]) -> str:
+        return re.sub(r"\[\[(.+?)\]\]", r"<kbd>\1</kbd>", pair_html(pair, ctx))
+    out = []
+    for c in chapters:
+        out.append(f'<div class="chapter" data-chapter="{c["id"]}">')
+        out.append(f'  <h4>{both(c["title"])}</h4>')
+        out.append(f'  <p class="badge-name">{both(c["badge"])}</p>')
+        out.append('  <ol class="missions">')
+        for i in c["items"]:
+            done = html.escape(json.dumps(i["done"], ensure_ascii=False, separators=(",", ":")), quote=True)
+            out.append(f'    <li data-mission="{i["id"]}" data-done="{done}">{both(i["text"])}</li>')
+        out.append("  </ol>")
+        out.append("</div>")
+    return "\n".join(out)
+
+
 def version_of(entry: dict[str, Any], ctx: dict[str, Any]) -> str:
     """What the minimum is, read from pyproject: '≥ 3.14.4'. Programs and services with no pinned version have none."""
     if entry["id"] == "python":
@@ -951,7 +985,7 @@ def targets(project: dict[str, Any]) -> list[Target]:
         Target("CONTRIBUTING.md", "md", "en", ("python-floor",)),
         Target("AGENTS.md", "md", "en", (), ("limits-agents", "faq-voice")),
         Target("TEACHING.md", "md", "en", ("tui-version", "settings", "tests", "mutants"), tuple(TEACH_BLOCKS)),
-        Target("docs/index.html", "html", None, ("python-floor", "settings", "token-default", "token-min", "token-max", "tui-version"), ("capabilities", "stack", "fqa", "keys", "limits") + highlights),
+        Target("docs/index.html", "html", None, ("python-floor", "settings", "token-default", "token-min", "token-max", "tui-version"), ("capabilities", "stack", "fqa", "keys", "limits", "missions") + highlights),
     ]
 
 
@@ -988,6 +1022,8 @@ def render_block(target: Target, name: str, project: dict[str, Any], ctx: dict[s
         body = html_keys(project, ctx)
     elif name == "limits":
         body = html_limits(ctx["limits"], ctx)
+    elif name == "missions":
+        body = html_missions(ctx["missions"], ctx)
     elif name == "stack":
         body = html_stack(project, ctx)
     else:
@@ -1055,6 +1091,7 @@ def run(root: Path, check: bool, say: Callable[[str], None] = print) -> list[str
     if errors:
         raise SyncError("docs/data/project.json does not explain every key:\n  - " + "\n  - ".join(errors))
     ctx["faq"] = faq
+    ctx["missions"] = load_missions(root)
     ctx["limits"] = limits
     changed = []
     for t in targets(project):

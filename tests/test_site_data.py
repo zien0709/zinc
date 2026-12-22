@@ -750,3 +750,23 @@ def test_a_github_failure_exits_nonzero_and_leaves_the_old_file_alone(tmp_path, 
 @pytest.mark.parametrize("repo", ["zien0709/zinc", "Some-Org/my_repo.v2", "a/b"])
 def test_real_looking_repository_names_are_accepted(repo):
     assert site_data.REPO_RE.match(repo)
+
+
+@pytest.mark.parametrize("break_it, says", [
+    (lambda c: c[0]["items"].__delitem__(slice(4, None)), "5 or 6 items"),
+    (lambda c: c[1]["items"][0].__setitem__("id", c[0]["items"][0]["id"]), "used twice"),
+    (lambda c: c[2]["items"][0]["text"].__setitem__("zh", " "), "both languages"),
+])
+def test_a_broken_chapter_list_is_refused_by_the_build(tmp_path, break_it, says):
+    import json
+    import sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "tools"))
+    import sync_docs
+    data = json.loads((root / "docs" / "data" / "missions.json").read_text(encoding="utf-8"))
+    break_it(data["chapters"])
+    (tmp_path / "docs" / "data").mkdir(parents=True)
+    (tmp_path / "docs" / "data" / "missions.json").write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(sync_docs.SyncError, match=says):
+        sync_docs.load_missions(tmp_path)

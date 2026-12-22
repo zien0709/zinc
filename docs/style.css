@@ -499,13 +499,26 @@ kbd { font: 600 .84em/1 var(--mono); padding: 2px 6px 1px; border: 1.5px solid v
 .sim { container-type: inline-size; }                           /* the list and the detail pane decide by the screen's own width, not the window's */
 .sim-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
 .missions-box h3 { font-size: 1.1rem; margin-bottom: .8rem; }
-.missions { margin: 0; padding: 0; list-style: none; counter-reset: m; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 40px; }
+.missions { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 40px; }
 @media (min-width: 800px) { .missions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.missions li { position: relative; margin: 0 0 .7rem; padding-left: 2rem; color: var(--ink-2); font-size: .95rem; counter-increment: m; }
+.missions li { position: relative; margin: 0 0 .7rem; padding-left: 2rem; color: var(--ink-2); font-size: .95rem; }
 .missions li::before { content: ""; position: absolute; left: 0; top: .12em; width: 1.15rem; height: 1.15rem; border: 2px solid var(--ink); border-radius: 3px; background: var(--paper-2); }
-.missions li.done { color: var(--ink); }
+.missions li span { background: linear-gradient(currentColor, currentColor) no-repeat 0 55% / 0% 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size .6s ease-out; }
+.missions li.done span { background-size: 100% 2px; }
 .missions li.done::before { background: var(--hl-bg); }
 .missions li.done::after { content: "✓"; position: absolute; left: .2rem; top: -.02em; font: 800 1rem/1.3 var(--mono); color: var(--ink); }
+.chapter-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .8rem; }
+.chapter-tabs:empty, .badge-name { display: none; }
+.chapter-tabs [aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.chapter h4 { margin: .2rem 0 .7rem; font-size: 1rem; }
+.achievement { position: fixed; right: 1rem; bottom: 1rem; z-index: 60; display: flex; gap: .8rem; align-items: center; max-width: calc(100vw - 2rem); padding: .7rem 1.1rem; border: 2px solid var(--ink); border-radius: 6px; background: var(--paper-2); color: var(--ink); transform: translateY(calc(100% + 2rem)); visibility: hidden; transition: transform .35s ease-out, visibility 0s .35s; }
+.achievement.on { transform: none; visibility: visible; transition: transform .35s ease-out; }
+.achievement p { margin: 0; }
+.achievement b, .achievement #achievement-name { display: block; }
+.achievement-cup { font-size: 1.8rem; }
+.fireworks { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 59; pointer-events: none; display: none; }
+.fireworks.on { display: block; }
+@media (prefers-reduced-motion: reduce) { .missions li span, .achievement { transition: none; } }
 .sim-count { margin: 1rem 0 0; font-size: .95rem; color: var(--ink-2); }
 .sim-count b { font-family: var(--mono); color: var(--ink); }
 .sim-honest { margin-top: 1.8rem; max-width: 70ch; }

@@ -423,16 +423,33 @@
   }
 
   /* the little checklist next to the screen: which tasks the visitor has done, from what they actually did */
-  var MISSIONS = ["new", "suffix", "length", "time", "destroy"];
-  function missionsDone(events) {
-    var done = {};
-    events.forEach(function (e) {
-      if (e.name === "created") { done.new = true; if (e.customToken) done.suffix = true; }
-      if (e.name === "saved" && e.keys.indexOf("token_length") >= 0) done.length = true;
-      if (e.name === "extended" || e.name === "paused") done.time = true;
-      if (e.name === "soft" || e.name === "hard") done.destroy = true;
-    });
-    return MISSIONS.filter(function (m) { return done[m]; });
+  /* one condition from missions.json: {"min": n} and {"has": x} for numbers and lists, anything else must be equal */
+  function fits(value, want) {
+    if (want !== null && typeof want === "object") {
+      if ("min" in want) return value >= want.min;
+      return Array.isArray(value) && value.indexOf(want.has) >= 0;
+    }
+    return value === want;
+  }
+  /* which of `missions` ([{id, on, where}]) the visitor has done, from what they actually did; the order is the list's */
+  function missionsDone(events, missions) {
+    return missions.filter(function (m) {
+      return events.some(function (e) {
+        return e.name === m.on && Object.keys(m.where || {}).every(function (k) { return fits(e[k], m.where[k]); });
+      });
+    }).map(function (m) { return m.id; });
+  }
+
+  /* what a new link is made of, in the words missions.json asks about */
+  function factsOf(built) {
+    var sp = built.spec, all = [sp.variants].concat(sp.geoRules.map(function (r) { return r.variants; }), sp.routeRules.map(function (r) { return r.variants; }));
+    var some = function (test) { return all.some(function (g) { return g.some(test); }); };
+    var continent = function (r) { return ["asia", "europe", "africa", "oceania", "north-america", "south-america", "antarctica"].indexOf(r.match) >= 0; };
+    return { mode: sp.mode, targets: sp.variants.length, weighted: some(function (v) { return v.weight > 1; }), trap: some(function (v) { return v.url === ""; }),
+      country: sp.geoRules.some(function (r) { return !continent(r); }), continent: sp.geoRules.some(continent),
+      lang: sp.routeRules.some(function (r) { return r.kind === "lang"; }), device: sp.routeRules.some(function (r) { return r.kind === "device"; }),
+      named: !!sp.label, password: !!sp.hasPassword, passLimit: sp.maxPasses > 0, scheduled: !!sp.startsAt, capped: built.cap !== null,
+      ttlMinutes: built.ttl === null ? null : built.ttl / 60, override: Object.keys(sp.options).length > 0 };
   }
 
   /* a QR-looking picture: three corner squares and a pattern from the link id. It is a picture of a QR code, not one. */
@@ -465,7 +482,7 @@
     data.options.forEach(function (o) { optByKey[o.key] = o; });
 
     var el = function (tag, cls, text) { var n = doc.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
-    var emit = function (name, extra) { var e = extra || {}; e.name = name; S.events.push(e); if (H.onEvent) H.onEvent(name, e, missionsDone(S.events)); };
+    var emit = function (name, extra) { var e = extra || {}; e.name = name; S.events.push(e); if (H.onEvent) H.onEvent(name, e, S.events); };
 
     /* ---------- links ---------- */
     function blankLink(extra) {
@@ -579,15 +596,16 @@
       extend: function () {
         var l = current();
         if (!l || l.status === "dead") return;
+        var revived = l.status === "soft";
         if (l.remaining !== null) l.remaining += 600;
         if (l.status === "soft") { l.status = "live"; l.remaining = Math.max(l.remaining, 600); }
-        emit("extended"); render();
+        emit("extended", { revived: revived }); render();
       },
       pause: function () {
         var l = current();
         if (!l || l.status === "dead" || l.status === "soft") return;
         l.status = l.status === "paused" ? "live" : "paused";
-        emit("paused"); render();
+        emit("paused", { paused: l.status === "paused" }); render();
       },
       copy: function () { var l = current(); if (l && urlOf(l)) notify("已複製：" + urlOf(l)); },
       qr: function () { var l = current(); if (l && urlOf(l)) openQr(l); },
@@ -653,7 +671,7 @@
         d.appendChild(pre);
         d.appendChild(el("p", "sim-qrurl", urlOf(l)));
         d.appendChild(el("p", "sim-qrnote", "（這是示意圖，掃不了。真的 zinc 會畫出可以掃的 QR。）"));
-        buttons(d, [{ id: "save", text: "s 存成 PNG/SVG", fn: function () { actions.save(); } }, { id: "back", text: "esc 返回", fn: function () { closeModal(); } }]);
+        buttons(d, [{ id: "save", text: "s 存成 PNG/SVG", fn: function () { run("save"); } }, { id: "back", text: "esc 返回", fn: function () { closeModal(); } }]);
       });
       emit("qr");
     }
@@ -723,7 +741,7 @@
               return;
             }
             closeModal();
-            if (edit) updateLink(cur, built); else createLink(built);
+            if (edit) updateLink(cur, built); else createLink(built, kind === "clone");
         };
         S.modal.submit = submit;                                            // Enter in any text field = the create/save button (zinc/tui.py: NewLink.on_input_submitted)
         buttons(d, [
@@ -733,7 +751,7 @@
       });
     }
 
-    function createLink(built) {
+    function createLink(built, clone) {
       var sp = built.spec;
       notify("建立中：掃描目標、安全檢查、開隧道…", "", 4);
       setTimeout(function () {
@@ -745,7 +763,9 @@
         S.sel = S.links.length - 1;
         var url = urlOf(l);
         notify(S.settings.auto_copy ? "已建立並複製：" + url : "已建立：" + url + "（按 c 複製）", "", 8);
-        emit("created", { customToken: !!sp.token, token: l.token });
+        var facts = factsOf(built);
+        facts.customToken = !!sp.token; facts.token = l.token; facts.clone = !!clone;
+        emit("created", facts);
         render();
       }, 700);
     }
@@ -763,7 +783,7 @@
     function openSettings() {
       openModal("設定", function (d) {
         d.classList.add("wide");
-        var level = "basic", query = "", key = null, draft = {};
+        var level = "basic", query = "", key = null, draft = {}, usedPreset = false;
         var valueOf = function (k) { return Object.prototype.hasOwnProperty.call(draft, k) ? draft[k] : S.settings[k]; };
         var row2 = el("div", "sim-row2");
         var levelSel = doc.createElement("select"); levelSel.id = "sim-level"; levelSel.setAttribute("aria-label", "層級");
@@ -860,6 +880,7 @@
             if (r.ok && !sameValue(valueOf(k), r.value)) { stage(k, r.value); changed.push(k); }
           });
           fill();
+          if (changed.length) usedPreset = true;
           say(changed.length ? "✓ 「" + name + "」改了 " + changed.length + " 項：" + changed.slice(0, 4).map(function (k) { return optByKey[k].label; }).join("、") + (changed.length > 4 ? "…" : "") + "（按「儲存」才生效）"
             : "「" + name + "」跟你目前的設定一樣，沒有要改的", true);
         });
@@ -869,7 +890,7 @@
             var keys = Object.keys(draft);
             keys.forEach(function (k) { S.settings[k] = draft[k]; });
             closeModal();
-            if (keys.length) { notify("已儲存 " + keys.length + " 項設定：~/.config/zinc/config.json", "", 6); emit("saved", { keys: keys }); }
+            if (keys.length) { notify("已儲存 " + keys.length + " 項設定：~/.config/zinc/config.json", "", 6); emit("saved", { keys: keys, preset: usedPreset }); }
             render();
           } },
           { id: "cancel", text: "取消", fn: function () { closeModal(); } }
@@ -895,7 +916,7 @@
         }
         if (S.modal.title === "QR" && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && (e.key === "q" || e.key === "s")) {
           e.preventDefault();
-          if (e.key === "q") closeModal(); else actions.save();
+          if (e.key === "q") closeModal(); else run("save");
         }
         return;
       }
@@ -933,7 +954,7 @@
     renderFoot();
     render();
     return {
-      state: S, tick: tick, press: run, notify: notify, reset: function () { closeModal(true); S.events = []; S.clock = 0; data.options.forEach(function (o) { S.settings[o.key] = JSON.parse(JSON.stringify(o.default)); }); seedLinks(); render(); if (H.onEvent) H.onEvent("reset", { name: "reset" }, []); },
+      state: S, tick: tick, press: run, notify: notify, reset: function () { closeModal(true); S.events = []; S.clock = 0; data.options.forEach(function (o) { S.settings[o.key] = JSON.parse(JSON.stringify(o.default)); }); seedLinks(); render(); if (H.onEvent) H.onEvent("reset", { name: "reset" }, S.events); },
       focus: function () { host.focus(); }
     };
   }
@@ -942,16 +963,13 @@
   function init() {
     var host = document.getElementById("sim");
     if (!host) return;
-    var status = document.getElementById("sim-status"), missions = document.querySelectorAll("[data-mission]"), counter = document.getElementById("sim-count");
-    var setMissions = function (done) {
-      Array.prototype.forEach.call(missions, function (li) { li.classList.toggle("done", done.indexOf(li.getAttribute("data-mission")) >= 0); });
-      if (counter) counter.textContent = done.length + " / " + MISSIONS.length;
-    };
+    var status = document.getElementById("sim-status");
+    var setMissions = checklist(document);
     var fail = function () { if (status) status.hidden = false; host.hidden = true; };
     fetch("data/tui.json").then(function (r) { if (!r.ok) throw new Error("tui.json " + r.status); return r.json(); }).then(function (data) {
       var words = root.ZincWords;
       host.hidden = false;
-      var sim = mount(host, data, { makeHost: words && words.makeHost, onEvent: function (name, e, done) { if (name !== "pressed") setMissions(done); } });
+      var sim = mount(host, data, { makeHost: words && words.makeHost, onEvent: function (name, e, events) { setMissions(events); } });
       setMissions([]);
       var visible = true, timer = null;
       var loop = function () { if (!timer) timer = setInterval(function () { if (visible && !document.hidden) sim.tick(); }, 1000); };
@@ -967,6 +985,83 @@
       if (latest) noteVersion(data.version, latest);
       document.addEventListener("zinc:latest", function (e) { noteVersion(data.version, e.detail); });
     }).catch(fail);
+  }
+
+  /* the chapters beside the screen: ticks, the chapter switcher, a badge when a chapter is finished, fireworks when all of them are */
+  function checklist(doc) {
+    var chapters = Array.prototype.map.call(doc.querySelectorAll(".chapter"), function (box) {
+      return { box: box, items: Array.prototype.slice.call(box.querySelectorAll("[data-mission]")), won: false };
+    });
+    var missions = [], tabs = doc.getElementById("chapter-tabs"), current = 0, finished = false;
+    var counter = doc.getElementById("sim-count"), total = doc.getElementById("sim-total"), badge = doc.getElementById("achievement"), timer = null;
+    chapters.forEach(function (c) {
+      c.items.forEach(function (li) { var d = JSON.parse(li.getAttribute("data-done")); missions.push({ id: li.getAttribute("data-mission"), on: d.on, where: d.where }); });
+    });
+    var ticked = function (c) { return c.items.filter(function (li) { return li.classList.contains("done"); }).length; };
+    var show = function () {
+      chapters.forEach(function (c, i) {
+        c.box.hidden = i !== current;
+        var tab = tabs.children[i];
+        tab.setAttribute("aria-pressed", i === current ? "true" : "false");
+        tab.textContent = (c.won ? "✓ " : "") + (i + 1);
+        tab.setAttribute("aria-label", c.box.querySelector("h4").textContent);
+      });
+      if (counter && chapters[current]) counter.textContent = ticked(chapters[current]) + " / " + chapters[current].items.length;
+    };
+    if (tabs) {
+      chapters.forEach(function (c, i) {
+        var b = doc.createElement("button");
+        b.type = "button"; b.className = "seg-b";
+        b.addEventListener("click", function () { current = i; show(); });
+        tabs.appendChild(b);
+      });
+    }
+    var award = function (c) {
+      if (!badge) return;
+      var name = doc.getElementById("achievement-name");
+      name.textContent = "";
+      Array.prototype.forEach.call(c.box.querySelector(".badge-name").childNodes, function (n) {
+        var copy = n.cloneNode(true);
+        if (copy.setAttribute) copy.setAttribute("data-made", "");       // a copy made by script is not a new sentence to translate
+        name.appendChild(copy);
+      });
+      badge.classList.add("on");
+      clearTimeout(timer);
+      timer = setTimeout(function () { badge.classList.remove("on"); }, 6000);
+    };
+    return function (events) {
+      var done = missionsDone(events, missions), fresh = null;
+      chapters.forEach(function (c) {
+        c.items.forEach(function (li) { li.classList.toggle("done", done.indexOf(li.getAttribute("data-mission")) >= 0); });
+        var full = ticked(c) === c.items.length;
+        if (full && !c.won) fresh = c;
+        c.won = full;
+      });
+      if (total) total.textContent = done.length + " / " + missions.length;
+      if (tabs) show();
+      if (fresh) award(fresh);
+      var all = missions.length > 0 && done.length === missions.length;
+      if (all && !finished) fireworks(doc.getElementById("fireworks"));
+      finished = all;
+    };
+  }
+
+  function fireworks(canvas) {
+    if (!canvas || !canvas.getContext || (root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    var g = canvas.getContext("2d"), w = canvas.width = root.innerWidth, h = canvas.height = root.innerHeight, sparks = [], frame = 0;
+    var colours = ["#e11d48", "#f59e0b", "#10b981", "#3b82f6", "#a855f7"];
+    canvas.classList.add("on");
+    var step = function () {
+      if (frame % 18 === 0 && frame < 110) {
+        var x = w * (0.2 + Math.random() * 0.6), y = h * (0.15 + Math.random() * 0.35), colour = colours[(frame / 18) % colours.length];
+        for (var i = 0; i < 48; i++) { var a = (i / 48) * Math.PI * 2, v = 2 + Math.random() * 3; sparks.push({ x: x, y: y, dx: Math.cos(a) * v, dy: Math.sin(a) * v, life: 60, c: colour }); }
+      }
+      g.clearRect(0, 0, w, h);
+      sparks = sparks.filter(function (p) { return p.life > 0; });
+      sparks.forEach(function (p) { p.x += p.dx; p.y += p.dy; p.dy += 0.06; p.life--; g.globalAlpha = p.life / 60; g.fillStyle = p.c; g.fillRect(p.x, p.y, 3, 3); });
+      if (++frame < 180) root.requestAnimationFrame(step); else canvas.classList.remove("on");
+    };
+    root.requestAnimationFrame(step);
   }
 
   /* is version `a` newer than `b`? Dotted numbers, optionally with a pre-release the way Python spells it ("0.2.0b1", "0.2.0rc2");
@@ -997,7 +1092,7 @@
   var api = { makeToken: makeToken, fmtRemaining: fmtRemaining, quoteToken: quoteToken, urlOf: urlOf, validateToken: validateToken, parseTargets: parseTargets,
     buildFromForm: buildFromForm, parseRules: parseRules, parseStart: parseStart, parseOverrides: parseOverrides, formatTargets: formatTargets, formatRules: formatRules,
     formatOverrides: formatOverrides, repr: repr, pyFloat: pyFloat, pyRound: pyRound, splitUrl: splitUrl, coerceOption: coerceOption, optText: optText, optDisplay: optDisplay,
-    optionsFor: optionsFor, spark: spark, bars: bars, stateLabel: stateLabel, detailLines: detailLines, missionsDone: missionsDone, isNewer: isNewer, MISSIONS: MISSIONS,
+    optionsFor: optionsFor, spark: spark, bars: bars, stateLabel: stateLabel, detailLines: detailLines, missionsDone: missionsDone, factsOf: factsOf, isNewer: isNewer,
     fakeQr: fakeQr, mount: mount, B64: B64 };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else {

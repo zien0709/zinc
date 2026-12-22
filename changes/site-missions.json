@@ -1,0 +1,56 @@
+{
+  "id": "site-missions",
+  "title": "The things to try beside the demo screen are now six chapters, with a badge for each and fireworks at the end",
+  "kind": "feat",
+  "why": "Five steps showed little of what the screen can do. The chapters come from one data file (docs/data/missions.json), so adding or changing a step needs no script change.",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "Every one of the 34 steps can be done in the demo screen and ticks itself; finishing a chapter shows its badge, finishing all of them shows fireworks.",
+      "tests": [
+        "tests/test_site_browser.py::test_every_step_in_every_chapter_can_be_done_and_finishing_is_celebrated"
+      ],
+      "mutants": [
+        "MS6"
+      ]
+    },
+    {
+      "id": "c2",
+      "text": "A step is ticked only by doing what it asks, and nothing celebrates early.",
+      "tests": [
+        "tests/test_site_browser.py::test_only_the_chosen_chapter_is_shown_and_nothing_celebrates_early"
+      ],
+      "mutants": [
+        "MS1",
+        "MS2",
+        "MS3",
+        "MS4"
+      ]
+    },
+    {
+      "id": "c3",
+      "text": "With reduced motion there are no fireworks; the badge still appears.",
+      "tests": [
+        "tests/test_site_browser.py::test_with_reduced_motion_finishing_a_chapter_still_shows_its_badge_and_there_are_no_fireworks_at_the_end"
+      ],
+      "mutants": [
+        "MS5"
+      ]
+    },
+    {
+      "id": "c4",
+      "text": "The build refuses a chapter list with the wrong number of steps, a repeated id or a missing language.",
+      "tests": [
+        "tests/test_site_data.py::test_a_broken_chapter_list_is_refused_by_the_build"
+      ],
+      "mutants": [
+        "MS7",
+        "MS8"
+      ]
+    }
+  ],
+  "limits": [
+    "Progress is not kept: a reload starts over.",
+    "The terminal screen itself is Traditional Chinese only, so the steps name its labels in Chinese."
+  ]
+}

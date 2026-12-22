@@ -171,8 +171,8 @@ def test_the_faq_answer_states_what_the_tool_measures_and_how_that_compares_with
     rep = W.report()["en"]
     total, requests = rep["total"], len(rep["files"])
     answer = faq_light()
-    assert abs(total - 210_000) <= 8_000, f"the English page is {total} bytes now: change 'about 210 KB' in the FAQ answer `light`"
-    assert "about 210 KB" in answer["en"] and "約 210 KB" in answer["zh"]
+    assert abs(total - 220_000) <= 8_000, f"the English page is {total} bytes now: change 'about 220 KB' in the FAQ answer `light`"
+    assert "about 220 KB" in answer["en"] and "約 220 KB" in answer["zh"]
     assert f"in {requests} requests" in answer["en"] and f"{requests} 個請求" in answer["zh"], f"the page opens with {requests} files now"
     times = round(ALMANAC_MEDIAN_PHONE_HOME_PAGE / total)
     assert times == 12, f"the page is 1/{times} of the median phone home page now: change 'a twelfth' / '十二分之一' in the FAQ answer `light`"
