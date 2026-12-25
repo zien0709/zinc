@@ -476,6 +476,7 @@ def test_linkcheck_picks_the_longest_link_when_the_first_one_is_wrapped(box, cap
         monkeypatch.setattr(ft, "pane_text", lambda session: f"? {wrapped}\n? {full}\n")
         assert ft.main(["linkcheck", "zinc"]) == 0
     out = say_of(capsys)
+    assert "asking for the longest one three ways" in out
     assert "302  asked with the secret" in out and "404  asked with no secret" in out and "404  asked with a wrong secret" in out
     assert SECRET not in out and SECRET not in saved("log.txt")
 
