@@ -10,7 +10,10 @@
       "tests": [
         "tests/test_field_test.py::test_linkcheck_picks_the_longest_link_when_the_first_one_is_wrapped"
       ],
-      "mutants": []
+      "mutants": [
+        "FT31",
+        "FT32"
+      ]
     }
   ],
   "limits": [
