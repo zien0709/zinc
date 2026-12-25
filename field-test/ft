@@ -419,11 +419,11 @@ def cmd_linkcheck(args: list[str]) -> int:
         say("no link on that screen. Lines that mention trycloudflare (the window may be too narrow; make the SSH window wider and look again):")
         say("\n".join(l for l in text.splitlines() if "trycloudflare" in l) or "(none)")
         return result("linkcheck", False, "no link found on the screen")
-    base, secret = links[0]
+    base, secret = max(links, key=lambda pair: len(pair[1]))
     wrong = secret[:-1] + ("a" if secret[-1] != "a" else "b")
     checks = [("with the secret", "/" + secret, GOOD_FOR_A_VISITOR, 6), ("with no secret", "/", {404}, 3), ("with a wrong secret", "/" + wrong, {404}, 3)]
     bad = 0
-    say(f"found {len(set(links))} link(s) on the screen; asking for the first one three ways")
+    say(f"found {len(set(links))} link(s) on the screen; asking for the longest one three ways")
     for label, path, wanted, tries in checks:
         code, where = ask(base + path, wanted, tries)
         good = code in wanted
