@@ -1,0 +1,20 @@
+{
+  "id": "ft-linkcheck-longest-url",
+  "title": "field-test/ft linkcheck picks the longest matching link on the screen instead of the first",
+  "kind": "fix",
+  "why": "On a real Ubuntu 22.04.5 LTS field test of v0.2.0-beta.3 inside tmux (even at 200 columns wide), zinc's right detail pane wrapped the trycloudflare URL across two lines. Pressing q opens the QR dialog with the full single-line URL, but cmd_linkcheck used links[0] and grabbed the truncated URL from the background pane, returning 404 for the secret check. Picking the longest match by secret length selects the complete URL when both appear on screen.",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "cmd_linkcheck chooses the match with the longest secret on the screen so a wrapped link in the background pane does not shadow the full link in the QR dialog.",
+      "tests": [
+        "tests/test_field_test.py::test_linkcheck_picks_the_longest_link_when_the_first_one_is_wrapped"
+      ],
+      "mutants": []
+    }
+  ],
+  "limits": [
+    "If only the wrapped URL is visible (QR dialog closed), cmd_linkcheck still sees only the truncated prefix; opening the QR dialog (q) puts the full URL on one line.",
+    "The new unit test in tests/test_field_test.py was not run with pytest on this Windows machine because pytest is not installed in the system Python; the patched ./ft linkcheck was run live against v0.2.0-beta.3 on Ubuntu 22.04.5 LTS."
+  ]
+}

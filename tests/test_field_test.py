@@ -468,6 +468,18 @@ def test_linkcheck_of_a_session_that_does_not_exist_fails(box, capsys):
     assert "no tmux session called 'nope'" in say_of(capsys)
 
 
+def test_linkcheck_picks_the_longest_link_when_the_first_one_is_wrapped(box, capsys, monkeypatch):
+    monkeypatch.setenv("FT_LINK_HOST", r"127\.0\.0\.1:\d+")
+    with link_server() as port:
+        wrapped = f"http://127.0.0.1:{port}/{SECRET[:6]}\n{SECRET[6:]}"
+        full = f"http://127.0.0.1:{port}/{SECRET}"
+        monkeypatch.setattr(ft, "pane_text", lambda session: f"? {wrapped}\n? {full}\n")
+        assert ft.main(["linkcheck", "zinc"]) == 0
+    out = say_of(capsys)
+    assert "302  asked with the secret" in out and "404  asked with no secret" in out and "404  asked with a wrong secret" in out
+    assert SECRET not in out and SECRET not in saved("log.txt")
+
+
 # ---- shot --------------------------------------------------------------------------------------------------------------------------------
 def png_pixels(path: Path):
     data = path.read_bytes()
