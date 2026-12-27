@@ -1,0 +1,51 @@
+{
+  "id": "mutate-needs-a-tool",
+  "title": "The mutation runner no longer reports a survivor when the tests that need a browser or node did not run",
+  "kind": "fix",
+  "why": "The v0.2.0-beta.3 release report listed 25 survivors that were not test gaps: 24 had browser tests that were skipped in CI, and one test was blinded by a variable CI sets for every job.",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "A mutant that passes while a browser or node test was skipped is reported as not run.",
+      "tests": [
+        "tests/test_tools.py::test_runner_does_not_call_it_a_survivor_when_the_tests_that_need_a_browser_or_node_were_skipped"
+      ],
+      "mutants": [
+        "MR18",
+        "MR19",
+        "MR20"
+      ]
+    },
+    {
+      "id": "c2",
+      "text": "The test of the UTF-8 pipes catches its mutant even where PYTHONIOENCODING is already set.",
+      "tests": [
+        "tests/test_encoding.py::test_the_programs_tests_start_write_utf8_to_their_pipes_even_on_a_system_that_cannot_hold_chinese"
+      ],
+      "mutants": [
+        "EN11"
+      ]
+    },
+    {
+      "id": "c3",
+      "text": "One named test in a module that skips itself for want of a browser counts as not run, not as broken.",
+      "tests": [
+        "tests/test_tools.py::test_runner_calls_one_named_test_in_a_module_without_a_browser_skipped_not_broken"
+      ],
+      "mutants": [
+        "MR21"
+      ]
+    },
+    {
+      "id": "c4",
+      "text": "No mutant passes a second -q to pytest, which would hide the counts the runner reads.",
+      "tests": [
+        "tests/test_tools.py::test_runner_mutants_do_not_ask_pytest_to_be_quieter_than_the_runner_already_does"
+      ],
+      "mutants": []
+    }
+  ],
+  "limits": [
+    "The runner recognises the skip reasons the tests give today; a new wording has to be added to it."
+  ]
+}

@@ -563,6 +563,35 @@ def test_a_mutant_is_killed_survives_is_skipped_or_has_no_tests_and_skipped_is_n
         assert "test_checks.py::test_x" in got[2], got[2]       # caught by the assertion failing, not by an import that broke on the way
 
 
+@pytest.mark.parametrize("reason, verdict", [("could not import 'playwright.sync_api': No module named playwright", "SKIPPED"),
+                                             ("Chromium is not available: nothing to launch", "SKIPPED"), ("no Chromium: nothing to launch", "SKIPPED"),
+                                             ("node is not installed", "SKIPPED"), ("this system has no symlinks", "SURVIVED")])
+def test_runner_does_not_call_it_a_survivor_when_the_tests_that_need_a_browser_or_node_were_skipped(tmp_path, monkeypatch, reason, verdict):
+    """The beta.3 release report listed 24 survivors in docs/script.js. Their tests are a plain file and a browser file; the CI job had no
+    browser, the plain half passed, and the runner said nothing was checking the behaviour. Installing a browser caught all 24."""
+    monkeypatch.setattr(mutate, "ROOT", mini_project(tmp_path))
+    (tmp_path / "tests" / "test_needs.py").write_text(f"import pytest\n\n\ndef test_needs_a_tool():\n    pytest.skip({reason!r})\n", encoding="utf-8")
+    got = mutate.run_one(("T1", "zinc/a.py", "X = 1", "X = 2", "x is wrong", ["tests/test_shrugs.py", "tests/test_needs.py"]))
+    assert got[1] == verdict, got
+
+
+def test_runner_calls_one_named_test_in_a_module_without_a_browser_skipped_not_broken(tmp_path, monkeypatch):
+    """Six website mutants name a single browser test. With no Playwright pytest cannot find that test in the module it skipped, and
+    leaves with status 4, which the runner read as "the test list matches nothing"."""
+    monkeypatch.setattr(mutate, "ROOT", mini_project(tmp_path))
+    (tmp_path / "tests" / "test_needs.py").write_text("import pytest\n\npytest.skip(\"Chromium is not available: x\", allow_module_level=True)\n", encoding="utf-8")
+    got = mutate.run_one(("T1", "zinc/a.py", "X = 1", "X = 2", "x is wrong", ["tests/test_needs.py::test_one"]))
+    assert got[1] == "SKIPPED", got
+    typo = mutate.run_one(("T1", "zinc/a.py", "X = 1", "X = 2", "x is wrong", ["tests/test_checks.py::test_no_such_test"]))
+    assert typo[1] != "SKIPPED", typo
+
+
+def test_runner_mutants_do_not_ask_pytest_to_be_quieter_than_the_runner_already_does():
+    """The runner passes -q and reads the line that counts passed and skipped tests. A second -q takes that line away, and six website
+    mutants then read as BROKEN wherever there is no browser."""
+    assert [mid for mid, *_rest, tests in mutate.M if {"-q", "-qq", "--quiet"} & set(tests)] == []
+
+
 def test_an_installed_copy_of_the_package_does_not_hide_the_project_under_test(tmp_path, monkeypatch):
     """A PC where `pip install zinc-link` was run (not -e) has a regular package `zinc` in its site-packages. The mini project's own
     `zinc` folder used to have no __init__.py, and Python prefers a regular package anywhere on the path to a folder without one, so the

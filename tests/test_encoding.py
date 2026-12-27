@@ -211,7 +211,10 @@ def test_the_programs_tests_start_write_utf8_to_their_pipes_even_on_a_system_tha
     it cannot print this word at all, and with it the word arrives intact."""
     word = "\u92c5\u9023\u7d50"                                      # 鋅連結, written as escapes so no editor can change it
     env = {**os.environ, "LC_ALL": "C", "LANG": "C", "PYTHONCOERCECLOCALE": "0", "PYTHONUTF8": "0"}
-    code = "print('\\u92c5\\u9023\\u7d50')"                              # the child builds the word itself: no Chinese on the command line
+    env.pop("PYTHONIOENCODING", None)          # CI sets it for every job; left in, it does conftest's work and this test cannot tell
+    child = "print('\\u92c5\\u9023\\u7d50')"                             # the child builds the word itself: no Chinese on the command line
+    conftest = str(Path(__file__).with_name("conftest.py"))
+    code = f"import runpy, subprocess, sys; runpy.run_path({conftest!r}); sys.exit(subprocess.run([sys.executable, '-c', {child!r}]).returncode)"
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, env=env, timeout=30)
     assert r.returncode == 0, r.stderr.decode("utf-8", "replace")
     assert r.stdout.decode("utf-8").strip() == word
