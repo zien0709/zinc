@@ -473,7 +473,8 @@ def test_linkcheck_picks_the_longest_link_when_the_first_one_is_wrapped(box, cap
     with link_server() as port:
         wrapped = f"http://127.0.0.1:{port}/{SECRET[:6]}\n{SECRET[6:]}"
         full = f"http://127.0.0.1:{port}/{SECRET}"
-        monkeypatch.setattr(ft, "pane_text", lambda session: f"? {wrapped}\n? {full}\n")
+        other = f"http://127.0.0.1:{port}/unrelated_longer_secret_123"
+        monkeypatch.setattr(ft, "pane_text", lambda session: f"? {wrapped}\n? {full}\n? {other}\n")
         assert ft.main(["linkcheck", "zinc"]) == 0
     out = say_of(capsys)
     assert "asking for the longest one three ways" in out
