@@ -1,0 +1,32 @@
+{
+  "id": "ci-rerun-and-browser",
+  "title": "Re-running release jobs replaces their artifacts, and the mutation job has a browser",
+  "kind": "fix",
+  "why": "After re-running failed jobs of v0.2.0-beta.3 the release job picked up an earlier release-bundle, and the mutation job had no browser.",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "Every artifact upload replaces one of the same name from an earlier attempt.",
+      "tests": [
+        "tests/test_workflows.py::test_every_upload_replaces_what_an_earlier_attempt_of_the_run_left"
+      ],
+      "mutants": [
+        "WF29"
+      ]
+    },
+    {
+      "id": "c2",
+      "text": "The mutation job installs Chromium before it runs the mutants.",
+      "tests": [
+        "tests/test_workflows.py::test_the_mutation_job_has_a_browser_before_it_breaks_anything"
+      ],
+      "mutants": [
+        "WF30"
+      ]
+    }
+  ],
+  "limits": [
+    "Only a real re-run on GitHub can show that the replaced artifact is the one downloaded; not tried yet.",
+    "A tag made before this change keeps the old workflow, also when its run is re-run."
+  ]
+}

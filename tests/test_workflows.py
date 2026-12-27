@@ -400,6 +400,20 @@ def test_artifact_names_follow_the_scheme_the_assembler_understands():
                 assert "matrix." in st["with"]["name"], (job, st["with"]["name"])
 
 
+def test_every_upload_replaces_what_an_earlier_attempt_of_the_run_left():
+    """Re-running failed jobs of v0.2.0-beta.3 left several artifacts of one name, and the release job took an old release-bundle:
+    a draft titled "ready" with a report that said NOT READY and one executable missing."""
+    steps = [(job, st) for job, st in every_step() if st.get("uses", "").startswith("actions/upload-artifact")]
+    assert steps
+    assert [(job, st["with"]["name"]) for job, st in steps if st["with"].get("overwrite") is not True] == []
+
+
+def test_the_mutation_job_has_a_browser_before_it_breaks_anything():
+    runs = [st.get("run", "") for st in JOBS["mutation"]["steps"]]
+    browser = next(i for i, r in enumerate(runs) if "playwright install --with-deps chromium" in r and "pip install playwright" in r)
+    assert browser < next(i for i, r in enumerate(runs) if "tools/mutate.py" in r)
+
+
 def test_what_is_downloaded_was_uploaded_and_the_report_job_downloads_everything_into_the_bundle_folder():
     uploads = {s["with"]["name"] for _, s in every_step() if s.get("uses", "").startswith("actions/upload-artifact")}
     for job, st in every_step():
