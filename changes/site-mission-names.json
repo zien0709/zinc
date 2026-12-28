@@ -1,0 +1,56 @@
+{
+  "id": "site-mission-names",
+  "title": "The groups of things to try are named, show their reward in advance, and their six lines make a poem",
+  "kind": "feat",
+  "why": "Six bare numbers did not say what a group was about, and a badge nobody could see before earning it gave no reason to finish one.",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "Each group's button carries its title in the reader's language and how many of its steps are done.",
+      "tests": [
+        "tests/test_site_browser.py::test_the_switcher_names_each_group_in_the_readers_language_and_counts_its_ticks"
+      ],
+      "mutants": [
+        "MS9",
+        "MS10"
+      ]
+    },
+    {
+      "id": "c2",
+      "text": "A group's line and reward are visible before the first tick, and the reward unlocks when the group is done.",
+      "tests": [
+        "tests/test_site_browser.py::test_the_reward_and_the_hook_of_a_group_are_on_show_before_anything_is_ticked",
+        "tests/test_site_browser.py::test_every_step_in_every_chapter_can_be_done_and_finishing_is_celebrated"
+      ],
+      "mutants": [
+        "MS12",
+        "MS14"
+      ]
+    },
+    {
+      "id": "c3",
+      "text": "The six lines are shown together as a poem only when every step is done.",
+      "tests": [
+        "tests/test_site_browser.py::test_every_step_in_every_chapter_can_be_done_and_finishing_is_celebrated"
+      ],
+      "mutants": [
+        "MS11",
+        "MS13"
+      ]
+    },
+    {
+      "id": "c4",
+      "text": "A group without a line in both languages is refused by the build.",
+      "tests": [
+        "tests/test_site_data.py::test_a_broken_chapter_list_is_refused_by_the_build"
+      ],
+      "mutants": [
+        "MS15"
+      ]
+    }
+  ],
+  "limits": [
+    "Rhyme is not checked by any test.",
+    "A further language added as an overlay would still show the English titles on the buttons."
+  ]
+}

@@ -756,6 +756,7 @@ def test_real_looking_repository_names_are_accepted(repo):
     (lambda c: c[0]["items"].__delitem__(slice(4, None)), "5 or 6 items"),
     (lambda c: c[1]["items"][0].__setitem__("id", c[0]["items"][0]["id"]), "used twice"),
     (lambda c: c[2]["items"][0]["text"].__setitem__("zh", " "), "both languages"),
+    (lambda c: c[3].pop("hook"), "both languages"),
 ])
 def test_a_broken_chapter_list_is_refused_by_the_build(tmp_path, break_it, says):
     import json

@@ -1573,9 +1573,40 @@ def test_every_step_in_every_chapter_can_be_done_and_finishing_is_celebrated(ope
         assert page.locator("#achievement.on").count() == 1
         assert chapter["badge"]["en"] in page.locator("#achievement-name").text_content()
         assert page.locator("#chapter-tabs button").nth(number).inner_text().startswith("✓")
+        assert prize_icon(page, chapter["id"]) == "🏅"
+        assert page.locator("#poem").is_visible() == (number == len(chapters) - 1), "the poem is the prize for all of them"
+    assert [v.inner_text() for v in page.locator("#poem .verse").all()] == [c["hook"]["en"] for c in chapters]
     assert page.inner_text("#sim-total") == f"{len(ids)} / {len(ids)}"
     assert page.locator("#fireworks.on").count() == 1
     assert problems == []
+
+
+def prize_icon(page, chapter_id):
+    return page.evaluate(f"getComputedStyle(document.querySelector('[data-chapter={chapter_id}] .prize'), '::before').content").strip('" ')
+
+
+@pytest.mark.parametrize("lang, key", [("en", "en"), ("zh-Hant", "zh")])
+def test_the_switcher_names_each_group_in_the_readers_language_and_counts_its_ticks(open_page, lang, key):
+    chapters = mission_chapters()
+    page, problems = open_page(width=360)
+    page.click(f'[data-set-lang="{lang}"]')
+    names = page.locator("#chapter-tabs .tab-name")
+    assert [n.inner_text().strip() for n in names.all()] == [c["title"][key] for c in chapters]
+    counts = page.locator("#chapter-tabs .tab-count")
+    assert [c.inner_text() for c in counts.all()] == [f"0 / {len(c['items'])}" for c in chapters]
+    mission_keys(page, "c", "e")                                        # one step in the first group, one in the second
+    assert [c.inner_text() for c in counts.all()][:3] == ["1 / 6", "1 / 5", "0 / 5"]
+    assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+    assert problems == []
+
+
+def test_the_reward_and_the_hook_of_a_group_are_on_show_before_anything_is_ticked(open_page):
+    first = mission_chapters()[0]
+    page, _ = open_page()
+    box = page.locator(f'[data-chapter="{first["id"]}"]')
+    assert box.locator(".hook").inner_text().strip() == first["hook"]["en"]
+    assert box.locator(".prize").is_visible() and first["badge"]["en"] in box.locator(".prize").inner_text()
+    assert prize_icon(page, first["id"]) == "🔒" and page.locator("#poem").is_hidden()
 
 
 def test_only_the_chosen_chapter_is_shown_and_nothing_celebrates_early(open_page):
@@ -1599,3 +1630,4 @@ def test_with_reduced_motion_finishing_a_chapter_still_shows_its_badge_and_there
     assert page.locator("#achievement.on").count() == 1
     assert page.inner_text("#sim-total").split(" / ")[0] == page.inner_text("#sim-total").split(" / ")[1]
     assert page.locator("#fireworks.on").count() == 0
+    assert page.locator("#poem").is_visible()                           # the poem is words, not motion: it stays

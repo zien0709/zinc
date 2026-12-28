@@ -998,20 +998,31 @@
       c.items.forEach(function (li) { var d = JSON.parse(li.getAttribute("data-done")); missions.push({ id: li.getAttribute("data-mission"), on: d.on, where: d.where }); });
     });
     var ticked = function (c) { return c.items.filter(function (li) { return li.classList.contains("done"); }).length; };
+    var copyInto = function (into, from) {
+      Array.prototype.forEach.call(from.childNodes, function (n) {
+        var copy = n.cloneNode(true);
+        if (copy.setAttribute) copy.setAttribute("data-made", "");       // a copy made by script is not a new sentence to translate
+        into.appendChild(copy);
+      });
+    };
     var show = function () {
       chapters.forEach(function (c, i) {
         c.box.hidden = i !== current;
         var tab = tabs.children[i];
         tab.setAttribute("aria-pressed", i === current ? "true" : "false");
-        tab.textContent = (c.won ? "✓ " : "") + (i + 1);
-        tab.setAttribute("aria-label", c.box.querySelector("h4").textContent);
+        tab.querySelector(".tab-mark").textContent = c.won ? "✓ " : "";
+        tab.querySelector(".tab-count").textContent = ticked(c) + " / " + c.items.length;
       });
       if (counter && chapters[current]) counter.textContent = ticked(chapters[current]) + " / " + chapters[current].items.length;
     };
     if (tabs) {
       chapters.forEach(function (c, i) {
-        var b = doc.createElement("button");
+        var b = doc.createElement("button"), name = doc.createElement("span"), mark = doc.createElement("span"), count = doc.createElement("span");
         b.type = "button"; b.className = "seg-b";
+        name.className = "tab-name"; mark.className = "tab-mark"; count.className = "tab-count";
+        name.appendChild(mark);
+        copyInto(name, c.box.querySelector("h4"));                        // the group's own title, in both languages
+        b.appendChild(name); b.appendChild(count);
         b.addEventListener("click", function () { current = i; show(); });
         tabs.appendChild(b);
       });
@@ -1020,11 +1031,7 @@
       if (!badge) return;
       var name = doc.getElementById("achievement-name");
       name.textContent = "";
-      Array.prototype.forEach.call(c.box.querySelector(".badge-name").childNodes, function (n) {
-        var copy = n.cloneNode(true);
-        if (copy.setAttribute) copy.setAttribute("data-made", "");       // a copy made by script is not a new sentence to translate
-        name.appendChild(copy);
-      });
+      copyInto(name, c.box.querySelector(".badge-name"));
       badge.classList.add("on");
       clearTimeout(timer);
       timer = setTimeout(function () { badge.classList.remove("on"); }, 6000);
@@ -1036,11 +1043,14 @@
         var full = ticked(c) === c.items.length;
         if (full && !c.won) fresh = c;
         c.won = full;
+        c.box.classList.toggle("won", full);
       });
       if (total) total.textContent = done.length + " / " + missions.length;
       if (tabs) show();
       if (fresh) award(fresh);
       var all = missions.length > 0 && done.length === missions.length;
+      var poem = doc.getElementById("poem");
+      if (poem) poem.classList.toggle("on", all);
       if (all && !finished) fireworks(doc.getElementById("fireworks"));
       finished = all;
     };

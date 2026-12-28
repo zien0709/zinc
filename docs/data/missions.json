@@ -7,6 +7,7 @@
     "en": "Your first link",
     "zh": "第一條連結"
    },
+   "hook": {"en": "Three little moves, a link is born.", "zh": "三個動作，長到不行的網址呱呱落地。"},
    "badge": {
     "en": "Link maker",
     "zh": "造連結的人"
@@ -92,6 +93,7 @@
     "en": "Looking after links",
     "zh": "照顧你的連結"
    },
+   "hook": {"en": "Stretch out its time, or hush till morn.", "zh": "加時還是暫停，照顧它就靠你。"},
    "badge": {
     "en": "Caretaker",
     "zh": "連結保母"
@@ -164,6 +166,7 @@
     "en": "Endings",
     "zh": "讓它結束"
    },
+   "hook": {"en": "When it has served, then say goodbye.", "zh": "緣分到了，好好跟它說再見。"},
    "badge": {
     "en": "Closer",
     "zh": "善終大師"
@@ -236,6 +239,7 @@
     "en": "Gates and games",
     "zh": "玩法與門禁"
    },
+   "hook": {"en": "Some doors are kind, and some are sly.", "zh": "想進門的，得先過你這一關。"},
    "badge": {
     "en": "Gatekeeper",
     "zh": "守門人"
@@ -331,6 +335,7 @@
     "en": "Send people different ways",
     "zh": "把人分流"
    },
+   "hook": {"en": "One link, but many roads to roam.", "zh": "同一個網址，各人走各人的路。"},
    "badge": {
     "en": "Traffic warden",
     "zh": "分流警察"
@@ -422,6 +427,7 @@
     "en": "Make it yours",
     "zh": "調成你的樣子"
    },
+   "hook": {"en": "Now make it yours, and call it home.", "zh": "調成你的樣子，這裡就是你住處。"},
    "badge": {
     "en": "Tinkerer",
     "zh": "改造王"

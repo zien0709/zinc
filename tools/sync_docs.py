@@ -329,10 +329,14 @@ def load_missions(root: Path) -> list[dict[str, Any]]:
             if x["id"] in seen:
                 raise SyncError(f"missions.json: the id {x['id']} is used twice")
             seen.add(x["id"])
-        for pair in [c["title"], c["badge"], *(i["text"] for i in c["items"])]:
+        for pair in [c["title"], c.get("hook", {}), c["badge"], *(i["text"] for i in c["items"])]:
             if not (pair.get("en", "").strip() and pair.get("zh", "").strip()):
                 raise SyncError(f"missions.json: chapter {c['id']} has a text that is not in both languages")
     return chapters
+
+
+PRIZE = {"en": "Tick them all to become:", "zh": "全部打勾，你就是："}
+POEM_TITLE = {"en": "Every step done. Those six lines were one poem.", "zh": "全部破完。剛剛那六句，其實是一首詩。"}
 
 
 def html_missions(chapters: list[dict[str, Any]], ctx: dict[str, Any]) -> str:
@@ -342,13 +346,19 @@ def html_missions(chapters: list[dict[str, Any]], ctx: dict[str, Any]) -> str:
     for c in chapters:
         out.append(f'<div class="chapter" data-chapter="{c["id"]}">')
         out.append(f'  <h4>{both(c["title"])}</h4>')
-        out.append(f'  <p class="badge-name">{both(c["badge"])}</p>')
+        out.append(f'  <p class="hook">{both(c["hook"])}</p>')
         out.append('  <ol class="missions">')
         for i in c["items"]:
             done = html.escape(json.dumps(i["done"], ensure_ascii=False, separators=(",", ":")), quote=True)
             out.append(f'    <li data-mission="{i["id"]}" data-done="{done}">{both(i["text"])}</li>')
         out.append("  </ol>")
+        out.append(f'  <p class="prize">{both(PRIZE)} <b class="badge-name">{both(c["badge"])}</b></p>')
         out.append("</div>")
+    # the hooks, read from top to bottom, are one poem; the page shows it when every step is done
+    out.append('<div class="poem" id="poem">')
+    out.append(f'  <p class="poem-title">{both(POEM_TITLE)}</p>')
+    out += [f'  <p class="verse">{both(c["hook"])}</p>' for c in chapters]
+    out.append("</div>")
     return "\n".join(out)
 
 

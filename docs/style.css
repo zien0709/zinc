@@ -507,10 +507,26 @@ kbd { font: 600 .84em/1 var(--mono); padding: 2px 6px 1px; border: 1.5px solid v
 .missions li.done span { background-size: 100% 2px; }
 .missions li.done::before { background: var(--hl-bg); }
 .missions li.done::after { content: "✓"; position: absolute; left: .2rem; top: -.02em; font: 800 1rem/1.3 var(--mono); color: var(--ink); }
-.chapter-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .8rem; }
-.chapter-tabs:empty, .badge-name { display: none; }
+.chapter-tabs { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: .4rem; margin-bottom: .8rem; }
+html[data-lang="en"] .chapter-tabs { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
+.chapter-tabs:empty { display: none; }
+.chapter-tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; padding: .45rem .3rem; line-height: 1.3; text-align: center; }
+.tab-count { font-weight: 400; }
 .chapter-tabs [aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.chapter h4 { margin: .2rem 0 .7rem; font-size: 1rem; }
+.chapter h4 { margin: .2rem 0 .3rem; font-size: 1rem; }
+.hook, .verse { font-family: var(--hand); color: var(--pen); font-size: 1.45rem; line-height: 1.25; }
+.hook [lang="zh-Hant"], .verse [lang="zh-Hant"] { font-family: var(--hand-zh); font-size: 1.1rem; line-height: 1.5; }
+.hook { margin: 0 0 .8rem; }
+.prize { margin: .5rem 0 0; padding: .55rem .8rem; border: 2px dashed var(--ink); border-radius: 6px; font-size: .9rem; }
+.prize::before { content: "🔒 "; }
+.badge-name { white-space: nowrap; }
+.won .prize { border-style: solid; background: var(--hl-bg); }
+.won .prize::before { content: "🏅 "; }
+.poem { display: none; margin-top: 1rem; padding: 1rem; border: 2px solid var(--ink); border-radius: 6px; background: var(--paper-2); text-align: center; }
+.poem.on { display: block; }
+.poem p { margin: 0; }
+.poem .verse [lang="en"] { font-size: 1.3rem; }
+.poem .poem-title { margin-bottom: .6rem; font-size: .9rem; color: var(--ink-2); }
 .achievement { position: fixed; right: 1rem; bottom: 1rem; z-index: 60; display: flex; gap: .8rem; align-items: center; max-width: calc(100vw - 2rem); padding: .7rem 1.1rem; border: 2px solid var(--ink); border-radius: 6px; background: var(--paper-2); color: var(--ink); transform: translateY(calc(100% + 2rem)); visibility: hidden; transition: transform .35s ease-out, visibility 0s .35s; }
 .achievement.on { transform: none; visibility: visible; transition: transform .35s ease-out; }
 .achievement p { margin: 0; }
