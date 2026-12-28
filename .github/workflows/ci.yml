@@ -467,6 +467,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: 0          # the release notes compare with earlier tags
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
@@ -501,6 +502,22 @@ jobs:
           mkdir -p release
           cp assets/* REPORT.md SHA256SUMS.txt release/
           ls -la release
+      - name: Draft the release notes (job summary and an artifact; this creates no release)
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          mkdir -p notes
+          if python tools/release_notes.py --summary assets/ci-summary.json --tag "$TAG" --out notes/RELEASE_NOTES.md; then
+            head -c 900000 notes/RELEASE_NOTES.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "**The release notes were not generated.** The log of this step says why." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          overwrite: true
+          name: release-notes
+          path: notes/
+          retention-days: 90
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           overwrite: true

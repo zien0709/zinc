@@ -231,7 +231,18 @@ and the tool never does. The first real one is `changes/trace-p1.json`; `changes
   `tests/test_trace.py::test_name`, `tests/test_trace.py::TestClass::test_name`) and `"mutants"` names ids from `tools/mutate.py`. A `feat`,
   `fix` or `perf` claim names at least one of the two: something that would notice.
 * `"limits"` is what you did not verify. Saying so is how a record earns trust.
+* `"impact"` is optional and is one of `security` or `breaking`. It moves the change to the top of the release notes. Leave it out otherwise.
 * There is no `"evidence"` key. That one is reserved for the machine, and a record that has it is refused.
+
+### Release notes
+
+`python tools/release_notes.py` drafts them from the records, the commits since the last release, the default settings and, in CI, the
+results of the run. It needs the whole history and the tags. The release run and a manual rehearsal both put the draft in the job summary
+and keep it as the `release-notes` artifact; it creates no release and publishes nothing.
+
+The order is fixed. Security fixes come first; then what behaves differently even if you change nothing (breaking changes, changed or new
+default settings); then features, fixes and speed, and inside each the change with more claims first. What was not checked always has a
+section of its own. Each change says, folded, why it is where it is.
 
 ### The report
 

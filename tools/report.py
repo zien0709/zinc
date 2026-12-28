@@ -30,6 +30,12 @@ from typing import Optional
 
 OK, WARN, BAD, SKIP = "✅", "⚠️", "❌", "⏭"
 SUMMARY_NAME = "ci-summary.json"
+NOT_PROVEN = (                                   # true of every release, whatever the run says; tools/release_notes.py lists them too
+    "Nobody has used the terminal UI by hand on Windows or macOS; the smoke test only starts it and quits it.",
+    "Long-running behaviour (days of uptime, hundreds of tunnels) is untested.",
+    "Passing mutation tests means the *known* bugs are caught, not that no bugs exist.",
+    "Cloudflare quick tunnels are a free, best-effort, testing-grade service with no uptime guarantee.",
+)
 VERDICT_WORD = {OK: "ok", WARN: "warn", BAD: "bad", SKIP: "skip"}
 AREA_ID = {"Tests": "tests", "Python package": "package", "Executables": "executables", "Mutation testing": "mutation",
            "Real-world check": "live", "Security scans": "security"}
@@ -318,11 +324,7 @@ def build_report(reports: Path, assets: Path, plan: dict, meta: dict, sections: 
         if meta.get("repo") and meta.get("attested"):
             out += [f"Build provenance is attested: `gh attestation verify <file> -R {meta['repo']}`."]
         out += [""]
-    out += ["## What this report does not prove", "",
-            "- Nobody has used the terminal UI by hand on Windows or macOS; the smoke test only starts it and quits it.",
-            "- Long-running behaviour (days of uptime, hundreds of tunnels) is untested.",
-            "- Passing mutation tests means the *known* bugs are caught, not that no bugs exist.",
-            "- Cloudflare quick tunnels are a free, best-effort, testing-grade service with no uptime guarantee.", ""]
+    out += ["## What this report does not prove", "", *(f"- {line}" for line in NOT_PROVEN), ""]
     return "\n".join(out), {"verdicts": verdicts, "overall": overall, "blockers": blockers}
 
 

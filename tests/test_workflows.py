@@ -6,7 +6,9 @@ that nothing in it can leak a secret or run unpinned third-party code, and that 
 from __future__ import annotations
 
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -240,7 +242,7 @@ def test_every_tool_the_workflow_calls_exists_and_understands_every_flag_given_t
         helptext = subprocess.run([sys.executable, str(path), "--help"], capture_output=True, text=True, timeout=60, encoding="utf-8").stdout
         for flag in flags:
             assert flag in helptext, f"{job}: {tool}.py has no {flag}"
-    assert seen == {"ci_plan", "floor_requirements", "mutate", "live_check", "smoke", "build_binary", "assemble", "report", "trace", "glibc_floor"}
+    assert seen == {"ci_plan", "floor_requirements", "mutate", "live_check", "smoke", "build_binary", "assemble", "report", "trace", "glibc_floor", "release_notes"}
 
 
 def test_every_tool_in_the_tools_folder_is_used_by_the_workflow():
@@ -391,7 +393,7 @@ def test_artifact_names_follow_the_scheme_the_assembler_understands():
     uploads = [s["with"]["name"] for _, s in every_step() if s.get("uses", "").startswith("actions/upload-artifact")]
     assert len(uploads) >= 11
     for name in uploads:
-        assert name.startswith(tuple(assemble.KINDS)) or name == "release-bundle", name
+        assert name.startswith(tuple(assemble.KINDS)) or name in ("release-bundle", "release-notes"), name     # these two are not inputs
     assert len(uploads) == len(set(uploads)) or any("matrix" in u for u in uploads)
     # a matrix job must put its matrix values in the artifact name, or two legs would collide
     for job in ("test", "binaries"):
@@ -464,3 +466,52 @@ def test_every_mutant_still_matches_exactly_one_place_in_its_file():
         if source.count(text) != 1 or text == replacement:
             stale.append(f"{mid} ({rel}: found {source.count(text)} times)")
     assert not stale, "mutants that no longer match their file: " + ", ".join(stale)
+
+
+# ---- the release notes: written by the report job for a tag and for a rehearsal alike, and never turned into a release
+def notes_step() -> tuple[dict, int]:
+    steps = JOBS["report"]["steps"]
+    found = [i for i, st in enumerate(steps) if "tools/release_notes.py" in st.get("run", "")]
+    assert len(found) == 1, "the report job drafts the release notes exactly once"
+    return steps[found[0]], found[0]
+
+
+def test_the_release_notes_are_drafted_after_the_report_with_the_history_they_need():
+    step, at = notes_step()
+    steps = JOBS["report"]["steps"]
+    report_at = next(i for i, st in enumerate(steps) if "tools/report.py" in st.get("run", ""))
+    assert report_at < at, "ci-summary.json is written by the report step"
+    assert "--summary assets/ci-summary.json" in step["run"] and '--tag "$TAG"' in step["run"]
+    assert "if" not in step, "a manual rehearsal drafts them too"
+    assert step["env"] == {"TAG": "${{ github.ref_type == 'tag' && github.ref_name || '' }}"}
+    checkout = next(st for st in steps if st.get("uses", "").startswith("actions/checkout"))
+    assert checkout["with"]["fetch-depth"] == 0, "without the history and the tags there is nothing to compare with"
+    upload = next(st for st in steps if st.get("with", {}).get("name") == "release-notes")
+    assert steps.index(upload) > at and upload["with"]["path"] == "notes/"
+    failed = step["run"].split("\nelse\n")[1]                                       # read as text too: the run of it below needs bash
+    assert '>> "$GITHUB_STEP_SUMMARY"' in failed, "a failed generator must say so in the summary"
+
+
+def test_the_release_notes_create_no_release_and_do_not_reach_the_draft():
+    step, _ = notes_step()
+    assert not re.search(r"\bgh\s+release\b|GH_TOKEN", step["run"] + str(step.get("env")))
+    assert "release/" not in step["run"], "what is copied into release/ is attached to the draft release"
+    assert "release-notes" not in str(JOBS["release"]) and "RELEASE_NOTES" not in str(JOBS["release"])
+
+
+@pytest.mark.skipif(sys.platform == "win32" or shutil.which("bash") is None, reason="needs bash")
+@pytest.mark.parametrize("code,expected", [(0, "THE NOTES"), (2, "were not generated")])
+def test_the_summary_shows_the_notes_or_says_that_there_are_none(tmp_path, code, expected):
+    """The step's own shell text, with a stand-in for the tool: a broken generator must neither stop the release run nor stay quiet."""
+    step, _ = notes_step()
+    (tmp_path / "tools").mkdir()
+    (tmp_path / "tools" / "release_notes.py").write_text(
+        "import sys\nfrom pathlib import Path\n"
+        f"if not {code}: Path(sys.argv[sys.argv.index('--out') + 1]).write_text('THE NOTES\\n')\nsys.exit({code})\n", encoding="utf-8")
+    (tmp_path / "bin").mkdir()
+    (tmp_path / "bin" / "python").symlink_to(sys.executable)
+    summary = tmp_path / "summary.md"
+    env = dict(os.environ, TAG="", GITHUB_STEP_SUMMARY=str(summary), PATH=f"{tmp_path / 'bin'}{os.pathsep}{os.environ['PATH']}")
+    r = subprocess.run(["bash", "-eo", "pipefail", "-c", step["run"]], cwd=tmp_path, env=env, capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert r.returncode == 0, r.stderr
+    assert expected in summary.read_text(encoding="utf-8")

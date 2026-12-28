@@ -1,0 +1,106 @@
+{
+  "id": "release-notes",
+  "title": "Release notes are drafted from the change records, in a fixed order that explains itself",
+  "kind": "feat",
+  "why": "The release page only carried the test report. What changed, what behaves differently without being asked and what nobody checked had to be written by hand, or not at all.",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "The order follows one table: security fixes first, then what breaks or changes behaviour, then features, fixes and speed; inside each, more claims first.",
+      "tests": [
+        "tests/test_release_notes.py::test_the_order_is_the_table",
+        "tests/test_release_notes.py::test_inside_one_rule_more_goes_first_and_follow_ups_last"
+      ],
+      "mutants": [
+        "NT5",
+        "NT6",
+        "NT7",
+        "NT9",
+        "NT10",
+        "NT11"
+      ]
+    },
+    {
+      "id": "c2",
+      "text": "The list starts at the right earlier release, and default settings are compared with the last stable one.",
+      "tests": [
+        "tests/test_release_notes.py::test_the_list_starts_at_the_right_earlier_release",
+        "tests/test_release_notes.py::test_changed_new_and_removed_defaults_are_listed_against_the_last_stable"
+      ],
+      "mutants": [
+        "NT1",
+        "NT2",
+        "NT3",
+        "NT4",
+        "NT14",
+        "NT15"
+      ]
+    },
+    {
+      "id": "c3",
+      "text": "What was not checked is always on the page and never folded, and missing results are not read as success.",
+      "tests": [
+        "tests/test_release_notes.py::test_missing_results_are_never_read_as_success",
+        "tests/test_release_notes.py::test_the_limits_of_the_records_and_of_the_project_are_never_folded"
+      ],
+      "mutants": [
+        "NT19",
+        "NT20",
+        "NT21",
+        "NT24",
+        "NT25"
+      ]
+    },
+    {
+      "id": "c4",
+      "text": "Each change says, folded, why it is where it is.",
+      "tests": [
+        "tests/test_release_notes.py::test_every_change_says_folded_why_it_is_where_it_is"
+      ],
+      "mutants": []
+    },
+    {
+      "id": "c5",
+      "text": "A tag run and a manual rehearsal both put the draft in the job summary; neither turns it into a release.",
+      "tests": [
+        "tests/test_workflows.py::test_the_release_notes_are_drafted_after_the_report_with_the_history_they_need",
+        "tests/test_workflows.py::test_the_release_notes_create_no_release_and_do_not_reach_the_draft",
+        "tests/test_workflows.py::test_the_summary_shows_the_notes_or_says_that_there_are_none"
+      ],
+      "mutants": [
+        "WF31",
+        "WF32",
+        "WF33"
+      ]
+    },
+    {
+      "id": "c6",
+      "text": "A record may mark itself as a security or a breaking change, and nothing else.",
+      "tests": [
+        "tests/test_trace.py::test_a_record_may_say_that_it_is_a_security_fix_or_breaks_something"
+      ],
+      "mutants": [
+        "TR46"
+      ]
+    },
+    {
+      "id": "c7",
+      "text": "Text from records and commits cannot add HTML to the page or notify anyone.",
+      "tests": [
+        "tests/test_release_notes.py::test_text_from_records_and_commits_cannot_add_html_or_notify_people"
+      ],
+      "mutants": [
+        "NT16",
+        "NT17",
+        "NT18"
+      ]
+    }
+  ],
+  "limits": [
+    "Not run on GitHub yet.",
+    "The text of each change is its record's English text; there is no Chinese version of it yet.",
+    "Security and breaking are marks people write, and no older record has one.",
+    "Only the settings table in zinc/options.py is compared; a default written elsewhere in the code is not seen.",
+    "The draft release on GitHub still carries the test report; these notes are not put there by the workflow."
+  ]
+}

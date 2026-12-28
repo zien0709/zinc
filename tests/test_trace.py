@@ -241,6 +241,7 @@ BAD_RECORDS = {
     "tests-a-string": (json.dumps(rec("tests-a-string", claims=[claim(tests="tests/test_alpha.py")])), "'tests' must be a list of names"),
     "mutants-with-a-number": (json.dumps(rec("mutants-with-a-number", claims=[claim(mutants=[1])])), "'mutants' must be a list of names"),
     "limits-a-string": (json.dumps(rec("limits-a-string", limits="none")), '"limits" must be a list'),
+    "made-up-impact": (json.dumps(rec("made-up-impact", impact="major")), '"impact" must be one of'),
 }
 
 
@@ -251,6 +252,11 @@ def test_a_badly_written_record_is_named_once_and_says_why(tmp_path, stem):
     assert verdict(rep) == [("bad-record", stem)]
     assert why in rep["findings"][0]["detail"]
     assert [c["valid"] for c in rep["changes"]] == [False]
+
+
+@pytest.mark.parametrize("impact", ["security", "breaking"])
+def test_a_record_may_say_that_it_is_a_security_fix_or_breaks_something(impact):
+    assert trace.record_problems(rec("marked", impact=impact), "marked") == []
 
 
 def test_a_record_with_a_name_the_trailer_could_not_carry_is_flagged_twice_once_for_the_file_once_for_the_commit(tmp_path):

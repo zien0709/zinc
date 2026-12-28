@@ -43,7 +43,8 @@ INTERNAL_SCOPES = ("tests", "ci", "tools", "docs", "repo", "build", "deps")     
 SUBJECT = re.compile(r"^(?P<type>[a-z]+)(?:\((?P<scope>[^()\s][^()]*)\))?(?P<bang>!)?: (?P<text>\S.*)$")
 CHANGE_ID = re.compile(r"^[a-z0-9][a-z0-9-]{1,63}$")
 MODES = ("shadow", "enforce")                                  # what changes/_config.json may say; only "enforce" lets a finding fail a build
-RECORD_KEYS = {"id", "title", "kind", "why", "claims", "limits"}
+RECORD_KEYS = {"id", "title", "kind", "why", "claims", "limits", "impact"}
+IMPACTS = ("security", "breaking")                          # optional: it moves a change to the top of the release notes
 CLAIM_KEYS = {"id", "text", "tests", "mutants"}
 GIT_FORMAT = "%x1e%H%x1f%P%x1f%aI%x1f%s%x1f%(trailers:key=Change,valueonly=true,separator=%x1d)%x1f"
 
@@ -181,6 +182,8 @@ def record_problems(rec, stem: str) -> list[str]:
             val = claim.get(key, [])
             if not isinstance(val, list) or not all(isinstance(v, str) and v for v in val):
                 bad.append(f"claim {i}: {key!r} must be a list of names")
+    if "impact" in rec and rec["impact"] not in IMPACTS:
+        bad.append(f'"impact" must be one of {", ".join(IMPACTS)}, or left out')
     limits = rec.get("limits", [])
     if not isinstance(limits, list) or not all(isinstance(v, str) and v for v in limits):
         bad.append('"limits" must be a list of sentences')
