@@ -586,6 +586,18 @@ def test_runner_calls_one_named_test_in_a_module_without_a_browser_skipped_not_b
     assert typo[1] != "SKIPPED", typo
 
 
+def test_runner_does_not_let_the_check_of_the_mutant_texts_catch_the_mutants(tmp_path, monkeypatch):
+    """That test fails whenever a mutant has been applied, so with it among the judges a mutant nobody tests was reported as killed."""
+    monkeypatch.setattr(mutate, "ROOT", mini_project(tmp_path))
+    name = mutate.NOT_A_JUDGE.split("::")[1]
+    (tmp_path / "tests" / "test_workflows.py").write_text(
+        f"from pathlib import Path\n\n\ndef test_something_else():\n    pass\n\n\ndef {name}():\n"
+        "    assert 'X = 1' in (Path(__file__).parent.parent / 'zinc' / 'a.py').read_text()\n", encoding="utf-8")
+    got = mutate.run_one(("T1", "zinc/a.py", "X = 1", "X = 2", "x is wrong", ["tests/test_workflows.py"]))
+    assert got[1] == "SURVIVED", got
+    assert f"def {name}(" in (ROOT / "tests" / "test_workflows.py").read_text(encoding="utf-8"), "the excluded test was renamed: name the new one"
+
+
 def test_runner_mutants_do_not_ask_pytest_to_be_quieter_than_the_runner_already_does():
     """The runner passes -q and reads the line that counts passed and skipped tests. A second -q takes that line away, and six website
     mutants then read as BROKEN wherever there is no browser."""

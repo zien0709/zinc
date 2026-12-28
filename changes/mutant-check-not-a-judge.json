@@ -1,0 +1,21 @@
+{
+  "id": "mutant-check-not-a-judge",
+  "title": "The check of the mutant texts no longer counts as catching a mutant",
+  "kind": "fix",
+  "why": "That test fails as soon as any mutant is applied, so a mutant of a file tested beside it was reported as caught even if nothing checked the behaviour.",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "A mutant that only that test would notice is reported as a survivor.",
+      "tests": [
+        "tests/test_tools.py::test_runner_does_not_let_the_check_of_the_mutant_texts_catch_the_mutants"
+      ],
+      "mutants": [
+        "MU4"
+      ]
+    }
+  ],
+  "limits": [
+    "Other tests that compare text with text could still catch a mutant for the wrong reason; only this one is excluded."
+  ]
+}

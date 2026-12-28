@@ -803,6 +803,8 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ('WF28', '.github/workflows/ci.yml', '"release/zinc_${VERSION}_amd64.deb"', '"release/zinc_${DEB_VERSION}_amd64.deb"', 'the package file name carries a tilde that GitHub may rewrite', WFT),
     ("WF29", ".github/workflows/ci.yml", "name: release-bundle\n          path: release/", "name: release-bundle\n          path: release/\n          overwrite: false", "a rerun adds a second release-bundle and the release job may take the old one", WFT),
     ("WF30", ".github/workflows/ci.yml", "          python -m playwright install --with-deps chromium\n", "", "the mutation job has no browser, so the browser tests check nothing", WFT),
+    ("MU4", "tools/mutate.py", "\"--deselect\", NOT_A_JUDGE, ", "", "the check of the mutant texts counts as a catch again",
+     ["tests/test_tools.py::test_runner_does_not_let_the_check_of_the_mutant_texts_catch_the_mutants"]),
     ("CD1", ".github/workflows/ci.yml", "          (cd release && sha256sum zinc_*_amd64.deb >> SHA256SUMS.txt)\n", "          true\n", "the release's SHA256SUMS.txt does not name the .deb, as in v0.2.0-beta.1", DEBSUM),
     ("CD2", ".github/workflows/ci.yml", ">> SHA256SUMS.txt)", "> SHA256SUMS.txt)", "the .deb's line replaces the whole list, and every other file loses its checksum", DEBSUM),
     ("CD3", ".github/workflows/ci.yml", "          (cd release && sha256sum zinc_*_amd64.deb >> SHA256SUMS.txt)\n", "          (sha256sum release/zinc_*_amd64.deb >> release/SHA256SUMS.txt)\n", "the .deb is listed under release/zinc_...deb, a name that matches no downloaded file", DEBSUM),
@@ -908,6 +910,11 @@ def emit(line: str, file=None) -> None:
 MISSING_TOOL = re.compile(r"^SKIPPED \[\d+\] .*(could not import 'playwright|Chromium is not available|no Chromium|node is not installed)", re.MULTILINE)
 
 
+# This test only asks whether every mutant's text is still in its file. A mutant has changed that text, so it fails for every mutant there is:
+# left in, it "caught" each mutant of a file whose tests it sits among, whether or not anything checked the behaviour. It does not judge.
+NOT_A_JUDGE = "tests/test_workflows.py::test_every_mutant_still_matches_exactly_one_place_in_its_file"
+
+
 def run_one(item) -> tuple[str, str, str]:
     mid, rel, old, new, what, tests = item
     src = (ROOT / rel).read_text(encoding="utf-8")
@@ -930,7 +937,7 @@ def run_one(item) -> tuple[str, str, str]:
             # The child gets our environment as it is: a mutant is judged exactly the way the suite runs. (Telling it to write UTF-8, to keep a Windows
             # console's code page out of what we read, also switched off the setdefault of that very variable in tests/conftest.py: EN11 survived.)
             # errors="replace" is what keeps a cp950 child from stopping the run; emit() is what keeps the console from doing it.
-            r = subprocess.run([sys.executable, "-m", "pytest", "-x", "-q", "-rfEs", "-p", "no:cacheprovider", *tests],
+            r = subprocess.run([sys.executable, "-m", "pytest", "-x", "-q", "-rfEs", "-p", "no:cacheprovider", "--deselect", NOT_A_JUDGE, *tests],
                                cwd=work, capture_output=True, text=True, timeout=240, encoding="utf-8", errors="replace")
         except subprocess.TimeoutExpired:
             return mid, "killed", "timeout (a hang counts as caught)"
