@@ -767,3 +767,11 @@ def test_the_ink_is_a_short_wipe_from_left_to_right_that_reduced_motion_turns_of
     assert re.search(r"clip-path: inset\([^)]* 100% [^)]*\)", start), "it starts with the whole letter covered from the right"
     assert re.search(r"clip-path: inset\(-20% -4% -20% -4%\)", end) and "opacity: 1" in end
     assert re.search(r"@media \(prefers-reduced-motion: reduce\) \{ \.ink \{ animation: none; \} \}", CSS)
+
+
+def test_the_readmes_offer_no_winget_command_while_the_package_does_not_exist():
+    """data/channels.json is where "is it real yet" is written; the site obeys it, and so must the READMEs (they once did not)."""
+    channels = json.loads((DOCS / "data" / "channels.json").read_text(encoding="utf-8"))["channels"]
+    winget = next(c for c in channels if c["id"] == "winget")
+    offered = [name for name in ("README.md", "README.zh-Hant.md") if "winget install zien0709" in (ROOT / name).read_text(encoding="utf-8")]
+    assert winget["status"] == "available" or not offered, offered
