@@ -1406,6 +1406,45 @@ def test_a_change_of_language_aims_the_arrows_again_even_when_nothing_else_would
     assert_arrows_point_at_their_parts(page, "after switching back")
 
 
+# The two tests above pass whichever of the two notices first, so each can hide the loss of the other, and which one wins depends on
+# how fast the Chinese face arrives (on GitHub's runner a page with either one taken out passed). These two leave only one of them.
+def test_the_language_switch_itself_aims_the_arrows_when_no_font_is_left_to_arrive(open_page, server):
+    page, _ = open_page(visit=False, width=1280)
+    page.add_init_script("delete window.ResizeObserver;")
+    page.goto(f"{server.url}/index.html")
+    page.wait_for_load_state("networkidle")
+    for lang in ("zh-Hant", "en"):                              # both faces are now loaded: no `loadingdone` will fire again
+        page.click(f"[data-set-lang='{lang}']")
+        page.wait_for_load_state("networkidle")
+        fonts_arrived(page)
+    for lang in ("zh-Hant", "en"):
+        page.click(f"[data-set-lang='{lang}']")
+        page.evaluate(FRAMES)
+        assert_arrows_point_at_their_parts(page, f"switching to {lang} with every font already there")
+
+
+def test_a_chinese_face_that_arrives_after_the_switch_aims_the_arrows_again(open_page, server):
+    page, _ = open_page(visit=False, width=1280)                # wide: on a phone the notes are held by the edge and hide the difference
+    held = []
+    page.route(re.compile(r".*iansui.*\.woff2"), lambda route: held.append(route))
+    page.add_init_script("delete window.ResizeObserver;")
+    page.goto(f"{server.url}/index.html")
+    page.wait_for_load_state("networkidle")
+    widths = "[...document.querySelectorAll('.slip-url .note')].map(n => n.offsetWidth)"
+    page.click("[data-set-lang='zh-Hant']")
+    wait_until(page, "document.fonts.status === 'loading'")
+    page.evaluate(FRAMES)
+    assert held, "the Chinese face was not asked for: this test is not exercising anything"
+    assert_arrows_point_at_their_parts(page, "in Chinese, before its face arrived")
+    before = page.evaluate(widths)
+    for route in held:
+        route.continue_()
+    wait_until(page, "document.fonts.status === 'loaded'")
+    page.evaluate(FRAMES)
+    assert page.evaluate(widths) != before, "the face did not change the notes, so a stale arrow could not be noticed"
+    assert_arrows_point_at_their_parts(page, "after the Chinese face arrived")
+
+
 # ---------------------------------------------------------------------------------------------------- written, not typed
 def test_a_handwritten_note_is_written_by_adding_letters_never_by_redrawing_the_ones_before(open_page):
     page, _, run = clocked(open_page, width=1280)

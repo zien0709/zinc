@@ -268,7 +268,7 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ('AR6', 'docs/script.js', '(x - left - tip).toFixed(1)', '(x - left).toFixed(1)', "the arrow tip is not where the arrow drawing's point is", ARROWS),
     ('AR7', 'docs/script.js', '    box.classList.add("aimed");\n', '', 'the arrows stay hidden for ever', ARROWS),
     ('AR8', 'docs/script.js', '    safely(watchArrows);\n', '', 'nothing aims the arrows when the page loads', ARROWS),
-    ('AR9', 'docs/script.js', '    syncLangUi();\n    aimSoon();\n', '    syncLangUi();\n', "the arrows are not aimed again when the language changes the notes' width", ARROWS),
+    ('AR9', 'docs/script.js', '    syncLangUi();\n    aimSoon();\n', '    syncLangUi();\n', "the arrows are not aimed again when the language changes the notes' width", [SITE, "-k", "no_font_is_left_to_arrive"]),
     ('AR10', 'docs/script.js', 'aimArrows();                                                       // the new host is laid out in full (the untyped part is only invisible), so this is where the arrow stays', '', 'a new demo host leaves the arrow where the old one was', ARROWS),
     ('AR11', 'docs/script.js', '    window.addEventListener("resize", aimSoon);\n', '', 'a resized window leaves the arrows where they were', ARROWS),
     ('AR12', 'docs/script.js', '    if ("ResizeObserver" in window && $("#slip-url")) new window.ResizeObserver(aimSoon).observe($("#slip-url"));\n', '', 'a box that changes size without the window changing leaves the arrows behind', ARROWS),
@@ -368,7 +368,7 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     ("CU1", "docs/index.html", 'C 28 17, 33 23, 38 19 C 42 15, 36 9, 30 13 C 22 19, 16 27, 10 35', 'C 28 17, 20 23, 10 35', "the pen arrow pointing down has no loop in its shaft", ["tests/test_site.py", "-k", "loop_in_its_shaft"]),
     ("CU2", "docs/index.html", 'C 36 27, 31 21, 26 25 C 22 29, 28 35, 34 31 C 42 25, 48 17, 54 9', 'C 36 27, 42 25, 54 9', "the pen arrow pointing up has no loop in its shaft", ["tests/test_site.py", "-k", "loop_in_its_shaft"]),
     ("CU3", "docs/index.html", 'M8 39 C 17 42, 27 40, 32 33 C 36 27, 31 21, 26 25', 'M8 39 C 17 42, 27 40, 32 33 C 36 27, 31 91, 26 95', "a shaft leaves the box its drawing sits in", ["tests/test_site.py", "-k", "inside_its_box"]),
-    ("AR17", "docs/script.js", '    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", aimSoon);', '', "the arrows are not aimed again when a font that was loaded on demand arrives (the Chinese face, on a switch of language)", ARROWS),
+    ("AR17", "docs/script.js", '    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", aimSoon);', '', "the arrows are not aimed again when a font that was loaded on demand arrives (the Chinese face, on a switch of language)", [SITE, "-k", "face_that_arrives_after_the_switch"]),
 
     # ---- other languages: tools/i18n.py and the page's overlay (docs/script.js)
     ("IN1", "tools/i18n.py", 'SYNC_OPEN = re.compile(r"\\s*(?:sync|n):', 'SYNC_OPEN = re.compile(r"\\s*(?:sync):', "a number the page text marks with <!-- n:... --> is not a placeholder, so its translation would go stale at every build", I18N),
