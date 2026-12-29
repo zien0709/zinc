@@ -456,3 +456,14 @@ def test_link_updates_only_touch_known_columns_so_a_column_name_can_never_inject
     assert st.get_link(link.id).status == link.status and st.get_link(link.id).token == link.token
     st.set_status(link.id, "paused")
     assert st.get_link(link.id).status == "paused"
+
+
+def test_the_all_clear_line_is_green_because_a_console_font_has_no_colour_emoji():
+    """Reported from fbterm: of the green ✅ only the tick was left, in plain text colour. The line carries its own green now."""
+    from zinc.reputation import Verdict, dump_verdicts
+    store = Store()
+    link = store.create_link(LinkSpec(mode="plain", variants=[V("A", A)]), now=NOW)
+    store.set_verdict(link.id, dump_verdicts({A: Verdict(checked=["local"])}))
+    text = detail_text(store.get_link(link.id), store.stats(link.id), "https://x.trycloudflare.com/t", NOW)
+    at = text.plain.index("✅")
+    assert any("green" in str(span.style) for span in text.spans if span.start <= at < span.end), text.spans

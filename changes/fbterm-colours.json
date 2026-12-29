@@ -11,25 +11,69 @@
         "tests/test_fbterm.py::test_colours_become_codes_fbterm_reads",
         "tests/test_fbterm.py::test_in_fbterm_the_real_program_writes_only_codes_fbterm_reads_and_the_qr_can_be_seen"
       ],
-      "mutants": ["FB1", "FB2", "FB3", "FB4", "FB5", "FB6", "FB7", "FB9", "FB11"]
+      "mutants": [
+        "FB1",
+        "FB2",
+        "FB3",
+        "FB4",
+        "FB5",
+        "FB6",
+        "FB7",
+        "FB9",
+        "FB11"
+      ]
     },
     {
       "id": "c2",
       "text": "Other terminals get none of fbterm's private codes.",
-      "tests": ["tests/test_fbterm.py::test_other_terminals_get_none_of_fbterms_private_codes"],
-      "mutants": ["FB8"]
+      "tests": [
+        "tests/test_fbterm.py::test_other_terminals_get_none_of_fbterms_private_codes"
+      ],
+      "mutants": [
+        "FB8"
+      ]
     },
     {
       "id": "c3",
       "text": "Leaving zinc clears the screen in fbterm, which has no alternate screen to put back.",
-      "tests": ["tests/test_fbterm.py::test_leaving_zinc_in_fbterm_clears_the_screen_because_fbterm_has_no_alternate_screen"],
-      "mutants": ["FB10"]
+      "tests": [
+        "tests/test_fbterm.py::test_leaving_zinc_in_fbterm_clears_the_screen_because_fbterm_has_no_alternate_screen"
+      ],
+      "mutants": [
+        "FB10"
+      ]
+    },
+    {
+      "id": "c4",
+      "text": "In tmux, when the terminal tmux was started from is fbterm, zinc uses 256 colours and lets tmux translate them; outside tmux nothing is run, and behind any other terminal nothing changes.",
+      "tests": [
+        "tests/test_fbterm.py::test_tmux_is_asked_which_terminal_is_behind_it",
+        "tests/test_fbterm.py::test_nothing_is_run_outside_tmux",
+        "tests/test_fbterm.py::test_the_real_program_in_tmux_uses_256_colours_only_when_fbterm_is_behind_it"
+      ],
+      "mutants": [
+        "FB12",
+        "FB13",
+        "FB14"
+      ]
+    },
+    {
+      "id": "c5",
+      "text": "The all-clear line of the safety check is green by its own style, not only by the colour of the emoji.",
+      "tests": [
+        "tests/test_gaps.py::test_the_all_clear_line_is_green_because_a_console_font_has_no_colour_emoji"
+      ],
+      "mutants": [
+        "FB15"
+      ]
     }
   ],
   "limits": [
     "Checked against fbterm's source and a model of its colour rules, in a pseudo-terminal. Not seen on a real screen yet.",
     "A fbterm set to call itself TERM=linux is treated as the kernel console and does not get this.",
     "Text that other programs would underline or slant is drawn upright here, because fbterm would repaint it.",
-    "Not run on Windows, which has no fbterm; the two real-program tests are skipped there."
+    "Not run on Windows, which has no fbterm; the two real-program tests are skipped there.",
+    "A console font has no colour emoji, so in fbterm the green box of ✅ is not drawn; only the green tick is.",
+    "GNU screen inside fbterm is not detected; TEXTUAL_COLOR_SYSTEM=256 zinc does the same by hand."
   ]
 }

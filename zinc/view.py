@@ -273,7 +273,8 @@ def detail_text(link: Link, stats: dict, public_url: Optional[str], now: float,
         t.append("  （沒有結果）\n")
     elif not flagged:
         names = sorted({n for v in verdicts.values() for n in v.checked if n != "local"})
-        t.append("  ✅ 未發現威脅　已檢查：" + ("、".join(names) if names else "僅內建基礎檢查") + "\n")
+        t.append("  ✅ 未發現威脅　已檢查：" + ("、".join(names) if names else "僅內建基礎檢查") + "\n",
+                 style="green")     # a console font has no colour emoji: without this the ✅ is a plain tick
     for u, f in flagged:
         t.append(f"  {'⛔' if f.level == 'block' else '⚠️'} {f.source}: {f.text}\n"
                  f"     {u}\n", style="red" if f.level == "block" else "yellow")

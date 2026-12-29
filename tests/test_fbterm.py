@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -17,7 +18,8 @@ from pathlib import Path
 
 import pytest
 
-from zinc.term import CLEAR, console_farewell, fbterm_colours, on_fbterm
+from zinc import term as zterm
+from zinc.term import CLEAR, console_farewell, fbterm_colours, in_tmux_on_fbterm, on_fbterm
 
 ROOT = Path(__file__).resolve().parent.parent
 READ_BY_FBTERM = {0, 1, 2, 5, 7, 22, 27, 39, 49, *range(30, 38), *range(40, 48)}   # what it takes to mean what everyone means
@@ -54,7 +56,7 @@ def test_leaving_zinc_in_fbterm_clears_the_screen_because_fbterm_has_no_alternat
 needs_pty = pytest.mark.skipif(sys.platform == "win32", reason="no pseudo-terminals on Windows, and no fbterm")
 
 
-def make_a_link_and_open_its_qr(term, tmp_path):
+def make_a_link_and_open_its_qr(term, tmp_path, extra=None):
     """Run `python -m zinc` with TERM=`term`, create a link, press q. Returns (everything written, what was written after q)."""
     import fcntl
     import pty
@@ -69,6 +71,7 @@ def make_a_link_and_open_its_qr(term, tmp_path):
     env = {k: v for k, v in os.environ.items() if k not in ("COLORTERM", "NO_COLOR", "TMUX", "LC_ALL") and not k.startswith("TEXTUAL_")}
     env.update(TERM=term, HOME=home, XDG_CONFIG_HOME=home + "/.config", LANG="C.UTF-8", PYTHONPATH=str(ROOT),
                ZINC_CLOUDFLARED=str(fake))
+    env.update(extra or {})
     pid, fd = pty.fork()
     if pid == 0:                                        # pragma: no cover - the child
         os.chdir(home)
@@ -168,3 +171,47 @@ def test_other_terminals_get_none_of_fbterms_private_codes(tmp_path):
     everything, _ = make_a_link_and_open_its_qr("xterm-256color", tmp_path)
     assert not re.search(r"\x1b\[[0-9;]*\}", everything)
     assert re.search(r"\x1b\[[0-9;]*38;5;\d+", everything), "the program drew no 256-colour text, so this proves nothing"
+
+
+# ---- tmux inside fbterm: TERM in there says "screen", the screen that draws is still fbterm (reported: orange came out red,
+# the blue of the selected row teal, because zinc took itself to have 16 colours) ---------------------------------------------
+def tmux_that_says(monkeypatch, answer):
+    asked = []
+
+    def run(command, **_):
+        asked.append(command)
+        if isinstance(answer, Exception):
+            raise answer
+        return subprocess.CompletedProcess(command, 0, answer, "")
+    monkeypatch.setattr(zterm.subprocess, "run", run)
+    return asked
+
+
+@pytest.mark.parametrize("answer, expected", [
+    ("fbterm\n", True), ("xterm-256color\n", False), ("linux\n", False), ("", False),
+    (OSError("no tmux"), False), (subprocess.TimeoutExpired("tmux", 2), False),
+])
+def test_tmux_is_asked_which_terminal_is_behind_it(monkeypatch, answer, expected):
+    asked = tmux_that_says(monkeypatch, answer)
+    assert in_tmux_on_fbterm({"TMUX": "some-socket,1,0", "TERM": "screen"}) is expected
+    assert asked == [["tmux", "display-message", "-p", "#{client_termname}"]]
+
+
+def test_nothing_is_run_outside_tmux(monkeypatch):
+    asked = tmux_that_says(monkeypatch, "fbterm\n")
+    assert not in_tmux_on_fbterm({"TERM": "screen"}) and asked == []
+
+
+@needs_pty
+@pytest.mark.parametrize("behind, colours_256", [("fbterm", True), ("vt220", False)])
+def test_the_real_program_in_tmux_uses_256_colours_only_when_fbterm_is_behind_it(tmp_path, behind, colours_256):
+    """A stand-in `tmux` on PATH answers the question; no real tmux is needed."""
+    stand_in = tmp_path / "bin" / "tmux"
+    stand_in.parent.mkdir()
+    stand_in.write_text(f"#!/bin/sh\necho {behind}\n", encoding="utf-8")
+    stand_in.chmod(0o755)
+    extra = {"TMUX": "some-socket,1,0", "PATH": f"{stand_in.parent}{os.pathsep}{os.environ.get('PATH', '')}"}
+    everything, _ = make_a_link_and_open_its_qr("screen", tmp_path, extra)
+    assert "trycloudflare.com" in everything, "no link was made, so this proves nothing"
+    assert bool(re.search(r"\x1b\[[0-9;]*38;5;\d+", everything)) is colours_256
+    assert not re.search(r"\x1b\[[0-9;]*\}", everything), "tmux translates; fbterm's own codes would be noise to it"

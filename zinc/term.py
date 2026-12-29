@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import os
 import re
+import subprocess
 from typing import Mapping, Optional
 
 HINT = (
@@ -32,6 +33,20 @@ def on_linux_console(env: Optional[Mapping[str, str]] = None) -> bool:
 
 def on_fbterm(env: Optional[Mapping[str, str]] = None) -> bool:
     return (os.environ if env is None else env).get("TERM", "") == "fbterm"
+
+
+def in_tmux_on_fbterm(env: Optional[Mapping[str, str]] = None) -> bool:
+    """tmux inside fbterm: in there TERM says "screen", which Textual reads as 16 colours (orange came out red, blue teal). The screen
+    that draws is still fbterm, with 256, and tmux does the translating, so it is enough to know. Asked only inside tmux."""
+    env = os.environ if env is None else env
+    if not env.get("TMUX"):
+        return False
+    try:
+        asked = subprocess.run(["tmux", "display-message", "-p", "#{client_termname}"], capture_output=True, encoding="utf-8",
+                               errors="replace", timeout=2)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return asked.stdout.strip() == "fbterm"
 
 
 def fbterm_colours(data: str) -> str:
