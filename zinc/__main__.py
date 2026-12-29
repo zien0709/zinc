@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 import time
 
@@ -10,7 +11,7 @@ from .config import config_path, load_settings_with_warnings
 from .manager import Manager
 from .options import LEVELS, help_all
 from .store import Store
-from .term import HINT_SECONDS, console_farewell, console_hint
+from .term import HINT_SECONDS, console_farewell, console_hint, on_fbterm
 
 
 def main(argv=None, *, sleep=time.sleep) -> None:
@@ -43,6 +44,8 @@ def main(argv=None, *, sleep=time.sleep) -> None:
         sys.stderr.flush()
         if sys.stderr.isatty():
             sleep(HINT_SECONDS)
+    if on_fbterm():     # Textual guesses 16 colours from that TERM; fbterm has 256. Read when Textual is imported, so set it first.
+        os.environ.setdefault("TEXTUAL_COLOR_SYSTEM", "256")
     from .tui import ZincApp
     settings, warnings = load_settings_with_warnings()
     store = Store(":memory:")   # links die with the process (tunnels do too), so no file is kept

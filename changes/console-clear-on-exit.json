@@ -6,11 +6,11 @@
   "claims": [
     {
       "id": "c1",
-      "text": "On TERM=linux, when stderr is a terminal, the screen is cleared as the last write when the interface ends, and also when it crashed (the crash still gets out); it is not written on any other terminal, nor when stderr is a file or a pipe, and ZINC_NO_HINT=1 does not stop it. In a pseudo-terminal the real program ends with the clear sequence after Ctrl+Q on TERM=linux and writes none on a modern terminal.",
+      "text": "On TERM=linux (and, since fbterm-colours, TERM=fbterm, which has no alternate screen either), when stderr is a terminal, the screen is cleared as the last write when the interface ends, and also when it crashed (the crash still gets out); it is not written on any terminal that can put the old screen back, nor when stderr is a file or a pipe, and ZINC_NO_HINT=1 does not stop it. In a pseudo-terminal the real program ends with the clear sequence after Ctrl+Q on TERM=linux and writes none on a modern terminal.",
       "tests": [
         "tests/test_linux_console.py::test_leaving_zinc_on_the_kernel_console_clears_the_screen_because_the_console_cannot_put_it_back",
         "tests/test_linux_console.py::test_the_screen_is_cleared_even_when_the_interface_crashed_and_the_crash_is_still_reported",
-        "tests/test_linux_console.py::test_the_clear_sequence_is_plain_ascii_that_resets_clears_and_homes_and_only_the_kernel_console_gets_it",
+        "tests/test_linux_console.py::test_the_clear_sequence_is_plain_ascii_that_resets_clears_and_homes_and_only_screens_without_an_alternate_one_get_it",
         "tests/test_linux_console.py::test_when_the_hint_is_turned_off_there_is_no_message_and_no_wait_but_the_screen_is_still_cleared_at_the_end",
         "tests/test_linux_console.py::test_main_says_nothing_on_other_terminals",
         "tests/test_linux_console.py::test_main_does_not_wait_when_nobody_is_looking",
@@ -40,7 +40,7 @@
     }
   ],
   "limits": [
-    "UNVERIFIED on a real console: the tests show that the right escape sequence is written last, in a pseudo-terminal; nobody has watched a real kernel console (or fbterm, where TERM is not linux and nothing is written) do it.",
+    "UNVERIFIED on a real console: the tests show that the right escape sequence is written last, in a pseudo-terminal; nobody has watched a real kernel console or fbterm do it.",
     "Only the visible screen is cleared. What already scrolled off the top (Shift+PageUp) is still there.",
     "A zinc that is killed (SIGKILL, power cut) cannot clear anything; typing clear or pressing Ctrl+L does it by hand."
   ]

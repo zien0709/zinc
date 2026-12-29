@@ -19,7 +19,7 @@ from .manager import BlockedError, Manager
 from .options import LEVEL_LABELS, LEVELS, OPTIONS, PRESETS, Settings, options_for, preset_diff
 from .export import export_link
 from .qr import export_qr, fit_qr, qr_text
-from .term import on_linux_console
+from .term import fbterm_colours, on_fbterm, on_linux_console
 from .store import Store
 from .tunnel import TunnelError, preflight
 from .view import (build_from_form, detail_text, fmt_remaining, form_values, opt_display, opt_from_text, opt_help,
@@ -377,6 +377,17 @@ class ZincApp(App):
         self.warnings = list(warnings or [])
         self._ids: list[str] = []
         self._seen_opens: dict[str, int] = {}
+
+    def get_driver_class(self):
+        driver = super().get_driver_class()
+        if not on_fbterm() or driver.__module__ != "textual.drivers.linux_driver":
+            return driver
+
+        class FbtermDriver(driver):                 # everything Textual draws goes out through write(): see zinc/term.py
+            def write(self, data: str) -> None:
+                super().write(fbterm_colours(data))
+
+        return FbtermDriver
 
     def compose(self) -> ComposeResult:
         yield Static(id="top")

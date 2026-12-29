@@ -120,11 +120,11 @@ def test_the_screen_is_cleared_even_when_the_interface_crashed_and_the_crash_is_
     assert text == CLEAR, "a crash must not leave the interface on the console"
 
 
-def test_the_clear_sequence_is_plain_ascii_that_resets_clears_and_homes_and_only_the_kernel_console_gets_it():
+def test_the_clear_sequence_is_plain_ascii_that_resets_clears_and_homes_and_only_screens_without_an_alternate_one_get_it():
     assert CLEAR.isascii() and "\x1b[0m" in CLEAR and "\x1b[2J" in CLEAR and CLEAR.endswith("\x1b[H")
     assert console_farewell({"TERM": "linux"}) == CLEAR
     assert console_farewell({"TERM": "linux", "ZINC_NO_HINT": "1"}) == CLEAR, "turning the hint off does not leave the interface on the screen"
-    for other in ("xterm-256color", "screen", "tmux-256color", "fbterm", "dumb", ""):
+    for other in ("xterm-256color", "screen", "tmux-256color", "dumb", ""):
         assert console_farewell({"TERM": other}) is None, other
     assert console_farewell({}) is None
 
