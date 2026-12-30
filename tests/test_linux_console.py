@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.pty_child import spawn
 from tests.test_qr_dialog import painted, shows
 from tests.test_tui import drive
 from zinc import __main__ as entry
@@ -237,22 +238,14 @@ needs_pty = pytest.mark.skipif(sys.platform == "win32", reason="no pseudo-termin
 
 def run_in_pty(term, extra=None, seconds=HINT_SECONDS + 7.0):
     """Start `python -m zinc` as if on a console named `term`, answer the terminal queries, and return what it wrote."""
-    import fcntl
-    import pty
     import select
     import signal
-    import struct
     import tempfile
-    import termios
     home = tempfile.mkdtemp()
     env = {k: v for k, v in os.environ.items() if k not in ("COLORTERM", "TERM", "NO_COLOR", "LANG", "LC_ALL", "ZINC_NO_HINT")}
     env.update(TERM=term, HOME=home, XDG_CONFIG_HOME=home + "/.config", APPDATA=home, LANG="C.UTF-8", PYTHONPATH=str(ROOT))
     env.update(extra or {})
-    pid, fd = pty.fork()
-    if pid == 0:                                        # pragma: no cover - the child
-        os.chdir(home)
-        os.execvpe(sys.executable, [sys.executable, "-m", "zinc"], env)
-    fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 25, 80, 0, 0))
+    pid, fd = spawn([sys.executable, "-m", "zinc"], env, home, rows=25, columns=80)
     buf, end, drawn = b"", time.time() + seconds, None
     while time.time() < end:
         ready, _, _ = select.select([fd], [], [], 0.2)

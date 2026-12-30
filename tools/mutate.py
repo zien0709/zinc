@@ -452,6 +452,8 @@ M: list[tuple[str, str, str, str, str, list[str]]] = [
     # ---- the programs the tests start find the packages the tests do (tests/conftest.py, tests/test_child_environment.py) ----
     ("EN12", "tests/conftest.py", "os.environ.setdefault(\"PYTHONUSERBASE\", site.getuserbase())", "pass", "a test that moves the home directory leaves its child unable to find aiohttp, on a PC that installed packages for the user only", ["tests/test_child_environment.py"]),
     # ---- an installed zinc must not hide the mini project the runner tests are about (tests/test_tools.py) ----
+    ("PC1", "tests/pty_child.py", "if k not in (\"COLUMNS\", \"LINES\")", "if k not in ()", "the zinc under test inherits the 80x24 that GNU readline left in the test workers", ["tests/test_pty_child.py"]),
+    ("PC2", "tests/pty_child.py", "fcntl.ioctl(0, termios.TIOCSWINSZ, size)", "pass", "the zinc under test starts before its terminal has a size", ["tests/test_pty_child.py"]),
     ("MP1", "tests/test_tools.py", "(tmp_path / \"zinc\" / \"__init__.py\").write_text(\"\", encoding=\"utf-8\")", "pass", "the mini project's zinc is a plain folder again, so an installed zinc is imported instead of it", ["tests/test_tools.py::test_an_installed_copy_of_the_package_does_not_hide_the_project_under_test"]),
     # ---- two tunnels of one test run never share a name (tests/fake_cloudflared.py, tests/conftest.py, tests/test_fake_cloudflared.py) ----
     ("FK1", "tests/fake_cloudflared.py", "n % 11880", "0", "every fake takes the same name, whatever number it holds", ["tests/test_fake_cloudflared.py"]),

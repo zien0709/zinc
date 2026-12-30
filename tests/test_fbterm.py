@@ -18,6 +18,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.pty_child import spawn
 from zinc import term as zterm
 from zinc.term import CLEAR, console_farewell, fbterm_colours, in_tmux_on_fbterm, on_fbterm
 
@@ -58,12 +59,8 @@ needs_pty = pytest.mark.skipif(sys.platform == "win32", reason="no pseudo-termin
 
 def make_a_link_and_open_its_qr(term, tmp_path, extra=None):
     """Run `python -m zinc` with TERM=`term`, create a link, press q. Returns (everything written, what was written after q)."""
-    import fcntl
-    import pty
     import select
     import signal
-    import struct
-    import termios
     fake = tmp_path / "cloudflared"
     fake.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{ROOT / "tests" / "fake_cloudflared.py"}" "$@"\n', encoding="utf-8")
     fake.chmod(0o755)
@@ -72,11 +69,7 @@ def make_a_link_and_open_its_qr(term, tmp_path, extra=None):
     env.update(TERM=term, HOME=home, XDG_CONFIG_HOME=home + "/.config", LANG="C.UTF-8", PYTHONPATH=str(ROOT),
                ZINC_CLOUDFLARED=str(fake))
     env.update(extra or {})
-    pid, fd = pty.fork()
-    if pid == 0:                                        # pragma: no cover - the child
-        os.chdir(home)
-        os.execvpe(sys.executable, [sys.executable, "-m", "zinc"], env)
-    fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 42, 128, 0, 0))
+    pid, fd = spawn([sys.executable, "-m", "zinc"], env, home, rows=42, columns=128)
     buf = bytearray()
 
     def read_for(seconds, until=None, since=0):
