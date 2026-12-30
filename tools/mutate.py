@@ -947,6 +947,8 @@ NOT_ON_WINDOWS: dict[str, str] = {                          # mutant id -> why W
     "J15": "only the live-check test with a shell-script stand-in for cloudflared catches it, and that is skipped on Windows",
     # Round two: the tests that check a POSIX permission bit (test_options, test_reputation, test_tui_settings, the zip's executable bit) skip that line on Windows.
     "F3": "only the three tests that read the key file's permission bits catch it, and Windows has no such bits (they skip that line there)",
+    # The real-program fbterm test runs zinc under a stand-in fbterm; it needs /proc and a pseudo-terminal, so Windows skips it.
+    "FBL1": "only test_the_real_program_under_an_fbterm_that_says_linux_draws_for_fbterm catches it, and that is skipped on Windows (no /proc, no pty)",
 }
 
 
