@@ -1,0 +1,38 @@
+{
+  "id": "fbterm-term-linux",
+  "title": "Ubuntu's fbterm is recognised although it calls itself TERM=linux",
+  "kind": "fix",
+  "why": "The fbterm that Debian and Ubuntu package (1.7) sets TERM=linux, the same as the bare kernel console, and its manual says to set TERM=fbterm yourself. zinc had been written against newer sources that set fbterm, so on a real Ubuntu server none of the fbterm drawing ever ran.",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "When fbterm is above zinc in the process tree, TERM=linux is read as fbterm; a console without it stays the console.",
+      "tests": [
+        "tests/test_fbterm.py::test_fbterm_is_looked_for_all_the_way_up",
+        "tests/test_fbterm.py::test_the_real_process_table_is_read",
+        "tests/test_fbterm.py::test_only_a_linux_that_fbterm_started_is_renamed",
+        "tests/test_fbterm.py::test_the_real_program_under_an_fbterm_that_says_linux_draws_for_fbterm"
+      ],
+      "mutants": [
+        "FBL1",
+        "FBL2",
+        "FBL3",
+        "FBL4"
+      ]
+    },
+    {
+      "id": "c2",
+      "text": "tmux opened from such an fbterm is recognised too.",
+      "tests": [
+        "tests/test_fbterm.py::test_tmux_started_from_an_fbterm_that_says_linux_is_still_recognised"
+      ],
+      "mutants": [
+        "FBL5"
+      ]
+    }
+  ],
+  "limits": [
+    "Tried with a stand-in script named fbterm and against the packaged program's manual and strings, not on a real screen.",
+    "Over SSH from a computer running fbterm, zinc cannot see the fbterm and behaves as on the console."
+  ]
+}

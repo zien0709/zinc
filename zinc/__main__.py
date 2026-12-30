@@ -11,7 +11,7 @@ from .config import config_path, load_settings_with_warnings
 from .manager import Manager
 from .options import LEVELS, help_all
 from .store import Store
-from .term import HINT_SECONDS, console_farewell, console_hint, in_tmux_on_fbterm, on_fbterm
+from .term import HINT_SECONDS, console_farewell, console_hint, in_tmux_on_fbterm, name_fbterm, on_fbterm
 
 
 def main(argv=None, *, sleep=time.sleep) -> None:
@@ -38,6 +38,7 @@ def main(argv=None, *, sleep=time.sleep) -> None:
     if args.config_path:
         print(config_path())
         return
+    name_fbterm()   # first: what follows would take Ubuntu's fbterm, which says TERM=linux, for the console that cannot draw Chinese
     hint = console_hint()
     if hint:        # the Linux kernel console cannot draw the Chinese interface: say so in ASCII, then give it a moment to be read
         sys.stderr.write(hint)

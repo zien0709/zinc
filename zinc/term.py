@@ -6,16 +6,19 @@ language keeps the project small and the code easy to follow), so on that consol
 so before it starts (in plain ASCII, the one thing the console can show), it draws with characters the console has, and it
 makes the QR code fit a small screen. The way to get Chinese there is to run zinc inside fbterm with a CJK font, see README "Linux server console".
 
-fbterm (TERM=fbterm) draws the Chinese but does not read colour codes the way other terminals do (its source, src/lib/vterm_action.cpp):
+fbterm draws the Chinese but does not read colour codes the way other terminals do (its source, src/lib/vterm_action.cpp):
 it ignores the bright colours 90-97 and 100-107, reads 38 as "cyan, underlined", paints underlined text cyan and italic text green,
 and keeps its 256 colours behind codes of its own, ESC[1;N} and ESC[2;N}. Sent the usual codes, a QR code drawn black on white came
-out black on black and nothing showed which field was selected. So there zinc rewrites every colour on its way out."""
+out black on black and nothing showed which field was selected. So there zinc rewrites every colour on its way out.
+
+Its TERM is not the same everywhere: newer sources set "fbterm", while the 1.7 that Debian and Ubuntu package sets "linux", the same
+as the bare kernel console (its manual says to set TERM=fbterm yourself). name_fbterm does that when fbterm is what started zinc."""
 from __future__ import annotations
 
 import os
 import re
 import subprocess
-from typing import Mapping, Optional
+from typing import Callable, Mapping, MutableMapping, Optional
 
 HINT = (
     "zinc: this is the Linux kernel console (TERM=linux). It cannot draw Chinese,\n"
@@ -35,6 +38,35 @@ def on_fbterm(env: Optional[Mapping[str, str]] = None) -> bool:
     return (os.environ if env is None else env).get("TERM", "") == "fbterm"
 
 
+def _process(pid: int) -> tuple[str, int]:
+    """A running process's (name, parent's pid), read from /proc (Linux); ("", 0) where that cannot be read."""
+    try:
+        with open(f"/proc/{pid}/stat", encoding="utf-8", errors="replace") as f:
+            head, _, tail = f.read().rpartition(")")          # the name is in brackets and may itself contain one
+        return head.partition("(")[2], int(tail.split()[1])
+    except (OSError, ValueError, IndexError):
+        return "", 0
+
+
+def started_by_fbterm(pid: int, process: Callable[[int], tuple[str, int]] = _process) -> bool:
+    """True when `pid` or something above it is fbterm."""
+    for _ in range(64):
+        name, parent = process(pid)
+        if name == "fbterm":
+            return True
+        if parent <= 1:
+            break
+        pid = parent
+    return False
+
+
+def name_fbterm(env: Optional[MutableMapping[str, str]] = None, started: Callable[[int], bool] = started_by_fbterm) -> None:
+    """Under an fbterm that calls itself "linux", say what it is, so that everything after this treats it as fbterm."""
+    env = os.environ if env is None else env
+    if env.get("TERM") == "linux" and started(os.getpid()):
+        env["TERM"] = "fbterm"
+
+
 def in_tmux_on_fbterm(env: Optional[Mapping[str, str]] = None) -> bool:
     """tmux inside fbterm: in there TERM says "screen", which Textual reads as 16 colours (orange came out red, blue teal). The screen
     that draws is still fbterm, with 256, and tmux does the translating, so it is enough to know. Asked only inside tmux."""
@@ -42,11 +74,12 @@ def in_tmux_on_fbterm(env: Optional[Mapping[str, str]] = None) -> bool:
     if not env.get("TMUX"):
         return False
     try:
-        asked = subprocess.run(["tmux", "display-message", "-p", "#{client_termname}"], capture_output=True, encoding="utf-8",
-                               errors="replace", timeout=2)
+        asked = subprocess.run(["tmux", "display-message", "-p", "#{client_termname} #{client_pid}"], capture_output=True,
+                               encoding="utf-8", errors="replace", timeout=2)
     except (OSError, subprocess.SubprocessError):
         return False
-    return asked.stdout.strip() == "fbterm"
+    name, _, pid = asked.stdout.strip().partition(" ")
+    return name == "fbterm" or (name == "linux" and pid.isdigit() and started_by_fbterm(int(pid)))
 
 
 def fbterm_colours(data: str) -> str:

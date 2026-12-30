@@ -57,7 +57,7 @@ def test_leaving_zinc_in_fbterm_clears_the_screen_because_fbterm_has_no_alternat
 needs_pty = pytest.mark.skipif(sys.platform == "win32", reason="no pseudo-terminals on Windows, and no fbterm")
 
 
-def make_a_link_and_open_its_qr(term, tmp_path, extra=None):
+def make_a_link_and_open_its_qr(term, tmp_path, extra=None, under=()):
     """Run `python -m zinc` with TERM=`term`, create a link, press q. Returns (everything written, what was written after q)."""
     import select
     import signal
@@ -69,7 +69,7 @@ def make_a_link_and_open_its_qr(term, tmp_path, extra=None):
     env.update(TERM=term, HOME=home, XDG_CONFIG_HOME=home + "/.config", LANG="C.UTF-8", PYTHONPATH=str(ROOT),
                ZINC_CLOUDFLARED=str(fake))
     env.update(extra or {})
-    pid, fd = spawn([sys.executable, "-m", "zinc"], env, home, rows=42, columns=128)
+    pid, fd = spawn([*under, sys.executable, "-m", "zinc"], env, home, rows=42, columns=128)
     buf = bytearray()
 
     def read_for(seconds, until=None, since=0):
@@ -187,7 +187,7 @@ def tmux_that_says(monkeypatch, answer):
 def test_tmux_is_asked_which_terminal_is_behind_it(monkeypatch, answer, expected):
     asked = tmux_that_says(monkeypatch, answer)
     assert in_tmux_on_fbterm({"TMUX": "some-socket,1,0", "TERM": "screen"}) is expected
-    assert asked == [["tmux", "display-message", "-p", "#{client_termname}"]]
+    assert asked == [["tmux", "display-message", "-p", "#{client_termname} #{client_pid}"]]
 
 
 def test_nothing_is_run_outside_tmux(monkeypatch):
@@ -208,3 +208,60 @@ def test_the_real_program_in_tmux_uses_256_colours_only_when_fbterm_is_behind_it
     assert "trycloudflare.com" in everything, "no link was made, so this proves nothing"
     assert bool(re.search(r"\x1b\[[0-9;]*38;5;\d+", everything)) is colours_256
     assert not re.search(r"\x1b\[[0-9;]*\}", everything), "tmux translates; fbterm's own codes would be noise to it"
+
+
+# ---- the fbterm that Debian and Ubuntu package says TERM=linux ----------------------------------------------------------------
+def family(*names):
+    """A stand-in process table: names from the child upwards; pid 100 is the child, its parent 101, and so on."""
+    table = {100 + i: (name, 101 + i if i + 1 < len(names) else 1) for i, name in enumerate(names)}
+    return lambda pid: table.get(pid, ("", 0))
+
+
+@pytest.mark.parametrize("names, expected", [
+    (("zinc", "bash", "fbterm", "login"), True), (("zinc", "bash", "tmux: server"), False), (("zinc", "bash", "login"), False),
+    (("fbterm",), True), (("zinc", "fbterm-like", "fbtermx"), False), ((), False),
+])
+def test_fbterm_is_looked_for_all_the_way_up(names, expected):
+    assert zterm.started_by_fbterm(100, family(*names)) is expected
+
+
+def test_a_process_table_that_loops_does_not_hang():
+    assert zterm.started_by_fbterm(100, lambda pid: ("bash", 100)) is False
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="/proc")
+def test_the_real_process_table_is_read():
+    name, parent = zterm._process(os.getpid())
+    assert name and parent == os.getppid()
+    assert zterm._process(2 ** 30) == ("", 0)
+
+
+@pytest.mark.parametrize("term, under, after", [
+    ("linux", True, "fbterm"), ("linux", False, "linux"), ("xterm-256color", True, "xterm-256color"), ("screen", True, "screen"),
+])
+def test_only_a_linux_that_fbterm_started_is_renamed(term, under, after):
+    env = {"TERM": term}
+    zterm.name_fbterm(env, started=lambda pid: under)
+    assert env["TERM"] == after
+
+
+@pytest.mark.parametrize("above, expected", [(True, True), (False, False)])
+def test_tmux_started_from_an_fbterm_that_says_linux_is_still_recognised(monkeypatch, above, expected):
+    tmux_that_says(monkeypatch, "linux 4321\n")
+    asked_about = []
+    monkeypatch.setattr(zterm, "started_by_fbterm", lambda pid: asked_about.append(pid) or above)
+    assert in_tmux_on_fbterm({"TMUX": "some-socket,1,0", "TERM": "screen"}) is expected and asked_about == [4321]
+
+
+@needs_pty
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="/proc")
+def test_the_real_program_under_an_fbterm_that_says_linux_draws_for_fbterm(tmp_path):
+    """A shell script called `fbterm` stands above zinc, as the program itself does on a server's screen."""
+    parent = tmp_path / "fbterm"
+    parent.write_text('#!/bin/sh\n"$@"\nexit $?\n', encoding="utf-8")
+    parent.chmod(0o755)
+    everything, cells = make_a_link_and_open_its_qr("linux", tmp_path, under=[str(parent)])
+    assert "trycloudflare.com" in everything, "no link was made, so this proves nothing"
+    assert "cannot draw Chinese" not in everything
+    assert re.search(r"\x1b\[1;\d+\}", everything), "fbterm's own colour codes were not used"
+    assert len(cells) > 100, "no QR code"
