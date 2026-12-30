@@ -357,7 +357,7 @@ def test_changing_the_password_forgets_everyone_who_unlocked_with_the_old_one():
         old = LinkSpec(mode="plain", variants=[V("A", A)], pw_hash=hash_password("old", iterations=1000))
         link = await m.create(old, ttl_s=600)
         h = {"CF-Connecting-IP": "1.2.3.4", "User-Agent": "Mozilla/5.0 Test"}
-        async with aiohttp.ClientSession() as sess:
+        async with aiohttp.ClientSession(cookie_jar=aiohttp.CookieJar(unsafe=True)) as sess:
             base = f"http://127.0.0.1:{link.port}/{link.token}"
             async with sess.post(base + "/unlock", json={"p": "old"}, headers=h) as r:
                 assert r.status == 200
@@ -382,7 +382,7 @@ def test_an_edit_that_keeps_the_same_password_hash_keeps_visitors_unlocked():
         spec = LinkSpec(mode="plain", variants=[V("A", A)], pw_hash=hash_password("pw", iterations=1000))
         link = await m.create(spec, ttl_s=600)
         h = {"CF-Connecting-IP": "1.2.3.4", "User-Agent": "Mozilla/5.0 Test"}
-        async with aiohttp.ClientSession() as sess:
+        async with aiohttp.ClientSession(cookie_jar=aiohttp.CookieJar(unsafe=True)) as sess:
             base = f"http://127.0.0.1:{link.port}/{link.token}"
             async with sess.post(base + "/unlock", json={"p": "pw"}, headers=h):
                 pass

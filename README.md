@@ -197,7 +197,7 @@ What zinc guarantees, and what is **not** adjustable:
 - The local server binds to `127.0.0.1` only; the only way in is the tunnel.
 - Wrong or missing suffix, wrong method, unknown path: the same 404 "decoy".
 - Link-preview bots (Slack, Discord, WhatsApp, ...) get a generic card and are not counted as visitors; they never see the target.
-- Password gate: PBKDF2-SHA256 (<!-- sync:pbkdf2 -->120,000<!-- /sync:pbkdf2 --> iterations), constant-time comparison, per-visitor and per-link guess limits, no password in any URL.
+- Password gate: PBKDF2-SHA256 (<!-- sync:pbkdf2 -->120,000<!-- /sync:pbkdf2 --> iterations), constant-time comparison, guess limits per address and per link, only the browser that typed it is let in (it gets a session cookie), no password in any URL.
 - The scanner that previews your targets refuses private, loopback, link-local, CGNAT and NAT64-wrapped addresses, re-checks every redirect hop and every DNS answer, and caps size, time and hops.
 - Visitor pages use a strict Content-Security-Policy with a per-response nonce; all text from the target page is HTML-escaped.
 - Visitor IPs are never stored: only a per-link salted hash. Exports and webhooks contain no IPs, tokens or target URLs.
@@ -232,8 +232,8 @@ fine; hundreds is untested.
 
 | | Status |
 |---|---|
-| Linux, Python <!-- sync:pythons-slash -->3.10 / 3.11 / 3.12 / 3.13<!-- /sync:pythons-slash --> | The whole automated suite (<!-- sync:tests -->1238<!-- /sync:tests --> test functions, mutation-checked) passes on each. Also passes on the declared minimum dependency versions (<!-- sync:deps-min -->aiohttp 3.14.4, Textual 4.0.0, Rich 13.9.4, segno 1.6.1<!-- /sync:deps-min -->) on <!-- sync:python-floor-job -->3.13<!-- /sync:python-floor-job -->. |
-| Windows, macOS | Pure-Python code, no OS-specific calls except the config path and file permissions. The author has run zinc, and the full test suite, by hand on a Windows PC. **No one has reported running it on a Mac yet, so macOS developers and testers are wanted:** try it and tell us what happened, or send a pull request. The CI is set up to run the test suite (<!-- sync:tests -->1238<!-- /sync:tests --> test functions) on windows-latest (Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->) and macos-latest (Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->) on every tag release, and to build and smoke-test each platform's own binary. |
+| Linux, Python <!-- sync:pythons-slash -->3.10 / 3.11 / 3.12 / 3.13<!-- /sync:pythons-slash --> | The whole automated suite (<!-- sync:tests -->1248<!-- /sync:tests --> test functions, mutation-checked) passes on each. Also passes on the declared minimum dependency versions (<!-- sync:deps-min -->aiohttp 3.14.4, Textual 4.0.0, Rich 13.9.4, segno 1.6.1<!-- /sync:deps-min -->) on <!-- sync:python-floor-job -->3.13<!-- /sync:python-floor-job -->. |
+| Windows, macOS | Pure-Python code, no OS-specific calls except the config path and file permissions. The author has run zinc, and the full test suite, by hand on a Windows PC. **No one has reported running it on a Mac yet, so macOS developers and testers are wanted:** try it and tell us what happened, or send a pull request. The CI is set up to run the test suite (<!-- sync:tests -->1248<!-- /sync:tests --> test functions) on windows-latest (Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->) and macos-latest (Python <!-- sync:python-os-job -->3.12<!-- /sync:python-os-job -->) on every tag release, and to build and smoke-test each platform's own binary. |
 | Real `cloudflared` | The tunnel handling is tested against a faithful fake. By hand, the author has confirmed that real quick tunnels do pass the visitor's country (`CF-IPCountry`). Not checked against the real thing: the Protected Quick Tunnels recipe above, and hundreds of tunnels at once. |
 | VirusTotal / Safe Browsing / URLhaus | Tested against fakes. URLhaus's official example confirms its endpoint, Auth-Key, url form field and query_status; url_status and threat stay `UNVERIFIED` in the code. |
 | Locale rule table (google / youtube / microsoft / wikipedia / apple) | From memory, marked `UNVERIFIED_RULES`; the target's own `hreflang` is always tried first. |
@@ -275,6 +275,7 @@ words in this repository that say so, so the list cannot quietly go out of date.
 - **The terminal screen is in Traditional Chinese only.** There is no language setting for it, on purpose: one language keeps every screen, help text and test in step. The pages visitors see, and the website, are bilingual. *A test fails on the day this stops being true: `tests/test_limits.py::test_proof_terminal_traditional_chinese`.*
 - **Whoever gets through the gate learns the target.** A redirect hands the browser the real address and zinc cannot take it back, so a person who passes can pass the target on. zinc can close the link itself (one-time passes, a password, a deadline); keeping the target private is the target's job. *A test fails on the day this stops being true: `tests/test_limits.py::test_proof_target_known_after_gate`.*
 - **It does not hide where a link goes.** zinc is not an anonymity tool and not a way to hide a phishing page. The confirmation page names the address the visitor is about to open, and every visitor page says that zinc only forwards. *A test fails on the day this stops being true: `tests/test_limits.py::test_proof_hides_nothing`.*
+- **Two devices that look alike count as one visitor.** zinc counts visitors by public address and browser string, and sets no tracking cookie. Two phones of the same model and version on one office Wi-Fi are one visitor in the numbers, in the visitor cap and in a blind box draw, and they share the per-address limit on password guesses. A password is not shared: each browser types it. *A test fails on the day this stops being true: `tests/test_limits.py::test_proof_alike_devices_count_once`.*
 - **The single-file programs are unsigned.** Windows and macOS warn you before running them. Nothing in the release workflow signs or notarizes a file. *A test fails on the day this stops being true: `tests/test_limits.py::test_proof_executables_unsigned`.*
 
 **What comes with Cloudflare Quick Tunnels.** These are Cloudflare's rules, and zinc cannot change them.
@@ -374,13 +375,13 @@ The list above, the one on the [website](https://zien0709.github.io/zinc/#can) a
 
 ```bash
 pip install -e ".[dev]"
-pytest -q                       # <!-- sync:tests -->1238<!-- /sync:tests --> test functions
+pytest -q                       # <!-- sync:tests -->1248<!-- /sync:tests --> test functions
 pytest -q -n 2 --dist loadscope # the same on two workers (pytest-xdist): about twice as fast on two cores
 python tools/mutate.py          # break the code on purpose, one change at a time; every mutant must be caught
 python tools/mutate.py --list
 ```
 
-`tools/mutate.py` applies <!-- sync:mutants -->768<!-- /sync:mutants --> small deliberate bugs (an off-by-one here, a missing escape there, a loosened workflow
+`tools/mutate.py` applies <!-- sync:mutants -->778<!-- /sync:mutants --> small deliberate bugs (an off-by-one here, a missing escape there, a loosened workflow
 gate) in throw-away copies and requires the tests to fail for each one. A "SURVIVED" line means a behaviour nobody was checking.
 
 ## Responsible use
@@ -396,7 +397,7 @@ zinc is for sharing your own work with people you know: a prototype, a file, a p
 
 zinc was built with Claude. The author set the constraints (free, no account, self-hostable, nothing the browser has to trust), the taste and the final say; Claude wrote the code.
 
-What makes that believable is the checking, not anyone's word: <!-- sync:tests -->1238<!-- /sync:tests --> test functions, plus <!-- sync:mutants -->768<!-- /sync:mutants --> deliberate bugs that `tools/mutate.py` plants one at a time to see whether a test notices. A mutant that survives means a weak test, so each one is either fixed with a better test or removed with a comment saying why it changes nothing. AI-written code gets less trust here, not more: whatever we could not run is labelled `UNVERIFIED` instead of assumed.
+What makes that believable is the checking, not anyone's word: <!-- sync:tests -->1248<!-- /sync:tests --> test functions, plus <!-- sync:mutants -->778<!-- /sync:mutants --> deliberate bugs that `tools/mutate.py` plants one at a time to see whether a test notices. A mutant that survives means a weak test, so each one is either fixed with a better test or removed with a comment saying why it changes nothing. AI-written code gets less trust here, not more: whatever we could not run is labelled `UNVERIFIED` instead of assumed.
 
 ## License
 

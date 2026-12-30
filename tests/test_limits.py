@@ -95,6 +95,19 @@ def test_proof_target_known_after_gate():
     run(go())
 
 
+def test_proof_alike_devices_count_once():
+    """Same address and browser string: one visitor in the numbers. (The password gate is another matter, see test_access.py.)"""
+    from tests.test_review_page import CLEAN
+    store, link, app, events = build(LinkSpec(mode="plain", variants=[V("A", CLEAN)]))
+
+    async def go():
+        async with client(app) as c:
+            await get(c, f"/{link.token}")
+            await get(c, f"/{link.token}")                      # the other phone: nothing tells it apart
+    run(go())
+    assert store.stats(link.id)["uniques"] == 1 and store.stats(link.id)["opens"] == 2
+
+
 def test_proof_hides_nothing():
     """The page a visitor must confirm names the address they are about to open, and carries the disclaimer."""
     from tests.test_review_page import FLAGGED

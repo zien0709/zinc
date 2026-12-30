@@ -34,6 +34,8 @@ from .urlutil import append_params, quote_token
 UNLOCKED: "web.AppKey[set]" = web.AppKey("unlocked", set)
 ATTEMPTS: "web.AppKey[dict]" = web.AppKey("unlock_attempts", dict)
 
+PASS_COOKIE = "zinc_pass"                     # what a browser that typed the password gets back; a session cookie, this link only
+
 _TEXT_UA = re.compile(r"^(curl|wget|httpie)/", re.I)
 Emit = Callable[[str, dict], None]
 
@@ -43,8 +45,8 @@ def make_app(store: Store, link_id: str, *, settings: Optional[Settings] = None,
              geo_chain: Sequence[Resolver] = (header_resolver,),
              rng: Optional[random.Random] = None, emit: Optional[Emit] = None) -> web.Application:
     base = settings if settings is not None else Settings()
-    unlocked: set[str] = set()                    # visitors who entered the password (in memory: dies with the process)
-    attempts: dict[str, deque] = {}               # visitor -> recent password attempt times
+    unlocked: set[str] = set()                    # "who|cookie" of those who entered the password (in memory: dies with the process)
+    attempts: dict[str, deque] = {}               # address -> recent password attempt times
     link_attempts: deque = deque()                # all visitors together: caps distributed guessing
 
     def tell(event: str, link: Link, geo, **extra) -> None:
@@ -80,6 +82,24 @@ def make_app(store: Store, link_id: str, *, settings: Optional[Settings] = None,
         key_ip, key_ua = ("" if o.unique_by == "ua" else ip), ("" if o.unique_by == "ip" else ua)
         return ua, geo, visitor_id(link.salt, key_ip, key_ua)
 
+    def address(request: web.Request) -> str:
+        return client_ip(request.headers, request.remote or "")
+
+    def person(request: web.Request, link: Link) -> str:
+        """This address with this browser, whatever `unique_by` counts as one visitor. Whatever lets somebody through goes by
+        this, not by the statistics' idea of a visitor."""
+        return visitor_id(link.salt, address(request), request.headers.get("User-Agent", ""))
+
+    def let_in(request: web.Request, link: Link) -> bool:
+        """No password, or this very browser typed it: two phones alike on one Wi-Fi look the same, only the cookie differs."""
+        return not link.spec.pw_hash or f"{person(request, link)}|{request.cookies.get(PASS_COOKIE, '')}" in unlocked
+
+    def position(text: str, count: int) -> Optional[int]:
+        """A place in the target list written in an address, or None. ("²".isdigit() is true and int() refuses it.)"""
+        if text.isascii() and text.isdigit() and len(text) <= 9 and int(text) < count:
+            return int(text)
+        return None
+
     def lang_tags(request: web.Request) -> list[str]:
         return parse_accept_language(request.headers.get("Accept-Language", ""))
 
@@ -99,11 +119,11 @@ def make_app(store: Store, link_id: str, *, settings: Optional[Settings] = None,
     def passes_used_up(link: Link) -> bool:
         return bool(link.spec.max_passes) and store.count_hits(link.id, "pass") >= link.spec.max_passes
 
-    def proof_for(link: Link, vid: str, idx: int, final: str) -> str:
-        """What the confirmation page's button carries: this visitor, this position in the target list and this exact address,
+    def proof_for(link: Link, who: str, idx: int, final: str) -> str:
+        """What the confirmation page's button carries: this visitor (see person), this position in the target list and this exact address,
         signed with the link's own secret salt. A hand-edited /go address, one carried over to another visitor, and one that
         outlived an edit of the target all fail the check and are shown the page again."""
-        mac = hmac.new(link.salt.encode(), f"review|{vid}|{idx}|{final}".encode(), hashlib.sha256).hexdigest()[:24]
+        mac = hmac.new(link.salt.encode(), f"review|{who}|{idx}|{final}".encode(), hashlib.sha256).hexdigest()[:24]
         return f"{idx}.{mac}"
 
     def kill_softly(link: Link, now: float, o: Settings, geo, reason: str) -> None:
@@ -161,7 +181,7 @@ def make_app(store: Store, link_id: str, *, settings: Optional[Settings] = None,
         if spec.starts_at and now < spec.starts_at:           # not counted: nobody has seen the link yet
             return html(pages.page_waiting(starts_at=spec.starts_at, nonce=nonce, o=o, lang=lang), nonce, status=503,
                         **{"Retry-After": str(max(1, int(spec.starts_at - now)))})
-        if spec.pw_hash and vid not in unlocked:              # nothing about the target is revealed before this
+        if not let_in(request, link):                         # nothing about the target is revealed before this
             if o.curl_mode and _TEXT_UA.match(ua):
                 return secure(web.Response(text=pages.text_curl("", None, locked=True), content_type="text/plain"))
             return html(pages.page_locked(token=link.token, nonce=nonce, o=o, lang=lang), nonce, connect=True)
@@ -217,12 +237,12 @@ def make_app(store: Store, link_id: str, *, settings: Optional[Settings] = None,
             return append_params(final, o.utm)
 
         said = request.query.get("ok", "")
-        at = said.partition(".")[0]
-        confirmed = (said.isascii() and at.isdigit() and int(at) < len(variants) and bool(variants[int(at)].url)
-                     and door in (None, int(at))
-                     and hmac.compare_digest(said, proof_for(link, vid, int(at), final_of(variants[int(at)]))))
+        at = position(said.partition(".")[0], len(variants))
+        who = person(request, link)
+        confirmed = (at is not None and said.isascii() and bool(variants[at].url) and door in (None, at)
+                     and hmac.compare_digest(said, proof_for(link, who, at, final_of(variants[at]))))
         if confirmed:
-            idx = int(at)                           # the visitor was shown exactly this target: do not draw again (box mode)
+            idx = at                                # the visitor was shown exactly this target: do not draw again (box mode)
         elif door is not None:
             idx = door
         else:
@@ -235,7 +255,7 @@ def make_app(store: Store, link_id: str, *, settings: Optional[Settings] = None,
             nonce = secrets.token_urlsafe(12)
             expires_ms = None if link.expires_at is None else int(link.expires_at * 1000)
             return html(pages.page_review(token=link.token, target=final, reasons=[cid for cid, _ in why],
-                                          proof=proof_for(link, vid, idx, final), door=door, nonce=nonce,
+                                          proof=proof_for(link, who, idx, final), door=door, nonce=nonce,
                                           expires_ms=expires_ms, o=o, lang=page_lang(request, o)), nonce)
         store.add_hit(link.id, "pass", vid, geo.country, geo.continent, lang_of(request),
                       variant.name, now=now)
@@ -254,7 +274,7 @@ def make_app(store: Store, link_id: str, *, settings: Optional[Settings] = None,
         lang = page_lang(request, o)
         if is_bot(o, ua) or request.method == "HEAD":
             return decoy(o) if o.bot_response == "404" else html(pages.page_bot(lang))
-        if not store.has_hit(link.id, vid, "open"):       # skipping the gate must not count as a pass
+        if not store.has_hit(link.id, vid, "open") or not let_in(request, link):   # skipping a gate must not count as a pass
             return secure(web.Response(status=302, headers={"Location": f"/{quote_token(link.token)}"}))
         if effective_state(link, now, store.count_opens(link.id), admitted=True) != "live" or passes_used_up(link):
             return dead_response(link, now, nonce, o, lang, geo)
@@ -262,9 +282,9 @@ def make_app(store: Store, link_id: str, *, settings: Optional[Settings] = None,
         if link.spec.mode == "door":
             _, variants = group_for(request, link, o, geo, ua)
             raw = request.query.get("d", "")
-            if not raw.isdigit() or int(raw) >= len(variants):
+            door = position(raw, len(variants))
+            if door is None:
                 return secure(web.Response(status=400, text="bad door\n"))
-            door = int(raw)
             if variants[door].url == "":      # trap door: a tombstone, the link itself stays alive
                 return html(pages.page_dead(link_id=link.id, lived_s=now - link.created_at,
                                             opens=store.count_opens(link.id), nonce=nonce, o=o, trap=True, lang=lang),
@@ -281,12 +301,18 @@ def make_app(store: Store, link_id: str, *, settings: Optional[Settings] = None,
             return decoy(o)
         if effective_state(link, now, store.count_opens(link.id), admitted=True) == "dead":
             return secure(web.json_response({"ok": False}, status=410))
-        mine = attempts.get(vid) or deque()           # not stored yet: refused requests must not grow the table
-        for q in (mine, link_attempts):
-            while q and now - q[0] >= 60:
-                q.popleft()
-        if len(mine) >= o.unlock_tries or len(link_attempts) >= max(30, o.unlock_tries * 10):
-            return secure(web.json_response({"ok": False}, status=429))
+        who = visitor_id(link.salt, address(request), "")   # by address alone: a new browser name is not a new guesser
+
+        def budget(at: float) -> tuple[deque, bool]:
+            mine = attempts.get(who) or deque()             # not stored yet: refused requests must not grow the table
+            for q in (mine, link_attempts):
+                while q and at - q[0] >= 60:
+                    q.popleft()
+            return mine, len(mine) >= o.unlock_tries or len(link_attempts) >= max(30, o.unlock_tries * 10)
+
+        refused = web.json_response({"ok": False}, status=429)
+        if budget(now)[1]:                                  # already spent: do not even read what was sent
+            return secure(refused)
         try:
             data = await request.json()
             pw = data.get("p") if isinstance(data, dict) else None
@@ -294,18 +320,27 @@ def make_app(store: Store, link_id: str, *, settings: Optional[Settings] = None,
             pw = None
         if not isinstance(pw, str) or len(pw) > 200:
             return secure(web.json_response({"ok": False}, status=400))
+        # Asked again: others may have guessed while this body was arriving. Nothing may be awaited from here to the append.
+        now = clock()
+        mine, spent = budget(now)
+        if spent:
+            return secure(refused)
         mine.append(now)
         link_attempts.append(now)
-        attempts[vid] = mine
+        attempts[who] = mine
         if len(attempts) > 1000:                       # only guessers that were let through get here, so this stays small
             for k in [k for k, q in attempts.items() if not q or now - q[-1] >= 60]:
                 del attempts[k]
         ok = await asyncio.get_running_loop().run_in_executor(None, check_password, pw, link.spec.pw_hash)
         if not ok:
             return secure(web.json_response({"ok": False}, status=401))
-        unlocked.add(vid)
+        ticket = secrets.token_urlsafe(16)
+        unlocked.add(f"{person(request, link)}|{ticket}")
         mine.clear()
-        return secure(web.json_response({"ok": True}))
+        resp = web.json_response({"ok": True})
+        resp.set_cookie(PASS_COOKIE, ticket, path="/", httponly=True, samesite="Lax",
+                        secure=request.headers.get("X-Forwarded-Proto") == "https")
+        return secure(resp)
 
     app = web.Application()
     app[UNLOCKED] = unlocked

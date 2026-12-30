@@ -71,7 +71,7 @@ if(m==='count'){let n=num('count',3);const d=$('#cd');const k=()=>{d.textContent
 document.querySelectorAll('time[datetime]').forEach(t=>{const d=new Date(t.getAttribute('datetime'));if(!isNaN(d))t.textContent=d.toLocaleString()});
 if(m==='wait'){const d=+b.dataset.starts-Date.now();setTimeout(()=>location.reload(),Math.max(1000,Math.min(d,2147483000)))}
 if(m==='lock'){const f=$('#lf'),p=$('#pw'),msg=$('#lm');f.addEventListener('submit',async ev=>{ev.preventDefault();msg.textContent='';
-try{const r=await fetch(b.dataset.unlock,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p:p.value}),credentials:'omit'});
+try{const r=await fetch(b.dataset.unlock,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p:p.value}),credentials:'same-origin'});
 if(r.ok)return location.reload();msg.textContent=r.status===429?b.dataset.wait:b.dataset.wrong;p.select()}catch(_){msg.textContent=b.dataset.net}})}
 if(m==='box'){const g=$('a.gift');g.addEventListener('click',ev=>{ev.preventDefault();g.classList.add('shake');setTimeout(()=>location.href=g.href,650)})}
 })();

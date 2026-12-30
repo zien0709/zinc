@@ -239,7 +239,7 @@ _ALL = [
     _o("decoy_text", "ops", "expert", "str", "404 page not found\n", "誘餌頁文字", "有人亂打網址（或只打根路徑）時看到的內容，永遠是 404。", maxlen=300),
     _o("toast_on_open", "ops", "advanced", "bool", True, "有人打開時提示", "TUI 右下角跳出「有人打開了 …（國家）」。"),
     _o("bell_on_open", "ops", "advanced", "bool", False, "有人打開時響鈴", "有人打開連結時，終端機發出一聲提示音。"),
-    _o("unlock_tries", "ops", "expert", "int", 5, "密碼每分鐘可試幾次", "同一個訪客一分鐘內最多試幾次密碼，超過就先擋下來，防止猜密碼。", min=1, max=100),
+    _o("unlock_tries", "ops", "expert", "int", 5, "密碼每分鐘可試幾次", "同一個來源位址一分鐘內最多試幾次密碼，超過就先擋下來，防止猜密碼。", min=1, max=100),
     _o("export_dir", "ops", "advanced", "str", "", "統計匯出資料夾", "按 x 匯出 CSV／JSON 的位置；留空 = 目前所在資料夾。", "~/Documents"),
     # ---- notify (webhook) ------------------------------------------------------------------
     _o("webhook_url", "notify", "advanced", "url", "", "Webhook 網址", "有事發生時 POST 到這裡（Discord、Slack 或你自己的伺服器）；留空 = 不通知。",

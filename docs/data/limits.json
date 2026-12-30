@@ -52,6 +52,21 @@
    "proof": {"test": "tests/test_limits.py::test_proof_hides_nothing"}
   },
   {
+    "id": "alike-devices-count-once",
+    "kind": "cannot",
+    "title": {
+      "en": "Two devices that look alike count as one visitor",
+      "zh": "看起來一樣的兩台裝置算一個訪客"
+    },
+    "text": {
+      "en": "zinc counts visitors by public address and browser string, and sets no tracking cookie. Two phones of the same model and version on one office Wi-Fi are one visitor in the numbers, in the visitor cap and in a blind box draw, and they share the per-address limit on password guesses. A password is not shared: each browser types it.",
+      "zh": "zinc 用對外 IP 和瀏覽器識別字串認訪客，不放追蹤用的 cookie。同一個辦公室 Wi-Fi 上兩支同型號同版本的手機，在人數、人數上限和盲盒抽選上算同一個人，密碼的猜測次數上限也一起算。密碼不共用：每個瀏覽器都要自己輸入。"
+    },
+    "proof": {
+      "test": "tests/test_limits.py::test_proof_alike_devices_count_once"
+    }
+  },
+  {
    "id": "executables-unsigned",
    "kind": "cannot",
    "title": {"en": "The single-file programs are unsigned", "zh": "單一執行檔沒有簽章"},
