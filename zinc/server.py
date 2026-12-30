@@ -61,7 +61,7 @@ def make_app(store: Store, link_id: str, *, settings: Optional[Settings] = None,
         script = f"script-src 'nonce-{nonce}'" if nonce else "script-src 'none'"
         conn = "connect-src 'self'; " if connect else ""
         resp.headers["Content-Security-Policy"] = (
-            f"default-src 'none'; style-src 'unsafe-inline'; {script}; {conn}img-src https: http: data:; "
+            f"default-src 'none'; style-src 'unsafe-inline'; {script}; {conn}img-src https: data:; "
             "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
         resp.headers["Referrer-Policy"] = referrer
         resp.headers["Cache-Control"] = "no-store"

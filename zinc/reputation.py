@@ -27,6 +27,7 @@ import aiohttp
 
 from .config import Settings, scrub
 from .scan import ScanResult
+from .urlutil import real_host, split_as_a_browser
 
 ORDER = {"skip": -1, "ok": 0, "info": 1, "warn": 2, "block": 3}
 _SHORTENERS = {"bit.ly", "t.co", "tinyurl.com", "goo.gl", "is.gd", "ow.ly", "buff.ly", "cutt.ly", "rebrand.ly", "t.ly"}
@@ -112,8 +113,9 @@ def _hidden_chars(text: str) -> list[str]:
 def raw_findings(url: str, scan: Optional[ScanResult], blocklist: Sequence[str] = ()) -> list[tuple[str, str, str]]:
     """What the built-in checks find, as (check id, level, text), before any setting can silence or re-grade it."""
     f: list[tuple[str, str, str]] = []
-    p = urlsplit(url)
-    host = (p.hostname or "").lower()
+    written, p = urlsplit(url), split_as_a_browser(url)
+    host = real_host(p.hostname or "")      # judged where it goes, not as it is spelt (percent-codes, 0x7f..., full-width)
+    names = [(written.hostname or "").lower(), host]
     try:
         port = p.port
     except ValueError:                      # a port that is not a number
@@ -122,13 +124,15 @@ def raw_findings(url: str, scan: Optional[ScanResult], blocklist: Sequence[str] 
         f.append(("https", "warn", "目標不是 HTTPS"))
     if host.replace(".", "").isdigit() or ":" in host:
         f.append(("ip_literal", "warn", "網址用 IP 而不是網域"))
-    if any(lbl.startswith("xn--") for lbl in host.split(".")) or not host.isascii():
+    odd = next((n for n in names if any(lbl.startswith("xn--") for lbl in n.split(".")) or not n.isascii()), None)
+    if odd is not None:
+        host_shown = odd
         try:
-            shown = host.encode().decode("idna") if host.isascii() else host
+            shown = host_shown.encode().decode("idna") if host_shown.isascii() else host_shown
         except UnicodeError:
-            shown = host
+            shown = host_shown
         f.append(("punycode", "warn", f"國際化網域（punycode）：{shown}，可能是同形字偽裝"))
-    if p.username:
+    if written.username or p.username:
         f.append(("userinfo", "warn", "網址含 user@ 前綴，常用來偽裝成別的網站"))
     if port is not None and port not in (80, 443):
         f.append(("odd_port", "warn", "網址用了不常見的連接埠" + (f" :{port}" if port > 0 else "")))
@@ -377,7 +381,7 @@ class Reputation:
         return [p for p in self.providers if p.name in self.s.providers]
 
     def allowed(self, url: str) -> bool:
-        host = (urlsplit(url).hostname or "").lower()
+        host = real_host(split_as_a_browser(url).hostname or "")
         return any(_in_domain(host, d) for d in self.s.allowlist)
 
     async def _ask(self, p: Provider, url: str, session: aiohttp.ClientSession) -> Finding:

@@ -85,7 +85,10 @@ class LinkSpec:
 
 
 def is_http_url(url: str) -> bool:
-    p = urlsplit(url)
+    try:
+        p = urlsplit(url)
+    except ValueError:              # e.g. an unclosed [ of an IPv6 address
+        return False
     return p.scheme in ("http", "https") and bool(p.hostname)
 
 

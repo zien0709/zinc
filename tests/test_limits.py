@@ -108,6 +108,36 @@ def test_proof_alike_devices_count_once():
     assert store.stats(link.id)["uniques"] == 1 and store.stats(link.id)["opens"] == 2
 
 
+def test_proof_language_version_not_looked_up():
+    """The services are asked about what the host typed; an hreflang address found on that page is not among the questions."""
+    from tests.test_tunnel_manager import fake_cmd
+    from zinc.manager import Manager
+    from zinc.reputation import Finding, Provider, Reputation
+    from zinc.scan import ScanResult
+    from zinc.store import Store
+    asked = []
+
+    class Asked(Provider):
+        name = "urlhaus"
+
+        async def check(self, url, session):
+            asked.append(url)
+            return Finding("urlhaus", "ok", "clean")
+
+    async def scanned(urls):
+        return {u: ScanResult(url=u, ok=True, final_url=u, hreflang={"ja": "https://other-domain.example/ja"}) for u in urls}
+
+    async def go():
+        s = Settings()
+        m = Manager(Store(), fake_cmd, scanner=scanned, settings=s, tunnel_timeout=5, reputation=Reputation(s, providers=[Asked(s)]))
+        try:
+            await m.create(LinkSpec(mode="plain", variants=[V("A", "https://typed.example/")], auto_locale=True), ttl_s=600)
+        finally:
+            await m.shutdown()
+    run(go())
+    assert asked == ["https://typed.example/"]
+
+
 def test_proof_hides_nothing():
     """The page a visitor must confirm names the address they are about to open, and carries the disclaimer."""
     from tests.test_review_page import FLAGGED

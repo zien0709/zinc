@@ -10,13 +10,12 @@ import unicodedata
 from datetime import datetime, timezone
 from html import escape
 from typing import Optional, Sequence
-from urllib.parse import urlsplit
 
 from .i18n import epitaphs, tr
 from .options import Settings
 from .reputation import ORDER, Verdict
 from .scan import ScanResult
-from .urlutil import quote_token
+from .urlutil import quote_token, real_host, split_as_a_browser
 
 _LIGHT = "--bg:#f6f5f1;--fg:#16181d;--mut:#6b7280;--card:#fff;--line:#e4e2da;--acc:#0f766e"
 _DARK = "--bg:#0e1116;--fg:#e8eaed;--mut:#8b93a1;--card:#161b22;--line:#262d38;--acc:#2dd4bf"
@@ -120,16 +119,27 @@ def safety_line(verdict: Optional[Verdict], lang: str = "zh-Hant") -> str:
     return ""
 
 
+def _own_icon(favicon: str, page_url: str) -> str:
+    """The icon's address when it is https on the target's own host, else "". The target page chooses it and the visitor's
+    browser fetches it before anything is confirmed, so it must not reach a third party or a device on the visitor's network."""
+    try:
+        icon, page = split_as_a_browser(favicon), split_as_a_browser(page_url)
+        same = real_host(icon.hostname or "") == real_host(page.hostname or "") != ""
+        return favicon if same and icon.scheme == "https" and not icon.username else ""
+    except ValueError:
+        return ""
+
+
 def preview_card(scan: Optional[ScanResult], fallback_url: str, auto_locale: bool,
                  verdict: Optional[Verdict] = None, lang: str = "zh-Hant") -> str:
-    host = urlsplit(fallback_url).hostname or ""
+    host = real_host(split_as_a_browser(fallback_url).hostname or "")
     if scan and scan.ok:
         title = scan.title or host
-        icon = (f'<img src="{escape(scan.favicon, quote=True)}" alt="" referrerpolicy="no-referrer">'
-                if scan.favicon else '<img alt="">')
+        own = _own_icon(scan.favicon, scan.final_url or fallback_url)
+        icon = (f'<img src="{escape(own, quote=True)}" alt="" referrerpolicy="no-referrer">' if own else '<img alt="">')
         lock = tr(lang, "https_ok" if scan.https else "https_no")
         hops = tr(lang, "hops", n=len(scan.chain) - 1) if len(scan.chain) > 1 else ""
-        meta = f"{escape(urlsplit(scan.final_url or fallback_url).hostname or host)} · {lock}{hops} · {scan.elapsed_ms}ms"
+        meta = f"{escape(real_host(split_as_a_browser(scan.final_url or fallback_url).hostname or '') or host)} · {lock}{hops} · {scan.elapsed_ms}ms"
     else:
         title = host
         icon = '<img alt="">'
@@ -182,7 +192,7 @@ def _shown(url: str) -> str:
 
 def _real_host(url: str) -> str:
     """The host as the network will see it (a look-alike name shows up in its xn-- form)."""
-    host = urlsplit(url).hostname or ""
+    host = real_host(split_as_a_browser(url).hostname or "")
     try:
         return host.encode("idna").decode("ascii")
     except UnicodeError:

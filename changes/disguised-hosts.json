@@ -1,0 +1,79 @@
+{
+  "id": "disguised-hosts",
+  "title": "A disguised address is judged as the host it really reaches, by the checks and by the scanner",
+  "kind": "fix",
+  "impact": "security",
+  "why": "The checks read the host as written while browsers and the HTTP library read it differently: %65vil.com, full-width letters, 0x7f000001 and a backslash walked past the blacklist and the IP warning. A full-width 127.0.0.1 let the scanner read this computer's own pages, and their title was then shown to visitors. A page that made the scan raise also switched off the outside safety services, and the preview card fetched whatever icon address the target page named.",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "The blacklist, the IP, tunnel, shortener and user@ checks, the allow list and the confirmation page all go by the host a browser reaches.",
+      "tests": [
+        "tests/test_disguises.py::test_a_disguised_host_is_judged_as_where_it_goes",
+        "tests/test_disguises.py::test_an_ordinary_address_is_left_alone",
+        "tests/test_disguises.py::test_the_allow_list_goes_by_the_host_the_visitor_reaches",
+        "tests/test_disguises.py::test_the_confirmation_page_names_the_real_host"
+      ],
+      "mutants": [
+        "DIS1",
+        "DIS2",
+        "DIS3",
+        "DIS4",
+        "DIS5",
+        "DIS6",
+        "DIS7",
+        "DIS8",
+        "DIS9",
+        "DIS10",
+        "RW24",
+        "RW34"
+      ]
+    },
+    {
+      "id": "c2",
+      "text": "The scanner refuses private addresses however they are written, also after a redirect, and a nonsense address is a scan error and not a crash.",
+      "tests": [
+        "tests/test_disguises.py::test_the_scanner_does_not_read_this_computer_through_a_disguised_name",
+        "tests/test_disguises.py::test_a_redirect_to_a_disguised_name_is_refused_too",
+        "tests/test_disguises.py::test_a_nonsense_redirect_is_a_scan_error_not_a_crash",
+        "tests/test_disguises.py::test_an_address_the_library_cannot_read_is_not_an_address"
+      ],
+      "mutants": [
+        "SCN1",
+        "SCN2",
+        "DIS11",
+        "C4"
+      ]
+    },
+    {
+      "id": "c3",
+      "text": "A scan that fails does not stop the outside safety services from being asked.",
+      "tests": [
+        "tests/test_vet.py::test_a_scan_that_blows_up_does_not_skip_the_outside_services"
+      ],
+      "mutants": [
+        "VET1"
+      ]
+    },
+    {
+      "id": "c4",
+      "text": "The preview card shows the target's icon only when it is https on the target's own host, and visitor pages load no picture over plain http.",
+      "tests": [
+        "tests/test_disguises.py::test_the_target_sites_own_icon_is_shown",
+        "tests/test_disguises.py::test_an_icon_from_anywhere_else_is_left_out",
+        "tests/test_disguises.py::test_visitor_pages_load_pictures_over_https_only"
+      ],
+      "mutants": [
+        "ICO1",
+        "ICO2",
+        "ICO3",
+        "ICO4"
+      ]
+    }
+  ],
+  "limits": [
+    "A language version declared on another domain is not looked up by the outside services; the built-in checks do judge it.",
+    "An icon kept on a separate content-delivery host is no longer shown.",
+    "The host reading follows the browsers' published rules as far as the tests go; it is not a full implementation of them."
+  ]
+}

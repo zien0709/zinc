@@ -98,11 +98,16 @@ class Manager:
         scans: dict = {}
         verdicts: dict[str, Verdict] = {}
         note = ""
-        try:  # scan and checks are best effort: a slow or hostile target must never wedge creation
+        # Both are best effort (a slow or hostile target must never wedge creation) and separate: a page that breaks the scan
+        # must not thereby switch off the outside services.
+        try:
             scans = await self._scan(urls)
+        except Exception as e:  # noqa: BLE001
+            note = f"掃描失敗：{e}"
+        try:
             verdicts = await self.reputation.check_all(urls, scans)
         except Exception as e:  # noqa: BLE001
-            note = f"掃描或安全檢查失敗：{e}"
+            note = "；".join(filter(None, (note, f"安全檢查失敗：{e}")))
         w = worst(verdicts)
         if w and w[1].level == "block" and self.settings.block_on_malicious and not force:
             raise BlockedError(verdicts)

@@ -18,6 +18,7 @@ from urllib.parse import urljoin, urlsplit
 
 import aiohttp
 from aiohttp.abc import AbstractResolver
+from yarl import URL      # comes with aiohttp: what it connects with
 
 MAX_BYTES = 512 * 1024
 MAX_HOPS = 5
@@ -163,11 +164,12 @@ async def scan_url(url: str, *, allow_private: bool = False, session: Optional[a
             if parts.scheme not in ("http", "https") or not parts.hostname:
                 res.error = "not an http(s) url"
                 return res
-            if not allow_private and literal_host_blocked(parts.hostname):
+            target = URL(current)       # judge what will be connected to: the library folds full-width digits into an address
+            if not allow_private and literal_host_blocked(target.host or ""):
                 res.error = "blocked: private or local address"
                 return res
             res.chain.append(current)
-            async with session.get(current, allow_redirects=False,
+            async with session.get(target, allow_redirects=False,
                                    headers={"User-Agent": user_agent}) as resp:
                 res.status = resp.status
                 if resp.status in (301, 302, 303, 307, 308) and resp.headers.get("Location"):
@@ -185,7 +187,7 @@ async def scan_url(url: str, *, allow_private: bool = False, session: Optional[a
                 return res
         res.error = f"too many redirects (> {max_hops})"
         return res
-    except (aiohttp.ClientError, asyncio.TimeoutError, OSError, LookupError) as e:
+    except (aiohttp.ClientError, asyncio.TimeoutError, OSError, LookupError, ValueError) as e:
         res.error = f"{type(e).__name__}: {e}"[:200]
         return res
     finally:

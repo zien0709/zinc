@@ -67,6 +67,21 @@
     }
   },
   {
+    "id": "language-version-not-looked-up",
+    "kind": "cannot",
+    "title": {
+      "en": "A language version on another domain is not looked up by the reputation services",
+      "zh": "別的網域上的語系版本不會送信譽服務查"
+    },
+    "text": {
+      "en": "With automatic language switching, the services you set up are asked about the address you entered, not about the other-language address its page declares. The built-in checks (your blocklist, IP addresses, no HTTPS and so on) still judge the address the visitor is sent to.",
+      "zh": "開了自動換語系時，你設定的信譽服務查的是你輸入的網址，不是那個網頁另外宣告的其他語言網址。內建檢查（你的黑名單、IP 網址、非 HTTPS 等）仍然判斷訪客實際被送去的網址。"
+    },
+    "proof": {
+      "test": "tests/test_limits.py::test_proof_language_version_not_looked_up"
+    }
+  },
+  {
    "id": "executables-unsigned",
    "kind": "cannot",
    "title": {"en": "The single-file programs are unsigned", "zh": "單一執行檔沒有簽章"},
