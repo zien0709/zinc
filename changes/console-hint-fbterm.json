@@ -17,7 +17,7 @@
     },
     {
       "id": "c2",
-      "text": "Both READMEs give the recipe the tester found (apt packages, the video group, a real console with Ctrl+Alt+F3, the font size that fit, what fbterm says over SSH or in tmux) and mark as UNVERIFIED that zinc itself shows its Chinese inside fbterm; the list of limits carries the same statement, once, from docs/data/limits.json.",
+      "text": "Both READMEs give the recipe the tester found (apt packages, the video group, a real console with Ctrl+Alt+F3, that no font option is needed and which sizes fit, what fbterm says over SSH or in tmux) and mark as UNVERIFIED that zinc's colours are right inside fbterm on a real screen; the list of limits carries the same statement, once, from docs/data/limits.json.",
       "tests": [
         "tests/test_linux_console.py::test_readme_gives_the_fbterm_recipe_the_tester_found_and_not_the_one_that_does_not_exist_on_22_04",
         "tests/test_limits.py::test_the_real_limits_file_is_valid_and_every_proof_in_the_repository_is_found"
@@ -31,8 +31,9 @@
   ],
   "limits": [
     "One tester on one machine (Ubuntu 22.04 Server, zinc 0.1.2, fbterm 1.7-5, fonts-wqy-microhei). The report says fbterm started and gave the size and permission findings; it does not say zinc was run inside it, so that stays UNVERIFIED.",
-    "The font option -n is taken from fbterm's own help; the tester reported the size, not the font name.",
+    "A later report found that naming WenQuanYi Micro Hei with -n cut every character off, so the recipe names no font.",
+    "One user has since seen zinc's Chinese screen in tmux inside fbterm; colours there are unconfirmed.",
     "Nobody has run zinc under kmscon, and it is not packaged in Ubuntu 22.04; other systems are untried.",
-    "Switching consoles with Alt+F2, a real link with a curl test from a second console, and tmux inside fbterm were not reported and are not claimed."
+    "Switching consoles with Alt+F2 and a real link with a curl test from a second console were not reported and are not claimed."
   ]
 }

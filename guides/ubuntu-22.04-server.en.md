@@ -214,11 +214,12 @@ ls -l /dev/fb0                   # must exist
 Log out and in again after `usermod` (a group only counts for a new login). Then switch to a real console with **Ctrl+Alt+F3** (`tty3`; any of `tty1` to `tty6` works), log in, and run:
 
 ```bash
-fbterm -n "WenQuanYi Micro Hei" -s 14
+fbterm
 ```
 
-Replace the family name by the one `fc-list` gave you. The options are `-n` (font names) and `-s` (pixel size), from fbterm's manual 📄.
-🧪 The tester found `-s 18` too big for their screen; `-s 14` and `-s 12` fit. Try a smaller number if your screen is small.
+No font option is needed. A later report found that `-n "WenQuanYi Micro Hei"` (not a fixed-width face) cut every character off, so leave `-n` out. If the text is too small or too big, give only a size with `-s` (pixel size, from fbterm's manual 📄), for example `fbterm -s 14`.
+🧪 The tester found `-s 18` too big for their screen; `-s 14` and `-s 12` fit.
+Ubuntu's `fbterm` calls itself `TERM=linux`. zinc (after 0.2.0 beta 3) sees that fbterm started it and draws for fbterm; you do not have to set anything.
 **fbterm starts only on a real console.** 🧪 Over SSH, or inside `tmux`, it stops with `stdin isn't a interactive tty!`. Without the `video` group it cannot open `/dev/fb0`.
 **Check:** type `echo 你好 繁體中文` and you should read it, not see squares or blanks. **UNVERIFIED:** the report says fbterm started; it does not say the Chinese was read, nor that zinc was run inside it.
 

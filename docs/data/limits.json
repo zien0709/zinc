@@ -168,9 +168,9 @@
   {
    "id": "console-chinese-unverified",
    "kind": "unverified",
-   "title": {"en": "Reading Chinese on the Linux console is only half checked", "zh": "在 Linux 主控台讀中文，只驗證了一半"},
-   "text": {"en": "One tester started fbterm on a real Ubuntu 22.04 console and found the font size and the permission it needs, but no one has confirmed that zinc's Chinese screen shows inside it, and no one has run zinc under kmscon.", "zh": "有一位測試者在真正的 Ubuntu 22.04 主控台上啟動了 fbterm，找出它要的字型大小和權限；但還沒有人確認 zinc 的中文畫面在裡面看得到，也沒有人在 kmscon 下跑過 zinc。"},
-   "proof": {"file": "README.md", "text": "that zinc itself then shows its Chinese inside fbterm", "text_zh": "還沒有人確認 zinc 本身在 fbterm 裡看得到中文"}
+   "title": {"en": "zinc's colours inside fbterm are not confirmed on a real screen", "zh": "zinc 在 fbterm 裡的顏色還沒在真實螢幕上確認"},
+   "text": {"en": "One user has seen zinc's Chinese screen and QR code in tmux inside fbterm (0.2.0 beta), with wrong colours. The fix has been checked only in a simulation, and no one has run zinc under kmscon.", "zh": "有一位使用者在 fbterm 裡的 tmux 中看到了 zinc 的中文畫面和 QR code（0.2.0 beta），但顏色不對。修正只在模擬環境驗過，也沒有人在 kmscon 下跑過 zinc。"},
+   "proof": {"file": "README.md", "text": "that the colours are right there now, on a real screen", "text_zh": "現在的顏色在真實螢幕上是否正確"}
   },
   {
    "id": "real-cloudflared-mostly-faked",

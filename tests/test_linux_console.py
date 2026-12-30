@@ -339,7 +339,8 @@ def test_readme_gives_the_fbterm_recipe_the_tester_found_and_not_the_one_that_do
     assert "sudo apt install fbterm fonts-wqy-microhei" in section
     assert 'sudo usermod -aG video "$USER"' in section, "without the video group fbterm cannot open /dev/fb0"
     assert "Ctrl+Alt+F3" in section, "fbterm starts only on a real console"
-    assert 'fbterm -n "WenQuanYi Micro Hei" -s 14' in section, "-s 18 was too big on the real screen"
+    assert "`fbterm -s 14`" in section, "-s 18 was too big on the real screen"
+    assert "`fbterm -n" not in section and "-s 18" in section, "a font that is not fixed-width cut every character off"
     assert "-s 18" in section and "-s 12" in section
     assert "stdin isn't a interactive tty!" in section, "what fbterm says over SSH or in tmux"
     assert never_remote in section, "fbterm cannot be started over SSH or inside tmux"

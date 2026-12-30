@@ -212,11 +212,12 @@ ls -l /dev/fb0                   # 必須存在
 `usermod` 之後要登出再登入（群組只對新的登入有效）。接著按 **Ctrl+Alt+F3** 切到真正的主控台（`tty3`；`tty1` 到 `tty6` 都行），登入後執行：
 
 ```bash
-fbterm -n "WenQuanYi Micro Hei" -s 14
+fbterm
 ```
 
-把字型名稱換成 `fc-list` 給你的那個。選項 `-n`（字型名稱）和 `-s`（像素大小）來自 fbterm 的手冊 📄。
-🧪 實測者發現 `-s 18` 對他的螢幕太大；`-s 14` 和 `-s 12` 放得下。你的螢幕小的話，數字再調小。
+不需要指定字型。後來有回報指出 `-n "WenQuanYi Micro Hei"`（不是等寬字型）會讓每個字都被切掉，所以不要加 `-n`。字太小或太大就只用 `-s` 給字級（像素大小，來自 fbterm 的手冊 📄），例如 `fbterm -s 14`。
+🧪 實測者發現 `-s 18` 對他的螢幕太大；`-s 14` 和 `-s 12` 放得下。
+Ubuntu 的 `fbterm` 自稱 `TERM=linux`。zinc（0.2.0 beta 3 之後的版本）會認出是 fbterm 開的它，改用 fbterm 的畫法，你不用設定任何東西。
 **fbterm 只能在真正的主控台啟動。** 🧪 透過 SSH 或在 `tmux` 裡，它會停在 `stdin isn't a interactive tty!`。沒有 `video` 群組，它打不開 `/dev/fb0`。
 **檢查點：** 輸入 `echo 你好 繁體中文`，你應該讀得到字，而不是方塊或空白。**UNVERIFIED：** 回報說 fbterm 啟動了，但沒說有讀到中文，也沒說在裡面跑過 zinc。
 

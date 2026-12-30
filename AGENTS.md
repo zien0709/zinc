@@ -75,7 +75,7 @@ delete that proof in the same pull request. If you checked something nobody had,
 - **The locale rule table is from memory.** The rules for google, youtube, microsoft, wikipedia and apple are marked `UNVERIFIED_RULES`. The target's own `hreflang` is always tried first. (`locale-rules-from-memory`)
 - **The Protected Quick Tunnels recipe has not been run.** Limiting a tunnel to some email addresses is written from Cloudflare's documentation. Treat it as a recipe, not a promise. (`protected-quick-tunnels-not-run`)
 - **Hundreds of tunnels at once is untested.** Each link runs its own tunnel process. A few dozen is fine; hundreds has not been tried. (`hundreds-of-tunnels-untested`)
-- **Reading Chinese on the Linux console is only half checked.** One tester started fbterm on a real Ubuntu 22.04 console and found the font size and the permission it needs, but no one has confirmed that zinc's Chinese screen shows inside it, and no one has run zinc under kmscon. (`console-chinese-unverified`)
+- **zinc's colours inside fbterm are not confirmed on a real screen.** One user has seen zinc's Chinese screen and QR code in tmux inside fbterm (0.2.0 beta), with wrong colours. The fix has been checked only in a simulation, and no one has run zinc under kmscon. (`console-chinese-unverified`)
 - **Real cloudflared is mostly tested through a fake.** The tunnel handling runs against a faithful fake. By hand, the author confirmed only that real quick tunnels pass the visitor's country (`CF-IPCountry`). (`real-cloudflared-mostly-faked`)
 
 <!-- /sync:limits-agents -->

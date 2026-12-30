@@ -86,13 +86,13 @@ def test_the_version_and_config_commands_run():
 @pytest.mark.parametrize("name,text", BOTH, ids=["en", "zh"])
 def test_the_fbterm_recipe_is_the_one_the_tester_found_and_the_readme_gives(name, text):
     code = "\n".join(commands(text))
-    assert 'fbterm -n "WenQuanYi Micro Hei" -s 14' in code
+    assert "fbterm" in code.split("\n") and "fbterm -n" not in code, "a font that is not fixed-width cut every character off"
     assert "-s 18" not in code, "18 was too big on the real screen"
     assert 'sudo usermod -aG video "$USER"' in code and "sudo apt install -y fbterm fonts-wqy-microhei" in code
     assert "Ctrl+Alt+F3" in text and "stdin isn't a interactive tty!" in text
     assert not re.search(r"apt\S* +install[^\n]*kmscon", code), "kmscon is not packaged on Ubuntu 22.04"
     for readme in ("README.md", "README.zh-Hant.md"):
-        assert 'fbterm -n "WenQuanYi Micro Hei" -s 14' in (ROOT / readme).read_text(encoding="utf-8")
+        assert "`fbterm -s 14`" in (ROOT / readme).read_text(encoding="utf-8")
 
 
 def test_the_hint_the_guide_quotes_is_the_old_one_and_the_guide_says_newer_versions_name_fbterm():

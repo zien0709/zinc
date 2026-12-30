@@ -253,9 +253,11 @@ screen is Traditional Chinese on purpose, so most of it looks blank. What zinc d
 - To read the Chinese, run zinc inside **fbterm**, a terminal that draws text on the framebuffer with an ordinary font. One tester did this on a
   real Ubuntu 22.04 Server (zinc 0.1.2): `sudo apt install fbterm fonts-wqy-microhei`, then `sudo usermod -aG video "$USER"` and log out and in
   again (without the `video` group fbterm cannot open `/dev/fb0`), then press Ctrl+Alt+F3 for a real console and run
-  `fbterm -n "WenQuanYi Micro Hei" -s 14` (the tester reported the size; the `-n` font option is from fbterm's own help, and `fc-list :lang=zh family` lists the names you can use). They found two things: fbterm starts only on a
+  plain `fbterm`, with no font option: a later report found that naming a font this way (`-n "WenQuanYi Micro Hei"`, not a fixed-width face) cut
+  every character off. If the text is too small, add only a size, such as `fbterm -s 14`. Ubuntu's fbterm calls itself `TERM=linux`; zinc sees that fbterm
+  started it and draws for fbterm. They found two things: fbterm starts only on a
   real console, never over SSH or inside tmux (it says "stdin isn't a interactive tty!"), and `-s 18` was too big for their screen while
-  `-s 14` or `-s 12` fit. **UNVERIFIED:** that zinc itself then shows its Chinese inside fbterm; the report does not say it was tried. `kmscon`,
+  `-s 14` or `-s 12` fit. One user has seen zinc's Chinese screen and QR code in tmux inside fbterm (0.2.0 beta, with wrong colours). **UNVERIFIED:** that the colours are right there now, on a real screen. `kmscon`,
   which an earlier version of this README recommended, is not packaged in Ubuntu 22.04, and no one has run zinc under it. If you try either, tell us what happened.
 - A step-by-step guide for Ubuntu 22.04 Server, from a clean install to a first link, is [guides/ubuntu-22.04-server.en.md](guides/ubuntu-22.04-server.en.md); one tester has checked its first four parts, and it says which of the rest are still unchecked.
 
@@ -295,7 +297,7 @@ words in this repository that say so, so the list cannot quietly go out of date.
 - **The locale rule table is from memory.** The rules for google, youtube, microsoft, wikipedia and apple are marked `UNVERIFIED_RULES`. The target's own `hreflang` is always tried first. *Not checked. Marked in `zinc/locale.py`.*
 - **The Protected Quick Tunnels recipe has not been run.** Limiting a tunnel to some email addresses is written from Cloudflare's documentation. Treat it as a recipe, not a promise. *Not checked.*
 - **Hundreds of tunnels at once is untested.** Each link runs its own tunnel process. A few dozen is fine; hundreds has not been tried. *Not checked.*
-- **Reading Chinese on the Linux console is only half checked.** One tester started fbterm on a real Ubuntu 22.04 console and found the font size and the permission it needs, but no one has confirmed that zinc's Chinese screen shows inside it, and no one has run zinc under kmscon. *Not checked.*
+- **zinc's colours inside fbterm are not confirmed on a real screen.** One user has seen zinc's Chinese screen and QR code in tmux inside fbterm (0.2.0 beta), with wrong colours. The fix has been checked only in a simulation, and no one has run zinc under kmscon. *Not checked.*
 - **Real cloudflared is mostly tested through a fake.** The tunnel handling runs against a faithful fake. By hand, the author confirmed only that real quick tunnels pass the visitor's country (`CF-IPCountry`). *Not checked.*
 
 <!-- /sync:limits -->

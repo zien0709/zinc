@@ -210,9 +210,10 @@ zinc 每條連結各開一個 tunnel 程序，幾十條沒問題，上百條未�
   對話框會用 ASCII 寫出需要的尺寸；按 **s** 存成 PNG，到別的地方看。
 - 要看得到中文，在 **fbterm**（用一般字型在 framebuffer 上畫文字的終端機）裡跑 zinc。有一位測試者在真正的 Ubuntu 22.04 Server（zinc 0.1.2）上這樣做：
   `sudo apt install fbterm fonts-wqy-microhei`，再 `sudo usermod -aG video "$USER"` 並登出再登入（沒有 `video` 群組，fbterm 打不開 `/dev/fb0`），
-  接著按 Ctrl+Alt+F3 切到真正的主控台，執行 `fbterm -n "WenQuanYi Micro Hei" -s 14`（測試者回報的是字級；`-n` 字型選項來自 fbterm 自己的說明，`fc-list :lang=zh family` 會列出你能用的字型名）。
+  接著按 Ctrl+Alt+F3 切到真正的主控台，執行 `fbterm`，不加字型選項：後來有回報指出，用 `-n "WenQuanYi Micro Hei"`（不是等寬字型）指定字型，每個字都被切掉。字太小的話只加字級，例如 `fbterm -s 14`。
+  Ubuntu 的 fbterm 自稱 `TERM=linux`；zinc 會認出是 fbterm 開的它，改用 fbterm 的畫法。
   他們發現兩件事：fbterm 只能在真正的主控台啟動，透過 SSH 或在 tmux 裡都不行（會說「stdin isn't a interactive tty!」）；
-  `-s 18` 對他們的螢幕太大，`-s 14` 或 `-s 12` 才放得下。**UNVERIFIED：** 還沒有人確認 zinc 本身在 fbterm 裡看得到中文；報告沒有說試過。
+  `-s 18` 對他們的螢幕太大，`-s 14` 或 `-s 12` 才放得下。有一位使用者在 fbterm 裡的 tmux 中看到了 zinc 的中文畫面和 QR code（0.2.0 beta，當時顏色不對）。**UNVERIFIED：** 現在的顏色在真實螢幕上是否正確。
   `kmscon` 是這份 README 先前推薦的，但 Ubuntu 22.04 沒有這個套件，也沒有人在它底下跑過 zinc。你試了哪一個，請告訴我們結果。
 - Ubuntu 22.04 Server 從乾淨系統到第一條連結的逐步指南在 [guides/ubuntu-22.04-server.zh-Hant.md](guides/ubuntu-22.04-server.zh-Hant.md)；第 1 到第 4 部分有一位測試者驗證過，其餘哪些還沒驗證，指南裡都標出來了。
 
@@ -251,7 +252,7 @@ zinc 不做的事、從 Cloudflare Quick Tunnels 繼承來的限制、還沒有�
 - **語系規則表是憑記憶寫的。**google、youtube、microsoft、wikipedia、apple 的規則標為 `UNVERIFIED_RULES`。永遠先試目標自己的 `hreflang`。 *尚未驗證。程式裡標在 `zinc/locale.py`。*
 - **Protected Quick Tunnels 的做法還沒實跑過。**把隧道限制給特定信箱使用，是照 Cloudflare 文件寫的。請把它當成食譜，不是保證。 *尚未驗證。*
 - **一次開上百條隧道沒測過。**每條連結各開一個隧道程序。幾十條沒問題，上百條還沒試過。 *尚未驗證。*
-- **在 Linux 主控台讀中文，只驗證了一半。**有一位測試者在真正的 Ubuntu 22.04 主控台上啟動了 fbterm，找出它要的字型大小和權限；但還沒有人確認 zinc 的中文畫面在裡面看得到，也沒有人在 kmscon 下跑過 zinc。 *尚未驗證。*
+- **zinc 在 fbterm 裡的顏色還沒在真實螢幕上確認。**有一位使用者在 fbterm 裡的 tmux 中看到了 zinc 的中文畫面和 QR code（0.2.0 beta），但顏色不對。修正只在模擬環境驗過，也沒有人在 kmscon 下跑過 zinc。 *尚未驗證。*
 - **真的 cloudflared 大多是透過假程式測的。**隧道處理是對擬真的假程式測的。作者手動確認過的，只有真的 Quick Tunnel 會傳訪客的國家（`CF-IPCountry`）。 *尚未驗證。*
 
 <!-- /sync:limits -->

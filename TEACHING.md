@@ -312,7 +312,7 @@ Do not say otherwise, and do not soften it. Each entry has an id: when someone a
 - **The locale rule table is from memory.** The rules for google, youtube, microsoft, wikipedia and apple are marked `UNVERIFIED_RULES`. The target's own `hreflang` is always tried first. (`locale-rules-from-memory`)
 - **The Protected Quick Tunnels recipe has not been run.** Limiting a tunnel to some email addresses is written from Cloudflare's documentation. Treat it as a recipe, not a promise. (`protected-quick-tunnels-not-run`)
 - **Hundreds of tunnels at once is untested.** Each link runs its own tunnel process. A few dozen is fine; hundreds has not been tried. (`hundreds-of-tunnels-untested`)
-- **Reading Chinese on the Linux console is only half checked.** One tester started fbterm on a real Ubuntu 22.04 console and found the font size and the permission it needs, but no one has confirmed that zinc's Chinese screen shows inside it, and no one has run zinc under kmscon. (`console-chinese-unverified`)
+- **zinc's colours inside fbterm are not confirmed on a real screen.** One user has seen zinc's Chinese screen and QR code in tmux inside fbterm (0.2.0 beta), with wrong colours. The fix has been checked only in a simulation, and no one has run zinc under kmscon. (`console-chinese-unverified`)
 - **Real cloudflared is mostly tested through a fake.** The tunnel handling runs against a faithful fake. By hand, the author confirmed only that real quick tunnels pass the visitor's country (`CF-IPCountry`). (`real-cloudflared-mostly-faked`)
 
 <!-- /sync:teach-limits -->
@@ -341,7 +341,7 @@ There are no plans to translate it, and that is a choice, not an oversight. The 
 
 **Can I run zinc on a server where I can only use its own keyboard and screen, with no SSH?** (`linux-console`)
 
-It starts, but the kernel console cannot draw Chinese and the screen is Traditional Chinese on purpose, so most of it looks blank. zinc prints an English hint first, uses only the 16 colours the console has, lowers the QR code's error correction to fit an 80×25 screen when it can, and otherwise tells you the size it needs and to save a PNG. To read the Chinese, run zinc inside fbterm with a CJK font: the README has the steps one tester found on Ubuntu 22.04, and says plainly that no one has confirmed zinc's Chinese screen shows inside it yet.
+It starts, but the kernel console cannot draw Chinese and the screen is Traditional Chinese on purpose, so most of it looks blank. zinc prints an English hint first, uses only the 16 colours the console has, lowers the QR code's error correction to fit an 80×25 screen when it can, and otherwise tells you the size it needs and to save a PNG. To read the Chinese, run zinc inside fbterm with a CJK font: the README has the steps one tester found on Ubuntu 22.04, and says plainly that the colours there are not confirmed on a real screen yet.
 
 **It's only a redirect tool. Why 69 settings?** (`settings`)
 
